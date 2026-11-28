@@ -3249,6 +3249,14 @@ Use the JSON variable instead when you do not want to mount a file.</p></td>
 The <code>-XX:+AggressiveHeap</code> option tells the container to use all memory assigned to it.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code><code>HOP_CDS</code></code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>use</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Class data sharing for a faster start of Hop Run and Hop Conf.
+The image holds their archives, written when it was built, in <code>/opt/hop/cds</code> (<code>HOP_CDS_FOLDER</code>), and only uses them.
+Set it to <code>off</code> to start without them.
+See <a href="getting-started/hop-tools.html#ClassDataSharing" class="xref page">Faster start-up</a>.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code><code>HOP_SHARED_JDBC_FOLDERS</code></code></p></td>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Comma separated list to locations where JDBC drivers live (default is /lib/jdbc).</p></td>
