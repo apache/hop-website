@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Partitioning | Apache Hop</title>
-<meta name="description" content="Partitioning routes rows to threads on the local Hop pipeline engine so related rows stay together. Beam (including Flink) and native Spark do not apply a Hop partition schema.">
+<meta name="description" content="Partitioning routes rows to threads on the local Hop pipeline engine so related rows stay together. Native Spark keeps them together on Spark partitions; Beam (including Flink) does not apply a Hop partition schema.">
 
 <link rel="canonical" href="https://hop.apache.org/manual/latest/pipeline/partitioning.html">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Apache Hop">
 <meta property="og:title" content="Partitioning">
-<meta property="og:description" content="Partitioning routes rows to threads on the local Hop pipeline engine so related rows stay together. Beam (including Flink) and native Spark do not apply a Hop partition schema.">
+<meta property="og:description" content="Partitioning routes rows to threads on the local Hop pipeline engine so related rows stay together. Native Spark keeps them together on Spark partitions; Beam (including Flink) does not apply a Hop partition schema.">
 <meta property="og:url" content="https://hop.apache.org/manual/latest/pipeline/partitioning.html">
 <meta property="og:image" content="https://hop.apache.org/img/social-card.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -3063,7 +3063,26 @@ The <a href="pipeline-run-configurations/single-threaded-pipeline-engine.html" c
 That includes <a href="pipeline-run-configurations/beam-flink-pipeline-engine.html" class="xref page">Flink</a>, <a href="pipeline-run-configurations/beam-spark-pipeline-engine.html" class="xref page">Spark</a>, <a href="pipeline-run-configurations/beam-dataflow-pipeline-engine.html" class="xref page">Dataflow</a> and the <a href="pipeline-run-configurations/beam-direct-pipeline-engine.html" class="xref page">Direct</a> runner.
 Setting a schema does not group rows onto the same Flink task or Beam worker.
 Parallelism on those engines comes from the runner.
-The <a href="pipeline-run-configurations/native-spark-pipeline-engine.html" class="xref page">native Spark</a> engine ignores the schema as well and uses Spark partitions.
+On the <a href="pipeline-run-configurations/native-spark-pipeline-engine.html" class="xref page">native Spark</a> engine a partitioned transform gets its input shuffled first:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Remainder of division</strong> and <strong>Hash on fields</strong> put the rows with the same values in the partitioning fields on the same Spark partition.</p>
+</li>
+<li>
+<p><strong>Rebalance</strong> spreads the rows evenly over the Spark partitions.</p>
+</li>
+<li>
+<p><strong>Mirror to all partitions</strong> and other partitioning plugins are refused.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Spark decides how many partitions there are (<code>spark.sql.shuffle.partitions</code>, adaptive execution), not the partition schema: a schema sizes threads on one machine.
+Which partition a key ends up on can differ from the local engine; that the rows of a key are together does not.
+<code>Internal.Transform.Partition.NR</code> and <code>Internal.Transform.Partition.ID</code> give the Spark partition.
+A partitioned transform after one that is partitioned the same way keeps its rows where they are, without a second shuffle.
 See <a href="specify-copies.html#supported-engines" class="xref page">Specify copies</a> for the same limit on the copy count.</p>
 </div>
 <div class="admonitionblock note">

@@ -3058,15 +3058,15 @@
     Single Threaded
     <span class="visually-hidden">supported</span>
   </li>
-  <li class="engine engine--unsupported" data-engine="native-spark">
+  <li class="engine engine--native" data-engine="native-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+      <path d="M1 6.4 3.4 9 8 3.2M5.2 8.6 6.2 9.8 11 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
       
       
-      <path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
       
     </svg>
     Native Spark
-    <span class="visually-hidden">not supported</span>
+    <span class="visually-hidden">native implementation</span>
   </li>
   <li class="engine engine--supported" data-engine="beam-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
@@ -3122,11 +3122,11 @@ When using this transform on larger sets of data there is a risk of hash collisi
 </tr>
 </table>
 </div>
-<div class="admonitionblock warning">
+<div class="admonitionblock note">
 <table>
 <tr>
 <td class="icon">
-<i class="fa icon-warning" title="Warning"></i>
+<i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
 <div class="paragraph">
@@ -3140,8 +3140,8 @@ That worker holds the rows in memory, and the transform is not available in a st
 See <a href="../beam/getting-started-with-beam.html#_whole_stream_transforms" class="xref page">Transforms that need the whole stream</a>.</p>
 </li>
 <li>
-<p>The native Spark engine refuses the transform with an error.
-Use a <a href="memgroupby.html" class="xref page">Memory Group By</a> or <a href="uniquerows.html" class="xref page">Unique Rows</a> there: that engine maps both onto its own operations, which cover the whole data set.</p>
+<p>On the <a href="../pipeline-run-configurations/native-spark-pipeline-engine.html" class="xref page">native Spark</a> engine the rows with the same values in the fields to compare (all fields when none are set) are brought to one partition first, in the order they came in.
+Each partition then keeps its own hash set, which sees every row of its keys: the first row of a key is the one kept, as on the local engine, and redirected duplicates go to the error hop.</p>
 </li>
 </ul>
 </div>

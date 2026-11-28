@@ -3149,7 +3149,7 @@ The checks follow the cluster type and deploy mode; a check whose prerequisite f
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Settings</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Memory sizes (<code>512m</code>, <code>2g</code>), executor cores as a whole number, and the rows of the Spark settings and the path scheme map. A Spark setting without a key is an error, a key set twice a warning (the last row wins), and a key that does not start with <code>spark.</code> is ignored by Spark: Hadoop settings go in as <code>spark.hadoop.&lt;key&gt;</code>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Memory sizes (<code>512m</code>, <code>2g</code>), executor cores and source partitions as whole numbers, and the rows of the Spark settings and the path scheme map. A Spark setting without a key is an error, a key set twice a warning (the last row wins), and a key that does not start with <code>spark.</code> is ignored by Spark: Hadoop settings go in as <code>spark.hadoop.&lt;key&gt;</code>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Cluster type</p></td>
@@ -3339,6 +3339,21 @@ The checks follow the cluster type and deploy mode; a check whose prerequisite f
 <td class="tableblock halign-left valign-top"><p class="tableblock">Generic transform run mode</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Default for Hop transforms that run as <code>mapPartitions</code> mini-pipelines (Workflow Executor, most classic transforms). <code>DISTRIBUTED</code> fans work out across Spark partitions/nodes. <code>DRIVER_ONLY</code> materializes the transform input on the Spark driver and runs the mini-pipeline once there, so nested workflows do not execute on multiple nodes. Override per transform with the <strong>Spark Run Mode</strong> context action on the canvas.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>DISTRIBUTED</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Source partitions</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A source transform that is not a native Spark input (Data grid, Generate rows, CSV file input, &#8230;&#8203;) runs once and produces one Spark partition, so every transform after it runs in one task. Set a number to spread its rows over that many partitions, for example the number of executor cores. The rows keep their order: the first rows go to the first partition, the next ones to the second, and so on. Spreading costs a shuffle. Writers after it then write one file per partition, with <code><em>&lt;transform id&gt;</em>&lt;partition&gt;</code> added to the file name.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">empty (one partition)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fuse generic transforms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A transform without a Spark implementation of its own runs as a Hop transform on every partition, and its rows are converted from Spark to Hop and back. With this option, neighbouring transforms like that (one input, one output, no info, target or error hops) run together on every partition, so the rows are converted once for the whole chain. The rows are the same either way; clear it to run every transform on its own. Dummy never costs a conversion: the engine passes its rows on.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">on</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Internal row conversion</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Hands the rows to and from those transforms in Spark&#8217;s internal row format instead of Spark&#8217;s regular rows, which saves converting every value twice. The values are the same either way. When the Spark build doesn&#8217;t offer that format (another Spark version, a vendor runtime), the engine says so in the log and uses Spark&#8217;s regular rows.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">on</p></td>
 </tr>
 </tbody>
 </table>
@@ -3580,7 +3595,7 @@ spark.kubernetes.executor.volumes.persistentVolumeClaim.data.options.claimName=h
 </div>
 </div>
 <div class="paragraph">
-<p>Native Dataset handlers (Spark File / Lake Table, Memory Group By, Sort, Unique, Merge Join) ignore this setting.</p>
+<p>Native Dataset handlers (Spark File / Lake Table, Memory Group By, Group By, Sort, Unique, Merge Join, Add Sequence with a counter) ignore this setting.</p>
 </div>
 <div class="admonitionblock note">
 <table>
@@ -3595,6 +3610,67 @@ spark.kubernetes.executor.volumes.persistentVolumeClaim.data.options.claimName=h
 </td>
 </tr>
 </table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_row_numbers_and_the_whole_stream"><a class="link" href="#_row_numbers_and_the_whole_stream">Row numbers and the whole stream</a></h4>
+<div class="paragraph">
+<p>On the Local engine a transform sees all rows of the pipeline in one stream.
+On Native Spark the rows are spread over partitions, and a transform that runs as a Hop transform sees the rows of one partition.
+The transforms that number, sample or compare the rows of the whole stream are handled so that they give the Local engine&#8217;s results:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Add Sequence</strong> (with a counter), <strong>Sample Rows</strong> and <strong>Identify last row in a stream</strong> number the rows over all partitions, in partition order, and keep running in parallel.</p>
+</li>
+<li>
+<p><strong>Analytic Query</strong>, <strong>Add value fields changing sequence</strong> and <strong>Reservoir Sampling</strong> run on one partition with all rows in their order. The rows are spread over the partitions again after them.</p>
+</li>
+<li>
+<p><strong>Combination lookup/update</strong>, and <strong>Dimension lookup/update</strong> when it updates the dimension, run on one partition as well: partitions would otherwise look up the same new row at the same time and each add it, and the table maximum key method would hand out the same key twice.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The order of the rows is the order of the partitions: with a source spread over several partitions (<strong>Source partitions</strong>) that is the order of the source&#8217;s rows.</p>
+</div>
+<div class="paragraph">
+<p>Some numbers still count per partition:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The row number of a transform that reads files whose names come from a hop (Text File Input, JSON Input, Get File Names &#8230;&#8203;): every partition reads its own files and counts their rows. Reset the row number for every file to get the same numbers as the Local engine.</p>
+</li>
+<li>
+<p>The row counters in scripts: <code>rowNumber</code> in <strong>Script</strong> and <code>getProcessCount()</code> in <strong>JavaScript</strong> count the rows of the partition.</p>
+</li>
+<li>
+<p><strong>Write to log</strong> with a row limit logs that many rows of every partition.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_partitioning"><a class="link" href="#_partitioning">Partitioning</a></h4>
+<div class="paragraph">
+<p>A <a href="../partitioning.html" class="xref page">partitioned</a> transform gets its input shuffled first, so it doesn&#8217;t run in a chain with its neighbours:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Remainder of division</strong> and <strong>Hash on fields</strong>: the rows with the same values in the partitioning fields are on the same Spark partition. Use it before a transform that keeps state per key itself, such as a <strong>JavaScript</strong> or <strong>User Defined Java Class</strong> transform that adds up values per customer.</p>
+</li>
+<li>
+<p><strong>Rebalance</strong>: the rows are spread evenly, the fix for skewed or lopsided partitions (after a filter, after reading one big file).</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Spark picks the number of partitions (<code>spark.sql.shuffle.partitions</code> in the <strong>Spark settings</strong>, adaptive execution), not the partition schema.
+<code>Internal.Transform.Partition.NR</code> and <code>Internal.Transform.Partition.ID</code> give the Spark partition.
+<strong>Mirror to all partitions</strong> is refused.</p>
 </div>
 </div>
 <div class="sect3">
@@ -3703,12 +3779,6 @@ Each of them gives wrong rows or no rows when it runs in Spark partitions.</p>
 <div class="ulist">
 <ul>
 <li>
-<p><a href="../transforms/groupby.html" class="xref page">Group By</a>: use <a href="../transforms/memgroupby.html" class="xref page">Memory Group By</a> (native Spark <code>groupBy</code>) instead</p>
-</li>
-<li>
-<p><a href="../transforms/uniquerowsbyhashset.html" class="xref page">Unique Rows (HashSet)</a>: use <a href="../transforms/uniquerows.html" class="xref page">Unique Rows</a> (native Spark <code>distinct</code>) or Memory Group By instead</p>
-</li>
-<li>
 <p><a href="../transforms/joinrows.html" class="xref page">Join Rows (cartesian product)</a>: add the same constant field to both inputs and use <a href="../transforms/mergejoin.html" class="xref page">Merge Join</a> on that field instead</p>
 </li>
 <li>
@@ -3718,16 +3788,10 @@ Each of them gives wrong rows or no rows when it runs in Spark partitions.</p>
 <p><a href="../transforms/closure.html" class="xref page">Closure generator</a></p>
 </li>
 <li>
-<p><a href="../transforms/addfieldschangesequence.html" class="xref page">Add value fields changing sequence</a>: its counter restarts in every partition</p>
-</li>
-<li>
 <p><a href="../transforms/sortedmerge.html" class="xref page">Sorted Merge</a> and <a href="../transforms/sortedschemamerge.html" class="xref page">Sorted schema merge</a>: use <a href="../transforms/sort.html" class="xref page">Sort rows</a> (native Spark sort) on the combined rows instead</p>
 </li>
 <li>
 <p><a href="../transforms/rulesaccumulator.html" class="xref page">Rules accumulator</a></p>
-</li>
-<li>
-<p><a href="../transforms/analyticquery.html" class="xref page">Analytic Query</a>: LAG and LEAD read the rows before and after in one ordered stream</p>
 </li>
 <li>
 <p><a href="../transforms/append.html" class="xref page">Append Streams</a>: the rows of the head stream come before those of the tail stream</p>
@@ -3736,19 +3800,10 @@ Each of them gives wrong rows or no rows when it runs in Spark partitions.</p>
 <p><a href="../transforms/blockingtransform.html" class="xref page">Blocking transform</a></p>
 </li>
 <li>
-<p><a href="../transforms/detectemptystream.html" class="xref page">Detect Empty Stream</a>: every partition without rows would report an empty stream</p>
-</li>
-<li>
-<p><a href="../transforms/identifylastrow.html" class="xref page">Identify last row in a stream</a>: every partition would mark its own last row</p>
-</li>
-<li>
 <p><a href="../transforms/mergerows.html" class="xref page">Merge rows (diff)</a></p>
 </li>
 <li>
 <p><a href="../transforms/multimerge.html" class="xref page">Multiway Merge Join</a>: use <a href="../transforms/mergejoin.html" class="xref page">Merge Join</a> (native Spark join) instead</p>
-</li>
-<li>
-<p><a href="../transforms/repeatfields.html" class="xref page">Repeat fields</a></p>
 </li>
 <li>
 <p><a href="../transforms/streamschemamerge.html" class="xref page">Stream schema merge</a>: when Spark combines inputs with different layouts, rows go missing</p>

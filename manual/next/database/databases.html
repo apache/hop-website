@@ -3057,6 +3057,7 @@
 <li><a href="#_options">Options</a></li>
 <li><a href="#_ssh_tunnel">SSH tunnel</a>
 <ul class="sectlevel2">
+<li><a href="#_ssh_jump_hosts">SSH jump hosts</a></li>
 <li><a href="#_ssh_tunnel_with_a_manual_jdbc_url">SSH tunnel with a manual JDBC URL</a></li>
 </ul>
 </li>
@@ -3495,6 +3496,63 @@ To use a generic connection you have to copy your jdbc driver to the <code>&lt;P
 </tr>
 </tbody>
 </table>
+<div class="sect2">
+<h3 id="_ssh_jump_hosts"><a class="link" href="#_ssh_jump_hosts">SSH jump hosts</a></h3>
+<div class="paragraph">
+<p>Some networks put more than one SSH server between Hop and the database, for example a bastion host that is the only one reachable from outside, with the SSH server that can reach the database behind it. List those servers under <code>Jump hosts</code> on the <code>SSH Tunnel</code> tab, in the order Hop has to pass them. The SSH server configured above stays the last one: the server that reaches the database.</p>
+</div>
+<div class="paragraph">
+<p>Hop signs in to the first jump host directly, then to every next server through the one before it (the way <code>ssh -J</code> does), and finally to the SSH server, which forwards the database port. Each jump host has its own credentials, so one can use a private key and the next a password. Leave the list empty to connect to the SSH server directly.</p>
+</div>
+<div class="paragraph">
+<p>Select a jump host in the list to edit it. <code>Add</code> appends one, <code>Remove</code> deletes the selected one, and <code>Move up</code> and <code>Move down</code> change the order.</p>
+</div>
+<table class="tableblock frame-all grid-all" style="width: 90%;">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Jump host name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Host name or IP address of the jump host, as seen from the jump host before it (from Hop for the first one). A jump host whose name resolves to an empty value is skipped, so a variable can leave it out in an environment that does not need it.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Jump host port</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">SSH port of the jump host, defaults to <code>22</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Jump host username</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">User name to authenticate on the jump host.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Jump host authentication</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Password</code> or <code>Private key</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Jump host password</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Password to authenticate on the jump host.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Jump host private key file</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Path to the private key file, for private key authentication.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Jump host passphrase</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional passphrase protecting the private key.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>All fields accept variables. The passwords and passphrases are stored encrypted in the connection metadata, like the other passwords of the connection.</p>
+</div>
+</div>
 <div class="sect2">
 <h3 id="_ssh_tunnel_with_a_manual_jdbc_url"><a class="link" href="#_ssh_tunnel_with_a_manual_jdbc_url">SSH tunnel with a manual JDBC URL</a></h3>
 <div class="paragraph">

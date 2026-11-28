@@ -3190,6 +3190,41 @@ separator and enclosure settings.</p>
 </div>
 </div>
 <div class="sect1">
+<h2 id="native-spark"><a class="link" href="#native-spark">Native Spark</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>On the <a href="../pipeline-run-configurations/native-spark-pipeline-engine.html" class="xref page">native Spark</a> engine every Spark partition writes its own rows, at the same time, in its own transactions.
+A node that appears in rows on several partitions is merged by each of them.
+<code>MERGE</code> only stays one node under that concurrency when a uniqueness constraint covers the node&#8217;s primary properties: without one, two partitions can both find no node and both create it, and every relationship to that node is then created once per copy.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Create a uniqueness constraint on the primary properties of every node label before the pipeline runs, for example with the <a href="../../workflow/actions/graph-constraint.html" class="xref page">Graph constraint</a> action:</p>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>cypher</div><pre class="highlightjs highlight"><code class="language-cypher hljs" data-lang="cypher">CREATE CONSTRAINT IF NOT EXISTS FOR (n:Person) REQUIRE n.id IS UNIQUE</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p><strong>Create indexes</strong> creates that constraint for the primary property of each fixed label, once per run on the driver; a node with several primary properties, or labels taken from a field, need it created beforehand.</p>
+</li>
+<li>
+<p>A node keyed on several properties needs one constraint on all of them together: <code>REQUIRE (n.a, n.b) IS UNIQUE</code> on Neo4j 5.</p>
+</li>
+<li>
+<p>Without a constraint, run the pipeline on the local engine.
+When the transform writes nodes of one label only, <a href="../partitioning.html" class="xref page">partitioning</a> it on the key fields also keeps every node on one partition; that does not work for the two nodes of a relationship.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The local engine has the same issue when the transform runs in more than one copy.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
 <h2 id="_notable_options"><a class="link" href="#_notable_options">Notable options</a></h2>
 <div class="sectionbody">
 <table class="tableblock frame-all grid-all stretch">

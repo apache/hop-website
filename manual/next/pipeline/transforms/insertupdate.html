@@ -3146,6 +3146,12 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">If enabled, the values in the database are never updated;only inserts are performed.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use batch updates</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If enabled, the inserts and updates are sent to the database in batches of the commit size instead of one statement per row, on a database where Hop knows how its driver handles a failed batch and when every key condition is an equality.
+See <a href="#batches-and-error-handling">Batches and error handling</a>.
+Off by default.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Key Lookup table</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Allows you to specify a list of field values and comparators.
 You can use the following comparators: =, = ~NULL, &lt;&gt;, &lt;, &#8656;, &gt;, &gt;=, LIKE, BETWEEN, IS NULL, IS NOT NULL</p></td>
@@ -3174,6 +3180,77 @@ Avoid updates on certain fields by specifying N in the update column.</p></td>
 </tr>
 </tbody>
 </table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="batches-and-error-handling"><a class="link" href="#batches-and-error-handling">Batches and error handling</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>With <strong>Use batch updates</strong> off, the default, the rows are inserted or updated one by one, as before.
+On PostgreSQL and the other databases where a failed statement aborts the transaction, every row then runs behind a savepoint when an error hop is attached, so that only the row that failed goes to the error hop.</p>
+</div>
+<div class="paragraph">
+<p>With <strong>Use batch updates</strong> on, every row is still looked up on its own, but the inserts and the updates are sent to the database in two batches of the commit size: an insert batch and an update batch.
+When a row in a batch fails, what happened to the other rows of the batch depends on the database&#8217;s JDBC driver: some run the other rows, some stop at the failing row, and some lose the whole batch.
+On a database whose driver&#8217;s behaviour has been measured, the transform uses it to work out which rows of a failed batch are in the database, and with an error hop attached it sends each row to exactly one stream: the main output for rows that were inserted or updated, the error hop for rows that were refused.
+That includes PostgreSQL, where the rows are then batched with an error hop instead of running one by one behind a savepoint.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A row only appears on the main output after the database has committed its insert or update.
+The rows keep their input order, also the rows that needed no update: they wait for the rows before them.</p>
+</li>
+<li>
+<p>The rows of a commit window go out together: first the inserts are written and committed, then the updates.
+So when an update and a later insert of the same window both set a column outside the key that must be unique to the same value, the insert gets it and the update is refused, where row by row the update, which came first, would get it.</p>
+</li>
+<li>
+<p>The lookup can&#8217;t see the rows that still wait in a batch.
+When a row&#8217;s key is the key of a row that waits, before or after its insert or update, the waiting batches are written first and the row is looked up after them, so a key that comes twice is inserted once and then updated, as row by row.
+Keys are compared without case, accents and surrounding spaces, and numbers by value, so that the transform never misses a key the database finds equal; two keys that only look alike cost an extra write of the batches.</p>
+</li>
+<li>
+<p>Batches are only used when every key condition is <code>=</code>, <code>= ~NULL</code>, <code>IS NULL</code> or <code>IS NOT NULL</code>.
+With any other comparator a waiting row could match the lookup of any later row, so the rows are written one by one, and the log says so.</p>
+</li>
+<li>
+<p>Rows refused in a batch go to the error hop with error code <code>ISU002</code>; a row of a batch that the database never ran and could not be asked about gets <code>ISU003</code>.
+A row that fails on its own, such as a lookup that fails, keeps <code>ISU001</code>.</p>
+</li>
+<li>
+<p>Without an error hop a failed batch is rolled back and the transform stops.
+None of the rows of that batch is passed on.
+When the update batch of a window fails, the inserts of that window were committed before it ran, and are passed on.</p>
+</li>
+<li>
+<p>When the transform is stopped or fails, the rows that still wait in its batches are not written.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The databases measured so far, with their default connection options, are listed in the development manual under "Creating a dialect".
+On every other database, and when a connection option changes how the driver handles a failed batch, the transform writes the rows one by one, as with <strong>Use batch updates</strong> off, and the log says why.</p>
+</div>
+<div class="paragraph">
+<p>To go back to that behaviour on a measured database:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>set <strong>When a batch fails, the driver</strong> on the <strong>Advanced</strong> tab of the connection to <strong>As before</strong>, or</p>
+</li>
+<li>
+<p>set the variable <code>HOP_DATABASE_BATCH_RECOVERY</code> to <code>LEGACY</code>, for every connection.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>When a failed batch is worked out this way, the insert or update of a row can be sent to the database more than once, so a failed batch can fire non-transactional triggers again.</p>
+</div>
+<div class="paragraph">
+<p>With a commit size of 0, or on a connection shared by a transactional pipeline, the rows are written one by one.</p>
+</div>
 </div>
 </div>
 <div class="sect1">

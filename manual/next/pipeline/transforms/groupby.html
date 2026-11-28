@@ -3058,15 +3058,15 @@
     Single Threaded
     <span class="visually-hidden">supported</span>
   </li>
-  <li class="engine engine--unsupported" data-engine="native-spark">
+  <li class="engine engine--native" data-engine="native-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+      <path d="M1 6.4 3.4 9 8 3.2M5.2 8.6 6.2 9.8 11 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
       
       
-      <path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
       
     </svg>
     Native Spark
-    <span class="visually-hidden">not supported</span>
+    <span class="visually-hidden">native implementation</span>
   </li>
   <li class="engine engine--unknown" data-engine="beam-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
@@ -3133,29 +3133,48 @@
 </td>
 <td class="content">
 <div class="paragraph">
-<p>Group By needs its input sorted on the group fields, and the distributed pipeline engines do not give it that.
+<p>Group By needs its input sorted on the group fields, and the Beam engines do not give it that (the native Spark engine does, see below).
 A distributed engine spreads the rows over many workers and re-shuffles them to maximize parallelism, so a sort upstream only ever orders the rows one worker happens to hold.
 The groups would be formed per worker and the aggregates would be silently wrong.</p>
 </div>
-<div class="ulist">
-<ul>
-<li>
-<p>The native Spark engine refuses the transform and stops the pipeline with an error.</p>
-</li>
-<li>
+<div class="paragraph">
 <p>The Beam engines refuse a Group By with group fields.
 A Group By without group fields aggregates the whole stream: the Beam engines run it with all the rows at once, see <a href="../beam/getting-started-with-beam.html#_whole_stream_transforms" class="xref page">Transforms that need the whole stream</a>.</p>
-</li>
-</ul>
 </div>
 <div class="paragraph">
-<p>Use <a href="memgroupby.html" class="xref page">Memory Group By</a> instead.
-It needs no sorted input, and both engines map it onto their own shuffle (<code>GroupByKey</code> on Beam) so the grouping covers the whole data set.
+<p>Use <a href="memgroupby.html" class="xref page">Memory Group By</a> on Beam instead.
+It needs no sorted input, and the engines map it onto their own shuffle (<code>GroupByKey</code> on Beam) so the grouping covers the whole data set.
 See <a href="../beam/getting-started-with-beam.html#_unsupported_transforms" class="xref page">Getting started with Beam</a> for the other transforms in this situation.</p>
 </div>
 </td>
 </tr>
 </table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_native_spark"><a class="link" href="#_native_spark">Native Spark</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The native Spark engine runs Group By on all partitions with the same results as the local engine.
+Spark brings the rows of every group together first: it shuffles them on the grouping fields and sorts each partition on those fields and, within a group, in the order the rows came in.
+Group By itself then aggregates every partition, so every aggregation type and option works as described on this page: cumulative and moving aggregates, the line number per group, all rows and the single result row for an empty input.</p>
+</div>
+<div class="paragraph">
+<p>Two differences with the local engine:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>On input that is not sorted on the grouping fields, the local engine starts a new group every time the key changes; on Spark every key gives one group.</p>
+</li>
+<li>
+<p>The rows of different groups come out in no particular order. Sort them after Group By if a later transform needs them in order.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Without grouping fields, or with <strong>Always give back a result row</strong>, all rows go to one partition, as one result row is computed from all of them.</p>
 </div>
 </div>
 </div>

@@ -3155,11 +3155,59 @@ This is important for data sources that allow for table names with periods in th
 <td class="tableblock halign-left valign-top"><p class="tableblock">The number of rows to change (insert / update) before running a commit.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use batch deletes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sends the deletes to the database in batches of the commit size.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The keys(s) to look up the value(s)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Specify fields to delete the corresponding rows for</p></td>
 </tr>
 </tbody>
 </table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_batches_and_error_handling"><a class="link" href="#_batches_and_error_handling">Batches and error handling</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>With <strong>Use batch deletes</strong> on, the deletes are sent to the database in batches of the commit size.
+When the delete of a row in a batch fails, for example because a foreign key of another table still references the row, what happened to the other rows of the batch depends on the database&#8217;s JDBC driver: some run the other rows, some stop at the failing row, and some lose the whole batch.
+A delete whose key matches no row is not a failure.</p>
+</div>
+<div class="paragraph">
+<p>On a database whose driver&#8217;s behaviour has been measured, the transform uses it to work out which rows of a failed batch are deleted, and with an error hop attached it sends each row to exactly one stream: the main output for rows that were deleted, the error hop for rows that were refused (error code <code>DEL002</code>).
+A row only appears on the main output after the database has committed its delete, and the rows keep their input order, also a row whose key could not be passed to the database (error code <code>DEL001</code>).
+On such a database the transform also keeps batching when an error hop is attached.
+That includes PostgreSQL, where an error hop otherwise switches batching off and every row runs on its own behind a savepoint.
+Without an error hop a failed batch is rolled back, none of its rows is passed on, and the transform stops.
+When the transform is stopped or fails, the rows that still wait in its batch are not deleted.</p>
+</div>
+<div class="paragraph">
+<p>The databases measured so far, with their default connection options, are listed in the development manual under "Creating a dialect".
+On every other database, and when a connection option changes how the driver handles a failed batch, the transform handles a failed batch as it always did: a row is passed on as soon as it is added to the batch, and when the batch fails only the row that ran it goes to the error hop (error code <code>DEL001</code>).</p>
+</div>
+<div class="paragraph">
+<p>To go back to that behaviour on a measured database:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>set <strong>When a batch fails, the driver</strong> on the <strong>Advanced</strong> tab of the connection to <strong>As before</strong>, or</p>
+</li>
+<li>
+<p>set the variable <code>HOP_DATABASE_BATCH_RECOVERY</code> to <code>LEGACY</code>, for every connection.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The same option can name what the driver does, for a connection whose options change it.</p>
+</div>
+<div class="paragraph">
+<p>When a failed batch is worked out this way, the delete of a row can be sent to the database more than once, so a failed batch can fire non-transactional triggers again.</p>
+</div>
+<div class="paragraph">
+<p>With <strong>Use batch deletes</strong> off, a commit size of 0, or a connection shared by a transactional pipeline, the rows are deleted one by one, as before.</p>
+</div>
 </div>
 </div>
 <div class="sect1">

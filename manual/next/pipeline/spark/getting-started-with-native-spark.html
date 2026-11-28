@@ -3289,7 +3289,7 @@
 </ol>
 </div>
 <div class="paragraph">
-<p>Each transform&#8217;s reference page says which of the two it gets: a double check on the <strong>Native Spark</strong> tag means the engine has its own implementation (<a href="../transforms/sort.html" class="xref page">Sort rows</a>, <a href="../transforms/mergejoin.html" class="xref page">Merge join</a>, <a href="../transforms/memgroupby.html" class="xref page">Memory group by</a>, <a href="../transforms/uniquerows.html" class="xref page">Unique rows</a>, the Spark file and lake table transforms and <a href="../transforms/spark-sql.html" class="xref page">Spark SQL</a>); a single check means the Hop transform runs wrapped, one partition at a time. Wrapped transforms work, but anything that needs to see the whole dataset — grouping, deduplicating, sorting — must be done by a native transform or preceded by one.
+<p>Each transform&#8217;s reference page says which of the two it gets: a double check on the <strong>Native Spark</strong> tag means the engine has its own implementation (<a href="../transforms/sort.html" class="xref page">Sort rows</a>, <a href="../transforms/mergejoin.html" class="xref page">Merge join</a>, <a href="../transforms/memgroupby.html" class="xref page">Memory group by</a>, <a href="../transforms/groupby.html" class="xref page">Group by</a>, <a href="../transforms/uniquerows.html" class="xref page">Unique rows</a>, the Spark file and lake table transforms and <a href="../transforms/spark-sql.html" class="xref page">Spark SQL</a>); a single check means the Hop transform runs wrapped, one partition at a time. Wrapped transforms work, but anything that needs to see the whole dataset — grouping, deduplicating, sorting — must be done by a native transform or preceded by one.
 . Transform metrics are collected via Spark accumulators and shown in Hop like any other engine when Hop is the Spark driver (client mode). Runs in cluster mode and on Databricks show the state of the run, not yet the metrics per transform.</p>
 </div>
 <div class="paragraph">
@@ -4190,11 +4190,11 @@ When a chain of Join / Filter / Calculator transforms exists only to express ana
 <td class="tableblock halign-left valign-top"><p class="tableblock">See the authoritative list on
 <a href="../pipeline-run-configurations/native-spark-pipeline-engine.html#transforms-not-supported-on-native-spark" class="xref page">Native Spark Pipeline Engine — Transforms not supported</a>.
 It is derived from each transform page’s <strong>Supported Engines</strong> table (<strong>Native Spark</strong> row).
-Examples: sorted <strong>Group By</strong> (use <strong>Memory Group By</strong>), Beam-only I/O, barriers (<strong>Blocking until transforms finish</strong>), result-row hops, <strong>Kafka consumer</strong>, multi-way / sorted merges.</p></td>
+Examples: Beam-only I/O, barriers (<strong>Blocking until transforms finish</strong>), result-row hops, <strong>Kafka consumer</strong>, multi-way / sorted merges.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Sorted <strong>Group By</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Not supported.</strong> Use <strong>Memory Group By</strong> (native <code>groupBy</code>).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Native.</strong> Spark shuffles the rows on the grouping fields and Group By aggregates every partition: the local engine&#8217;s results for every aggregation type. See <a href="../transforms/groupby.html#_native_spark" class="xref page">Group By</a>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Copy vs Distribute on multi-hop output</p></td>

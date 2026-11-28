@@ -3058,15 +3058,15 @@
     Single Threaded
     <span class="visually-hidden">supported</span>
   </li>
-  <li class="engine engine--unknown" data-engine="native-spark">
+  <li class="engine engine--native" data-engine="native-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+      <path d="M1 6.4 3.4 9 8 3.2M5.2 8.6 6.2 9.8 11 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
       
       
       
-      <path d="M4.1 4.3a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.7.6-.7 1.1v.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="6" cy="9.3" r=".85" fill="currentColor"/>
     </svg>
     Native Spark
-    <span class="visually-hidden">support unknown</span>
+    <span class="visually-hidden">native implementation</span>
   </li>
   <li class="engine engine--unsupported" data-engine="beam-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
@@ -3131,6 +3131,19 @@ runs the transform on each worker instead.
 A database sequence stays unique, because the database hands out the values.
 With a configuration transform or an unbounded input each worker keeps its own counter, so the
 values are not unique across the pipeline.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_on_the_native_spark_engine"><a class="link" href="#_on_the_native_spark_engine">On the native Spark engine</a></h3>
+<div class="paragraph">
+<p>With a typed start, increment, and maximum, the native Spark engine numbers the rows over all partitions: one sequence with no duplicates, the values the local engine gives, and the partitions still run in parallel.
+The rows are numbered in partition order, which is the order of the source&#8217;s rows when it is spread over several partitions (<strong>Source partitions</strong>).
+Each Add Sequence transform has a counter of its own: two transforms with the same counter name don&#8217;t share their values as they do on the local engine.</p>
+</div>
+<div class="paragraph">
+<p>A database sequence or a configuration transform runs the transform on every partition instead.
+A database sequence stays unique, because the database hands out the values.
+With a configuration transform every partition keeps its own counter, so the values are not unique across the pipeline.</p>
 </div>
 </div>
 </div>
