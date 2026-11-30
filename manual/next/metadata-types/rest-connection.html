@@ -3425,7 +3425,7 @@ If the provider returns no refresh token, Hop reports it rather than appearing t
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Proxy host</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Host name of the proxy. Leave empty to connect directly.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Host name of the proxy. Leave empty to use the Java proxy settings Hop was started with (see below), or to connect directly when there are none.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Proxy port</p></td>
@@ -3447,6 +3447,27 @@ If the provider returns no refresh token, Hop reports it rather than appearing t
 </table>
 <div class="paragraph">
 <p>The bypass list is evaluated for every request, so it still works on a REST client transform whose target host changes from row to row.</p>
+</div>
+<div class="sect2">
+<h3 id="_proxy_settings_for_all_connections"><a class="link" href="#_proxy_settings_for_all_connections">Proxy settings for all connections</a></h3>
+<div class="paragraph">
+<p>A connection without a proxy host of its own uses the proxy settings of the Java runtime.
+To route every such connection through one proxy, set them in <code>HOP_OPTIONS</code> before you start Hop, for example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>bash</div><pre class="highlightjs highlight is-highlighted"><code class="language-bash hljs" data-lang="bash"><span class="hljs-built_in">export</span> HOP_OPTIONS=<span class="hljs-string">&quot;-Xmx2048m -Dhttp.proxyHost=proxy.example.com -Dhttp.proxyPort=8080 -Dhttps.proxyHost=proxy.example.com -Dhttps.proxyPort=8080&quot;</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>HOP_OPTIONS</code> replaces the default options of the Hop scripts, so keep the <code>-Xmx</code> memory setting in it.
+<code>http.proxyHost</code> applies to <code>http://</code> URLs and <code>https.proxyHost</code> to <code>https://</code> URLs; <code>http.nonProxyHosts</code> lists the hosts to reach directly for both.
+Instead of naming a proxy, <code>-Djava.net.useSystemProxies=true</code> uses the proxy configured in the operating system, for example in the Windows proxy settings.</p>
+</div>
+<div class="paragraph">
+<p>The <code>HTTP_PROXY</code>, <code>HTTPS_PROXY</code> and <code>NO_PROXY</code> environment variables are not read: Java does not use them.
+A proxy that asks for a user name and password has to be configured on the connection itself, together with those credentials.</p>
+</div>
 </div>
 </div>
 </div>
