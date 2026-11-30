@@ -1879,6 +1879,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/workflow/actions/publishlineage.html">Publish lineage</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/workflow/actions/publishtodatahub.html">Publish to DataHub</a>
     
   </li>
@@ -3367,9 +3371,11 @@ pipelines and transforms separately reads those names from the facet.</p>
 header shows one line more than it has rows. A pipeline&#8217;s event carries the sum over all its
 transforms and copies of the counters that add up: <code>linesInput</code>, <code>linesOutput</code>, <code>linesUpdated</code> and
 <code>linesRejected</code>. That sum is not the pipeline result Hop logs, which takes the highest value of each
-counter, and a Metadata Injection transform counts the rows of the pipeline it runs too. Only the
-local pipeline engine sends counters, also when it runs a pipeline on a Hop Server; Beam and Spark
-runs don&#8217;t have final ones when their run ends.</p>
+counter, and a Metadata Injection transform counts the rows of the pipeline it runs too. The local
+pipeline engine sends counters, also when it runs a pipeline on a Hop Server. A Beam or native
+Spark run sends, for each transform, the counters its engine gathered; a transform that Spark runs
+itself, such as Spark File Input, counts nothing, and a Spark run in cluster mode has no counters.
+A pipeline&#8217;s own event on Beam or Spark has none.</p>
 </div>
 <div class="paragraph">
 <p>A dataset gets the standard <code>inputStatistics</code> or <code>outputStatistics</code> facet with its <code>rowCount</code> when
@@ -3393,8 +3399,12 @@ it) says so with <code>stopped</code> in its <code>hopRowCounts</code> facet and
 </div>
 <div class="paragraph">
 <p>Apache Beam and Spark run the transforms of a pipeline in small local pipelines on their workers.
-With lineage on in the JVM of those workers, as with the Beam DirectRunner or Spark in local mode,
-each of those reports a run of its own, with the counts and writes of its bundle or partition.</p>
+Those report nothing: the run reports its transforms itself, each under a run id of its own and with
+the pipeline&#8217;s run as parent, as a local run does. When the run starts, its transforms start; when
+it ends, each transform sends the tables, files and other datasets it declares in its settings,
+such as the files of Beam Input and Beam Output, a Beam BigQuery or Snowflake table, a Kafka or
+Pub/Sub topic, and the path of Spark File Input and Spark File Output, then ends. What a transform
+only knows while it runs, such as a file name from a field, is not sent.</p>
 </div>
 <div class="paragraph">
 <p>The run id is the executing subject&#8217;s log-channel id. By default file I/O is correlated to
@@ -3578,6 +3588,26 @@ it also counts the refused rows. A topic is named as the
 OpenLineage naming spec names it: the namespace <code>kafka://&lt;host&gt;:&lt;port&gt;</code> of the first bootstrap server,
 and the topic. A consumer runs until it is stopped, so the topic does not wait for the end of the
 run: it is sent on a <code>RUNNING</code> event of the run right away, and again with the run&#8217;s end.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_publishing_a_project_without_running_it"><a class="link" href="#_publishing_a_project_without_running_it">Publishing a project without running it</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <a href="../../workflow/actions/publishlineage.html" class="xref page">Publish lineage</a> action, or <code>hop lineage-publish</code> on the command line, publishes the pipelines and workflows of a folder to an OpenLineage lineage sink without running them.
+Each job they would report when they run is sent as one OpenLineage job event: the job, with its <code>jobType</code> and <code>hop</code> job facets, and the files and tables it declares it reads and writes as its inputs and outputs.
+A job event has no run, so the collector shows the jobs and datasets without a run that never happened.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>bash</div><pre class="highlightjs highlight is-highlighted"><code class="language-bash hljs" data-lang="bash">hop lineage-publish -j my-project -e prod -s marquez</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The events are sent while the files are read and the action waits for the collector&#8217;s answer: they don&#8217;t go through the sink&#8217;s queue or spool.
+An event the collector refuses, or that doesn&#8217;t reach it after the sink&#8217;s retries, makes the action fail; the log names the collector&#8217;s answer.
+A collector that doesn&#8217;t take job events refuses them, and the action fails.</p>
 </div>
 </div>
 </div>

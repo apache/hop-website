@@ -1879,6 +1879,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../manual/next/workflow/actions/publishlineage.html">Publish lineage</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../manual/next/workflow/actions/publishtodatahub.html">Publish to DataHub</a>
     
   </li>
@@ -3274,6 +3278,15 @@ The dialog refreshes itself every two seconds while it is open in Hop GUI.</p>
 </div>
 <div class="paragraph">
 <p>A wrong token or URL shows up as a growing <strong>Failed attempts</strong> and <strong>Waiting</strong> count with the error, while the events wait to be sent once it is fixed.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_publishing_without_running"><a class="link" href="#_publishing_without_running">Publishing without running</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <a href="../workflow/actions/publishlineage.html" class="xref page">Publish lineage</a> action and <code>hop lineage-publish</code> publish the pipelines and workflows of a folder to a lineage sink without running them, so a catalog knows what they read and write before they run.
+The OpenLineage and DataHub sink types can publish; a sink type that would record the made-up runs of a publication as real runs is refused.</p>
 </div>
 </div>
 </div>

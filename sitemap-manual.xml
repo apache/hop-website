@@ -2053,6 +2053,9 @@
 <loc>https://hop.apache.org/manual/next/workflow/actions/processresultfilenames.html</loc>
 </url>
 <url>
+<loc>https://hop.apache.org/manual/next/workflow/actions/publishlineage.html</loc>
+</url>
+<url>
 <loc>https://hop.apache.org/manual/next/workflow/actions/publishtodatahub.html</loc>
 </url>
 <url>

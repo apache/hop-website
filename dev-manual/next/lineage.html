@@ -936,6 +936,15 @@ what Hop emits — worth knowing before investigating a dataset that looks empty
 <div class="paragraph">
 <p>Beam and other engines that do not use the classic Hop thread-per-transform model typically do not fire <strong><code>TransformBeforeStart</code></strong> / <strong><code>TransformFinished</code></strong> the same way as the local <code>Pipeline</code> engine.</p>
 </div>
+<div class="paragraph">
+<p>An engine that runs the transforms on workers says so with <code>PipelineEngineCapabilities.isTransformLineageDeclared()</code>; the Beam and native Spark engines do. The run then reports its transforms itself (<code>LineageEngineTransforms</code>): at <strong><code>PipelineStart</code></strong> each transform the engine runs (one an enabled hop connects, <code>TransformPrepareOnce.activeTransforms</code>) starts under a run id of its own, and at <strong><code>PipelineCompleted</code></strong>, before the run&#8217;s own end, each transform sends the tables, files and other datasets it declares (<code>@RelationalLineage</code>, <code>IDeclaresLineage</code>) and ends with the counters the engine gathered for it (<code>getComponentCopies</code>). A transform fails when the engine counted errors for it; when the run failed and the engine counted none, every transform of the run fails.</p>
+</div>
+<div class="paragraph">
+<p>The small pipelines the workers run the transforms in are marked with <code>LineageSinkRoutes.VAR_REPORTED_BY_ENGINE</code>, as is the driver a client submits to a Spark cluster. Such a run, and every run it starts, reports nothing, also not to the sinks set up with the <code>HOP_LINEAGE_*</code> variables. An engine plugin that builds such pipelines marks them with <code>LineageSinkRoutes.reportedByEngine(pipeline)</code> before <code>prepareExecution()</code>.</p>
+</div>
+<div class="paragraph">
+<p>A transform that only knows what it reads or writes while it runs (a file name from a field, a table in a variable set by a row) declares nothing, and its datasets are missing from such a run. <code>IDeclaresLineage.DeclaredDataset</code> declares a dataset that is neither a table nor a file by its OpenLineage namespace and name; <code>LineageDatasetNames</code> names Kafka topics, BigQuery tables, Pub/Sub topics and subscriptions, and Snowflake tables.</p>
+</div>
 </div>
 </div>
 <div class="sect1">
@@ -1009,6 +1018,12 @@ what Hop emits — worth knowing before investigating a dataset that looks empty
 </li>
 <li>
 <p><strong><code>health()</code></strong> — Optional; a <code>LineageSinkHealth</code> with the counts (sent, failed attempts, rejected, dropped, waiting, on disk) and the last error, for <strong>Tools</strong> &gt; <strong>Lineage sinks</strong> in Hop GUI and the Hop Server status page (<code>LineageHub.sinkStatus()</code>). Called from any thread: keep it cheap.</p>
+</li>
+<li>
+<p><strong><code>publishDefinitionsOnly()</code></strong> — Optional; called before <code>init</code> on a sink started for a publication alone (<code>LineagePublisher</code>: the <strong>Publish lineage</strong> action and <code>hop lineage-publish</code>). The events it then gets come from <code>LineageDefinitions</code>, carry the <code>lineageDefinition</code> attribute, and have made-up runs. Return true when the sink writes what they describe and not their runs (the OpenLineage sink sends job events, the DataHub sink leaves the run instances out). The default, false, keeps the sink out of publications.</p>
+</li>
+<li>
+<p><strong><code>awaitDelivery(long timeoutMs)</code></strong> — Optional; waits until what was handed over is delivered, for a publication that reports whether it arrived. The default returns at once.</p>
 </li>
 <li>
 <p><strong><code>newConfiguration()</code></strong> — Optional; a new <code>ILineageSinkConfiguration</code>, an object with <code>@HopMetadataProperty</code> and <code>@GuiWidgetElement</code> fields (parent <code>LineageSink.GUI_PLUGIN_ELEMENT_PARENT_ID</code>), so the sink can be a <code>lineage-sink</code> metadata object. Its <code>toSettings()</code> gives the variables <code>init</code> then reads. Null, the default, means variables only.</p>

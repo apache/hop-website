@@ -1879,6 +1879,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/workflow/actions/publishlineage.html">Publish lineage</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/workflow/actions/publishtodatahub.html">Publish to DataHub</a>
     
   </li>
@@ -3166,6 +3170,16 @@
 </tr>
 </tbody>
 </table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>transforms/splunk-input.hpl</code>, which gets the 10 most recent events of the index <code>_internal</code>, where Splunk logs its own activity, and returns their time, host, source and source type.
+Its Splunk connection <code>splunk</code> uses the variables <code>SPLUNK_HOST</code>, <code>SPLUNK_PORT</code>, <code>SPLUNK_USER</code> and <code>SPLUNK_PASSWORD</code>: set them before you run it.
+Hop checks the certificate of the server: the default certificate of Splunk is not signed by a public certificate authority, so add it to the truststore of the Java that runs Hop.</p>
+</div>
 </div>
 </div>
     </article>

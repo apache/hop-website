@@ -1879,6 +1879,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/workflow/actions/publishlineage.html">Publish lineage</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/workflow/actions/publishtodatahub.html">Publish to DataHub</a>
     
   </li>
@@ -3195,6 +3199,15 @@ binary stream fields are written as lowercase hex, which is the format FastLoad 
 <div class="paragraph">
 <p>Runs as a transform within a pipeline completely independent from other transforms.</p>
 </div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>transforms/teradata-fastload-bulk-loader.hpl</code>, which empties the table <code>hop_samples_fastload</code> and loads the 2 rows of a Data grid into it with FastLoad, through the data file <code>${java.io.tmpdir}/hop-samples/teradata-fastload/rows.txt</code>.
+Create a connection named <code>teradata</code> and the table with <code>CREATE TABLE hop_samples_fastload (id INTEGER, name VARCHAR(50))</code>, and set the variable <code>TERADATA_FASTLOAD</code> to the full path of the <code>fastload</code> program, before you run it.</p>
 </div>
 </div>
 </div>

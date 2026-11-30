@@ -1879,6 +1879,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/workflow/actions/publishlineage.html">Publish lineage</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/workflow/actions/publishtodatahub.html">Publish to DataHub</a>
     
   </li>
@@ -3581,7 +3585,7 @@ spark.kubernetes.executor.volumes.persistentVolumeClaim.data.options.claimName=h
 <li>
 <p><strong>Force Driver Only</strong> — always run this transform&#8217;s mini-pipeline on the Spark driver</p>
 <div class="paragraph">
-<p>The override is stored on the transform (<code>attributes</code> group <code>spark</code> / key <code>run_mode</code>) and is saved with the pipeline. When a force override is set, a small badge is drawn at the <strong>bottom-left</strong> of the transform icon.</p>
+<p>The override is stored on the transform (<code>attributes</code> group <code>spark</code> / key <code>run_mode</code>) and is saved with the pipeline. When a force override is set, a small badge is drawn at the <strong>bottom-left</strong> of the transform icon. When the canvas designs for Native Spark (see below), the plan badge shows the override instead.</p>
 </div>
 </li>
 </ul>
@@ -3595,7 +3599,7 @@ spark.kubernetes.executor.volumes.persistentVolumeClaim.data.options.claimName=h
 </div>
 </div>
 <div class="paragraph">
-<p>Native Dataset handlers (Spark File / Lake Table, Memory Group By, Group By, Sort, Unique, Merge Join, Add Sequence with a counter) ignore this setting.</p>
+<p>Transforms that run as Spark code ignore this setting, for example Spark File / Lake Table, Memory Group By, Sort, Unique, Merge Join and Add Sequence with a counter. Group By and Unique rows (HashSet) hand their rows to Hop&#8217;s transform, so they follow it. The plan badges below show which transforms run as Spark code.</p>
 </div>
 <div class="admonitionblock note">
 <table>
@@ -3610,6 +3614,68 @@ spark.kubernetes.executor.volumes.persistentVolumeClaim.data.options.claimName=h
 </td>
 </tr>
 </table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_how_each_transform_runs_the_plan_badges"><a class="link" href="#_how_each_transform_runs_the_plan_badges">How each transform runs: the plan badges</a></h4>
+<div class="paragraph">
+<p>Set <strong>Design for</strong> on the pipeline toolbar to the Native Spark engine and every transform gets a badge at the top right of its icon, with the reason in its tooltip:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 83.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Badge</th>
+<th class="tableblock halign-left valign-top">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../../_images/pipeline/spark/spark-plan-native.svg" alt="Orange disc with a spark" width="24px"></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Native: runs as Spark code.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../../_images/pipeline/spark/spark-plan-hop.svg" alt="Blue disc with an H" width="24px"></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Hop transform: runs as Hop&#8217;s transform on every partition, with the rows converted from Spark to Hop and back.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../../_images/pipeline/spark/spark-plan-hop-fused.svg" alt="Blue disc with two linked rings" width="24px"></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Hop transform in a chain: runs together with its Hop neighbours, so the rows are converted once for the chain.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../../_images/pipeline/spark/spark-plan-one-stream.svg" alt="Amber triangle with a 1" width="24px"></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">One stream: the transform needs all rows in their order, so it runs in one Spark task, without parallelism.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../../_images/pipeline/spark/spark-plan-driver.svg" alt="Blue disc with a single node" width="24px"></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">On the driver: the transform&#8217;s rows are collected on the Spark driver and it runs there once (<strong>Spark Run Mode</strong>).</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>When a transform with a Spark version runs as Hop&#8217;s transform, the tooltip says why. Some examples:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Group by and Unique rows (HashSet): Spark only puts the rows of a group, or of a key, on one partition, and Hop&#8217;s transform works on each partition.</p>
+</li>
+<li>
+<p>Add sequence: it takes its values from a database sequence, or reads its counter settings from a transform.</p>
+</li>
+<li>
+<p>Table input: it isn&#8217;t a plain partitioned read.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The tooltip also names the transforms of a Hop chain, and the <strong>Spark Run Mode</strong> that puts a transform on the driver.</p>
+</div>
+<div class="paragraph">
+<p>The badges follow the engine&#8217;s default run configuration and the row layouts known at design time. The log of a run says how every transform really ran.</p>
 </div>
 </div>
 <div class="sect3">

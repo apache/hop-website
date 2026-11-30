@@ -1879,6 +1879,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../manual/next/workflow/actions/publishlineage.html">Publish lineage</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../manual/next/workflow/actions/publishtodatahub.html">Publish to DataHub</a>
     
   </li>
@@ -3046,6 +3050,7 @@
 <li><a href="#_cli_overview">CLI overview</a>
 <ul class="sectlevel2">
 <li><a href="#update-rollback">Update and roll back</a></li>
+<li><a href="#verify-reinstall">Verify and reinstall</a></li>
 <li><a href="#pending-changes">Files in use</a></li>
 </ul>
 </li>
@@ -3186,6 +3191,9 @@ use the generated install spec at the installation root:</p>
 ./hop marketplace update hop-tech-parquet
 ./hop marketplace update --all
 ./hop marketplace rollback hop-tech-parquet
+./hop marketplace verify
+./hop marketplace verify hop-tech-parquet
+./hop marketplace reinstall hop-tech-parquet
 ./hop marketplace query parquet
 ./hop marketplace query <span class="hljs-string">&quot;spark engine&quot;</span>
 ./hop marketplace uninstall hop-tech-parquet
@@ -3204,11 +3212,10 @@ use the generated install spec at the installation root:</p>
 </div>
 </div>
 <div class="paragraph">
-<p>After install, update, rollback, apply, or uninstall, <strong>restart Hop</strong> so the plugin registry reloads.</p>
+<p>After install, update, rollback, reinstall, apply, or uninstall, <strong>restart Hop</strong> so the plugin registry reloads.</p>
 </div>
 <div class="paragraph">
 <p>Installing another version of a plugin that the marketplace installed replaces it: files that only the previous version had are removed.
-Shared jars in <code>lib/core</code> stay in place.
 On Windows, a file that is in use is replaced or removed the next time Hop starts, see <a href="#pending-changes">Files in use</a>.
 Until then the receipt keeps listing a file of the previous version, and the next install, apply, or uninstall drops it from the receipt once it is gone.
 A file that cannot be removed for another reason, such as file permissions, stays listed as well and is retried by the next install, apply, or uninstall.</p>
@@ -3216,6 +3223,13 @@ A file that cannot be removed for another reason, such as file permissions, stay
 <div class="paragraph">
 <p>The marketplace keeps an install receipt for each plugin in <code>plugins/.marketplace/</code>, with a SHA-256 checksum of every file it installed.
 When a plugin replaces a jar in <code>lib/core</code> that has other content, the old jar is first backed up to a new folder under <code>plugins/.marketplace/backup/&lt;plugin&gt;/&lt;version&gt;/</code>, where <code>&lt;version&gt;</code> is the version being installed.</p>
+</div>
+<div class="paragraph">
+<p>An uninstall, or an install of a version that no longer ships a shared jar in <code>lib/core</code>, removes that jar when the marketplace created it and no other marketplace-installed plugin lists it in its receipt.
+Jars that came with the Hop client stay, and so does a jar that only receipts written by Hop before 2.21 list: those do not record that the marketplace created it.
+A jar whose checksum no longer matches the receipt stays too: something replaced it since the marketplace installed it, so the marketplace logs it and leaves it alone.
+While a receipt in <code>plugins/.marketplace/</code> cannot be read, every shared jar stays.
+An uninstall then keeps the receipt of the plugin, listing only those jars, and the next install, apply, or uninstall removes them once every receipt can be read.</p>
 </div>
 <div class="sect2">
 <h3 id="update-rollback"><a class="link" href="#update-rollback">Update and roll back</a></h3>
@@ -3233,7 +3247,39 @@ A rollback installs the previous version, so it keeps the version it replaces in
 </div>
 <div class="paragraph">
 <p>The marketplace keeps one previous version per plugin, and removes it when the plugin is uninstalled.
-Shared jars in <code>lib/core</code> that only the newer version has stay in place.</p>
+Shared jars in <code>lib/core</code> that only the newer version has are removed as on an update.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="verify-reinstall"><a class="link" href="#verify-reinstall">Verify and reinstall</a></h3>
+<div class="paragraph">
+<p><code>verify</code> compares the files of marketplace-installed plugins with their install receipts and changes nothing.
+Without an artifact id it checks every one.
+It lists the files that are missing, and the files whose SHA-256 checksum no longer matches the one in the receipt, and exits with code 1 when there are any.
+It also lists, without failing:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>a shared jar in <code>lib/core</code> that another marketplace install wrote since, or that the install left as it was because it could not replace it.</p>
+</li>
+<li>
+<p>files of the previous version that are removed later, see <a href="#pending-changes">Files in use</a>.</p>
+</li>
+<li>
+<p>files in the plugin&#8217;s folder that no receipt lists, such as a JDBC driver copied there by hand, or a file of an older version that could load next to the current one.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>A change that waits for the next Hop start counts as made.
+A receipt written by Hop before 2.21 has no checksums: <code>verify</code> then only checks that the files are there.</p>
+</div>
+<div class="paragraph">
+<p><code>reinstall &lt;artifactId&gt;</code> downloads the installed version again and installs it, also when every file is there, so missing and modified files get their packaged content back.
+It tries the repository the plugin was installed from first.
+The previous version stays available to <code>rollback</code>.
+Files in the plugin&#8217;s folder that the plugin does not ship are left alone.</p>
 </div>
 </div>
 <div class="sect2">
@@ -3324,7 +3370,7 @@ path. Omit the filter (or pass an empty string) to list every optional plugin. M
 </ul>
 </div>
 <div class="paragraph">
-<p>After install, apply, or uninstall, <strong>restart Hop</strong> so the plugin registry reloads.</p>
+<p>After install, update, rollback, reinstall, apply, or uninstall, <strong>restart Hop</strong> so the plugin registry reloads.</p>
 </div>
 </div>
 <div class="sect2">
@@ -3374,10 +3420,16 @@ path. Omit the filter (or pass an empty string) to list every optional plugin. M
 <p><strong>Rollback</strong> — puts back the version that the installed version of the selected plugins replaced, see <a href="#update-rollback">Update and roll back</a></p>
 </li>
 <li>
+<p><strong>Reinstall</strong> — downloads and installs the installed version of the selected plugins again, see <a href="#verify-reinstall">Verify and reinstall</a></p>
+</li>
+<li>
+<p><strong>Verify</strong> — checks the files of the selected plugins against their install receipts and lists what is missing or modified, see <a href="#verify-reinstall">Verify and reinstall</a>. When files are missing or modified, it offers to reinstall those plugins.</p>
+</li>
+<li>
 <p>Several plugins can be selected at once with ctrl-click, shift-click, or ctrl-A, and installed or uninstalled in one go. Installs run one after another behind a single progress dialog; a plugin that fails does not stop the others and every failure is reported together at the end.</p>
 </li>
 <li>
-<p>On <strong>Hop Web</strong> with authentication enabled, <strong>Install</strong>, <strong>Update</strong>, <strong>Rollback</strong>, <strong>Uninstall</strong>, repository editing, and hop-env <strong>Apply</strong> require the administrator permission <code>plugin.manage</code> (built-in <strong>Admin</strong> role). Catalog browse, <strong>Refresh</strong>, and <strong>Validate</strong> remain available to other roles. See the Hop Web authorization section for details.</p>
+<p>On <strong>Hop Web</strong> with authentication enabled, <strong>Install</strong>, <strong>Update</strong>, <strong>Rollback</strong>, <strong>Reinstall</strong>, <strong>Uninstall</strong>, repository editing, and hop-env <strong>Apply</strong> require the administrator permission <code>plugin.manage</code> (built-in <strong>Admin</strong> role). Catalog browse, <strong>Refresh</strong>, <strong>Verify</strong>, and <strong>Validate</strong> remain available to other roles. See the Hop Web authorization section for details.</p>
 </li>
 </ul>
 </div>

@@ -1879,6 +1879,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/workflow/actions/publishlineage.html">Publish lineage</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/workflow/actions/publishtodatahub.html">Publish to DataHub</a>
     
   </li>
@@ -3445,7 +3449,8 @@ The test&#8217;s run itself, of a changed copy of the pipeline, is not reported 
 <div class="sectionbody">
 <div class="paragraph">
 <p>The <a href="../../workflow/actions/publishtodatahub.html" class="xref page">Publish to DataHub</a> action, or <code>hop datahub-publish</code> on the command line, publishes a project&#8217;s pipelines and workflows to DataHub without running them: their tasks, the tables and files they declare, and the layouts of those files as dataset schemas.
-It writes through a <a href="../../metadata-types/lineage-sink.html" class="xref page">Lineage Sink</a> of type DataHub, so the pipelines, tasks and datasets are the ones the runs report to.</p>
+It writes through a <a href="../../metadata-types/lineage-sink.html" class="xref page">Lineage Sink</a> of type DataHub, so the pipelines, tasks and datasets are the ones the runs report to.
+The <a href="../../workflow/actions/publishlineage.html" class="xref page">Publish lineage</a> action and <code>hop lineage-publish</code>, which publish to any lineage sink, publish the same to a DataHub sink, without the documentation.</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -3586,8 +3591,11 @@ has the DataHub plugin; without it the client reports the run without its transf
 server also has to reach the sink&#8217;s DataHub URL; see <a href="#_runs_on_hop_server">Runs on Hop Server</a>.</p>
 </li>
 <li>
-<p>A pipeline run on Apache Beam or Spark reports its run, not its transforms or their datasets:
-those run inside the Beam runner, where no lineage is observed yet.</p>
+<p>A pipeline run on Apache Beam or native Spark reports its transforms with the tables, files and
+other datasets they declare in their settings, not with what they only know while they run (a
+file name from a field, for example). Which transform failed shows only when the engine counted
+errors for it; otherwise every transform of a failed run fails. A Spark run in cluster mode has
+no row counts.</p>
 </li>
 </ul>
 </div>

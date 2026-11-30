@@ -1879,6 +1879,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/workflow/actions/publishlineage.html">Publish lineage</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/workflow/actions/publishtodatahub.html">Publish to DataHub</a>
     
   </li>
@@ -3266,15 +3270,16 @@ The private part of a private/public RSA key-pair (see: ssh-keygen)</p></td>
 <div class="ulist">
 <ul>
 <li>
-<p><code>transforms/ssh-password.hpl</code>, which runs a command that writes a test file to <code>/opt/soft/ssh</code> on an SSH server, and logs in with a password.</p>
+<p><code>transforms/ssh-password.hpl</code>, which logs on to an SSH server with a password, writes a line with the date and time to <code>hop-ssh/hop-test.txt</code> in the home folder of the user, and lists that file.</p>
 </li>
 <li>
-<p><code>transforms/ssh-pri-key.hpl</code>, which does the same and logs in with a private key.</p>
+<p><code>transforms/ssh-pri-key.hpl</code>, which does the same and logs on with a private key file.</p>
 </li>
 </ul>
 </div>
 <div class="paragraph">
-<p>Set the server, the user and the password or the key file before you run them.</p>
+<p>Set the variables <code>SSH_SERVER</code>, <code>SSH_PORT</code> and <code>SSH_USER</code>, and <code>SSH_PASSWORD</code> or <code>SSH_KEY_FILE</code>, before you run them.
+Set <code>SSH_KEY_PASSPHRASE</code> too when the key has a passphrase.</p>
 </div>
 </div>
 </div>
