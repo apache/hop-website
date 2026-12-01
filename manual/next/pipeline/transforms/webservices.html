@@ -3253,6 +3253,16 @@ Dates, times and booleans are formatted to match this type in the request.</p></
 </table>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>transforms/web-services-lookup.hpl</code>, which calls the <code>Add</code> operation of the public calculator service <code><a href="http://www.dneonline.com/calculator.asmx" class="bare" rel="noopener" target="_blank">http://www.dneonline.com/calculator.asmx</a></code> for the numbers <code>a</code> and <code>b</code> of each row of a Data grid, and writes their sum to the log.
+It reads the description of the service from <code>files/web-services/calculator.wsdl</code>, because that server refuses the Java user agent that reads a WSDL from a URL.
+It needs internet access.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/watchfiles.html"><span>Previous</span><strong>Watch Files</strong></a>
