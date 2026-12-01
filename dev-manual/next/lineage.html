@@ -1023,7 +1023,7 @@ what Hop emits — worth knowing before investigating a dataset that looks empty
 <p><strong><code>publishDefinitionsOnly()</code></strong> — Optional; called before <code>init</code> on a sink started for a publication alone (<code>LineagePublisher</code>: the <strong>Publish lineage</strong> action and <code>hop lineage-publish</code>). The events it then gets come from <code>LineageDefinitions</code>, carry the <code>lineageDefinition</code> attribute, and have made-up runs. Return true when the sink writes what they describe and not their runs (the OpenLineage sink sends job events, the DataHub sink leaves the run instances out). The default, false, keeps the sink out of publications.</p>
 </li>
 <li>
-<p><strong><code>awaitDelivery(long timeoutMs)</code></strong> — Optional; waits until what was handed over is delivered, for a publication that reports whether it arrived. The default returns at once.</p>
+<p><strong><code>awaitDelivery(long timeoutMs)</code></strong> — Optional; waits until what was handed over is delivered, for a publication (of definitions or of past runs) that reports whether it arrived. The default returns at once.</p>
 </li>
 <li>
 <p><strong><code>newConfiguration()</code></strong> — Optional; a new <code>ILineageSinkConfiguration</code>, an object with <code>@HopMetadataProperty</code> and <code>@GuiWidgetElement</code> fields (parent <code>LineageSink.GUI_PLUGIN_ELEMENT_PARENT_ID</code>), so the sink can be a <code>lineage-sink</code> metadata object. Its <code>toSettings()</code> gives the variables <code>init</code> then reads. Null, the default, means variables only.</p>
@@ -1038,6 +1038,14 @@ what Hop emits — worth knowing before investigating a dataset that looks empty
 </div>
 <div class="paragraph">
 <p>No sink implementations ship with the engine. Integrators implement <code>ILineageSink</code>, annotate the class with <code>@LineageSinkPlugin(id = "&#8230;&#8203;")</code>, and package it as a Hop plugin. With no sinks loaded, the hub remains a no-op even when <code>HOP_LINEAGE_ENABLED=Y</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_publishing_recorded_runs"><a class="link" href="#_publishing_recorded_runs">Publishing recorded runs</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>LineageRunPublisher</code> (the <strong>Publish runs to lineage</strong> action and <code>hop lineage-publish-runs</code>) reads the runs an execution information location recorded and hands them to a sink started for the publication, in its normal run mode. <code>LineageExecutionEvents</code> turns one recorded run and the runs it started into the events a live run emits: the run ids are the execution ids, which are the log channel ids the live run had, the timestamps are the recorded start and end dates, and the outcome, row counts and parent fields come from the execution states, the transform metrics and the action results (<code>ExecutionDataBuilder.KEY_RESULT</code>). The datasets come from <code>LineageDefinitions.declaredIo</code> on the pipeline the location kept (<code>Execution.getExecutorXml()</code> with <code>getMetadataJson()</code>), resolved with the parameters' defaults: the location does not keep parameter values. A sink needs nothing extra to take these events; it must not assume an event&#8217;s timestamp is the current time.</p>
 </div>
 </div>
 </div>

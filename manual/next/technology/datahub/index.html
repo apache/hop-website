@@ -1883,6 +1883,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/workflow/actions/publishlineageruns.html">Publish runs to lineage</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/workflow/actions/publishtodatahub.html">Publish to DataHub</a>
     
   </li>
@@ -3527,6 +3531,15 @@ The documents are sent after every pipeline and workflow is delivered, and the f
 Leave the option off for those versions.
 A document stays in DataHub when its pipeline or workflow is deleted.</p>
 </div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_publishing_past_runs"><a class="link" href="#_publishing_past_runs">Publishing past runs</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <a href="../../workflow/actions/publishlineageruns.html" class="xref page">Publish runs to lineage</a> action, or <code>hop lineage-publish-runs</code> on the command line, publishes the runs an <a href="../../metadata-types/execution-information-location.html" class="xref page">Execution Information Location</a> recorded to a DataHub lineage sink: each as the run instance it would have reported while it ran, with its start, end and result, its task runs, and the datasets its transforms declare.
+A run keeps its id, so publishing it again updates the same run instance.</p>
 </div>
 </div>
 </div>

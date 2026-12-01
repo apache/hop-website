@@ -1883,6 +1883,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/workflow/actions/publishlineageruns.html">Publish runs to lineage</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/workflow/actions/publishtodatahub.html">Publish to DataHub</a>
     
   </li>
@@ -3608,6 +3612,21 @@ A job event has no run, so the collector shows the jobs and datasets without a r
 <p>The events are sent while the files are read and the action waits for the collector&#8217;s answer: they don&#8217;t go through the sink&#8217;s queue or spool.
 An event the collector refuses, or that doesn&#8217;t reach it after the sink&#8217;s retries, makes the action fail; the log names the collector&#8217;s answer.
 A collector that doesn&#8217;t take job events refuses them, and the action fails.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_publishing_past_runs"><a class="link" href="#_publishing_past_runs">Publishing past runs</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <a href="../../workflow/actions/publishlineageruns.html" class="xref page">Publish runs to lineage</a> action, or <code>hop lineage-publish-runs</code> on the command line, sends the runs an <a href="../../metadata-types/execution-information-location.html" class="xref page">Execution Information Location</a> recorded to an OpenLineage lineage sink, for runs that had no lineage sink while they ran.
+Each run is sent as the events it would have sent while it ran: <code>START</code> and <code>COMPLETE</code> or <code>FAIL</code> for the pipeline or workflow, its transforms or actions and the runs they started, with the <code>eventTime</code> the location recorded and the files and tables the transforms declare.
+A run keeps its run id, so the collector shows a run that is published twice, or one that was already reported while it ran, as one run.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>bash</div><pre class="highlightjs highlight is-highlighted"><code class="language-bash hljs" data-lang="bash">hop lineage-publish-runs -j my-project -e prod -l audit -s marquez -p ONE_DAY</code></pre>
+</div>
 </div>
 </div>
 </div>
