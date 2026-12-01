@@ -3434,7 +3434,7 @@ pipeline wrote shows the tasks and datasets upstream of it.</p>
 <div class="sectionbody">
 <div class="paragraph">
 <p>A <a href="../../pipeline/pipeline-unit-testing.html" class="xref page">pipeline unit test</a> that runs with lineage, for example from the <strong>Run pipeline unit tests</strong> action in a workflow whose run configuration selects a DataHub lineage sink, reports each golden data set as an assertion run in DataHub: passed or failed, with what the comparison found, or an error when the rows could not be compared, for example because the golden data set could not be read.
-The test&#8217;s run itself, of a changed copy of the pipeline, is not reported to a lineage sink selected in a run configuration; a sink configured with <code>HOP_LINEAGE_*</code> variables gets it, as it gets every run.</p>
+The test&#8217;s run itself, of a changed copy of the pipeline, is not reported to a lineage sink, whether a run configuration selects it or the <code>HOP_LINEAGE_*</code> variables set it up. Before Hop 2.21, a sink set up with those variables got it as a run of the pipeline.</p>
 </div>
 <div class="paragraph">
 <p>The assertion is on the tables and files the tested transform writes, as its metadata declares them: a test usually replaces that transform, so it is about what the transform would write. DataHub shows it on the dataset&#8217;s <strong>Quality</strong> tab, and the <a href="../../workflow/actions/checkdatacatalog.html" class="xref page">Check data catalog</a> action can check it before a workflow reads the dataset.</p>
