@@ -2393,6 +2393,10 @@
 
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/metadata-types/fabric-connection.html">Fabric Connection</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/metadata-types/ftp-connection.html">FTP Connection</a>
     
   </li>
@@ -3124,6 +3128,9 @@ The dialog shows only the options that do something for the cluster type and dep
 <p><strong>Databricks</strong> — cluster type <strong>Databricks</strong>: Hop runs the pipeline as a job on a Databricks cluster. Then choose the Databricks connection, the compute and a volume folder on the <strong>Cluster</strong> tab. See <a href="../spark/databricks.html" class="xref page">Native Spark on Databricks</a>.</p>
 </li>
 <li>
+<p><strong>Microsoft Fabric</strong> — cluster type <strong>Microsoft Fabric</strong>: Hop runs the pipeline on the Spark of a Fabric lakehouse. Then choose the Fabric connection, the workspace and lakehouse ids and a folder of the lakehouse files on the <strong>Cluster</strong> tab. See <a href="#fabric">Running on Microsoft Fabric</a>.</p>
+</li>
+<li>
 <p><strong>YARN client</strong> — master <code>yarn</code>, and <code>spark.submit.deployMode=client</code> in the Spark settings. Also set <strong>Hadoop configuration folder</strong> (or <code>HADOOP_CONF_DIR</code>). See <a href="../spark/yarn.html" class="xref page">Run native Spark pipelines on YARN</a>.</p>
 </li>
 <li>
@@ -3236,6 +3243,10 @@ The checks follow the cluster type and deploy mode; a check whose prerequisite f
 <td class="tableblock halign-left valign-top"><p class="tableblock">Databricks: the connection, the compute and the staging folder are set, the compute is not serverless and the staging folder is a volume path. The Databricks plugin then reaches the workspace with the connection and reads the volume folder. Nothing runs on the cluster: <strong>Test with a test job</strong> skips its job for Databricks, run a small pipeline instead.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fabric</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Microsoft Fabric</strong>: the Fabric connection, the workspace and lakehouse ids and a staging folder are set. The Azure plugin then reaches the lakehouse and lists the staging folder.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Test job</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Test with a test job</strong> only: a small pipeline runs on the cluster with this configuration, 1000 rows through a Hop transform on the executors, which load the fat jar. It passes when the run finishes without errors and the row counts come back to Hop. In cluster mode the job is submitted like a pipeline, with a package of the open project that also holds the tested run configuration; it passes when the driver ends well, as the row counts of a cluster-mode run don&#8217;t come back to Hop yet. It is skipped for <strong>Databricks</strong> and <strong>spark-submit</strong>, and when a check above failed. The first run on a cluster also builds the fat jar, which takes a while.</p></td>
 </tr>
@@ -3260,12 +3271,12 @@ The checks follow the cluster type and deploy mode; a check whose prerequisite f
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Cluster type</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Where the pipeline runs: <strong>Local</strong>, <strong>Spark standalone cluster</strong>, <strong>Hadoop YARN</strong>, <strong>Kubernetes</strong>, <strong>Databricks</strong> (the pipeline runs on a Databricks cluster, see <a href="#databricks">Running on Databricks</a>), or <strong>spark-submit</strong> (you start the pipeline with <code>spark-submit</code>, not Hop: Hop refuses to run it, see <a href="#submitted">spark-submit</a>). It decides which options the dialog shows. Choosing another type fills in a Spark master of that type when the current one is of another type; the Spark master stays what the engine connects to. A run configuration saved before this option takes its type from the Spark master.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Where the pipeline runs: <strong>Local</strong>, <strong>Spark standalone cluster</strong>, <strong>Hadoop YARN</strong>, <strong>Kubernetes</strong>, <strong>Databricks</strong> (the pipeline runs on a Databricks cluster, see <a href="#databricks">Running on Databricks</a>), <strong>Microsoft Fabric</strong> (see <a href="#fabric">Running on Microsoft Fabric</a>), or <strong>spark-submit</strong> (you start the pipeline with <code>spark-submit</code>, not Hop: Hop refuses to run it, see <a href="#submitted">spark-submit</a>). It decides which options the dialog shows. Choosing another type fills in a Spark master of that type when the current one is of another type; the Spark master stays what the engine connects to. A run configuration saved before this option takes its type from the Spark master.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">from the Spark master</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Spark master</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Spark master URL: <code>local[*]</code>, <code>local[4]</code>, <code>spark://host:7077</code> or <code>yarn</code>. Not shown for <strong>Databricks</strong> and <strong>spark-submit</strong>: Databricks or <code>spark-submit</code> sets the master. A run configuration saved before the cluster type existed with an empty master runs on <code>local[*]</code> outside <code>spark-submit</code>, and the log warns about it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Spark master URL: <code>local[*]</code>, <code>local[4]</code>, <code>spark://host:7077</code> or <code>yarn</code>. Not shown for <strong>Databricks</strong>, <strong>Microsoft Fabric</strong> and <strong>spark-submit</strong>: the platform or <code>spark-submit</code> sets the master. A run configuration saved before the cluster type existed with an empty master runs on <code>local[*]</code> outside <code>spark-submit</code>, and the log warns about it.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>local[*]</code></p></td>
 </tr>
 <tr>
@@ -3275,12 +3286,12 @@ The checks follow the cluster type and deploy mode; a check whose prerequisite f
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Deploy mode</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Spark standalone</strong>, <strong>Hadoop YARN</strong> and <strong>Kubernetes</strong>. <strong>Client</strong>: Hop GUI, <code>hop-run</code> or Hop Server is the Spark driver. <strong>Cluster</strong>: Hop stages the fat jar and the project, submits the driver to the cluster and waits for it. See <a href="#cluster-mode">Cluster mode</a>. A <strong>Databricks</strong> run always runs its driver on the Databricks cluster.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Spark standalone</strong>, <strong>Hadoop YARN</strong> and <strong>Kubernetes</strong>. <strong>Client</strong>: Hop GUI, <code>hop-run</code> or Hop Server is the Spark driver. <strong>Cluster</strong>: Hop stages the fat jar and the project, submits the driver to the cluster and waits for it. See <a href="#cluster-mode">Cluster mode</a>. A <strong>Databricks</strong> or <strong>Microsoft Fabric</strong> run always runs its driver on the platform.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Client</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Staging folder</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Hop VFS folder that Hop uploads the fat jar to, and in cluster mode the project package: a VFS connection of the project (MinIO, S3, Azure, Google, &#8230;&#8203;), HDFS, or a folder every Spark worker reads at the same path. Files are named after their content, so an unchanged fat jar is uploaded once. In client mode it is optional: without it, every executor of every run downloads the fat jar from Hop. For <strong>Databricks</strong> it is a Unity Catalog volume folder, such as <code>/Volumes/main/default/hop/staging</code>, and the staging folder URL for the cluster is not used.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Hop VFS folder that Hop uploads the fat jar to, and in cluster mode the project package: a VFS connection of the project (MinIO, S3, Azure, Google, &#8230;&#8203;), HDFS, or a folder every Spark worker reads at the same path. Files are named after their content, so an unchanged fat jar is uploaded once. In client mode it is optional: without it, every executor of every run downloads the fat jar from Hop. For <strong>Databricks</strong> it is a Unity Catalog volume folder, such as <code>/Volumes/main/default/hop/staging</code>; for <strong>Microsoft Fabric</strong> a folder of the lakehouse files, such as <code>hop/staging</code>. For both the staging folder URL for the cluster is not used.</p></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
@@ -3307,6 +3318,16 @@ The checks follow the cluster type and deploy mode; a check whose prerequisite f
 <td class="tableblock halign-left valign-top"><p class="tableblock">Job cluster runtime, node type, workers</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Databricks</strong>, <code>new_cluster</code> only: the Databricks Runtime (for example <code>18.x-scala2.13</code>: Spark 4.1, Java 21), the node type (for example <code>Standard_D4ds_v5</code> on Azure, <code>i3.xlarge</code> on AWS) and the number of workers of the job cluster.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>18.x-scala2.13</code>, <code>i3.xlarge</code>, 1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fabric connection</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Microsoft Fabric</strong>: the <a href="../../metadata-types/fabric-connection.html" class="xref page">Fabric connection</a> that Hop submits the run and uploads the files with. Needs the Azure plugin.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fabric workspace id, Fabric lakehouse id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Microsoft Fabric</strong>: the ids (GUIDs) of the workspace and of the lakehouse whose Spark runs the pipeline. They are in the URL of the lakehouse in the Fabric portal: <code>&#8230;&#8203;/groups/&lt;workspace id&gt;/lakehouses/&lt;lakehouse id&gt;</code>.</p></td>
+<td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Fat jar file location</p></td>
@@ -3434,7 +3455,10 @@ The checks follow the cluster type and deploy mode; a check whose prerequisite f
 <p>Kubernetes (master <code>k8s://https://&lt;api server&gt;</code>), see <a href="#kubernetes">Cluster mode on Kubernetes</a>; or</p>
 </li>
 <li>
-<p>Databricks (cluster type <strong>Databricks</strong>), see <a href="#databricks">Running on Databricks</a>.</p>
+<p>Databricks (cluster type <strong>Databricks</strong>), see <a href="#databricks">Running on Databricks</a>; or</p>
+</li>
+<li>
+<p>Microsoft Fabric (cluster type <strong>Microsoft Fabric</strong>), see <a href="#fabric">Running on Microsoft Fabric</a>.</p>
 </li>
 </ul>
 </div>
@@ -3519,9 +3543,59 @@ The checks follow the cluster type and deploy mode; a check whose prerequisite f
 </div>
 </div>
 <div class="sect3">
+<h4 id="fabric"><a class="link" href="#fabric">Running on Microsoft Fabric</a></h4>
+<div class="paragraph">
+<p>With the cluster type <strong>Microsoft Fabric</strong>, a pipeline that Hop GUI, <code>hop-run</code> or Hop Server runs goes to the Spark of a Fabric lakehouse:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Hop builds the fat jar (or reuses its cached one) and exports the project, as in cluster mode.</p>
+</li>
+<li>
+<p>It uploads both to the <strong>Staging folder</strong>, a folder of the lakehouse files such as <code>hop/staging</code>, in OneLake. The batch reads them with their <code>abfss://&lt;workspace id&gt;@onelake.dfs.fabric.microsoft.com/&lt;lakehouse id&gt;/Files/&#8230;&#8203;</code> URL.</p>
+</li>
+<li>
+<p>It submits a Livy batch job to the lakehouse (<code>&#8230;&#8203;/workspaces/&lt;workspace id&gt;/lakehouses/&lt;lakehouse id&gt;/livyapi/versions/2023-12-01/batches</code>) with the fat jar as its file and <code>MainSpark</code> as its class name. The Spark settings of the run configuration are the conf of the batch.</p>
+</li>
+<li>
+<p>Hop follows the batch until it ends. The pipeline fails when the batch fails; <strong>Stop</strong> deletes the batch, which stops it.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>What it needs:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A lakehouse in a workspace on a Fabric capacity, with Fabric Runtime 2.0 (Spark 4.1, Java 21) as its Spark runtime. Not every region offers Fabric items on every capacity: when creating the lakehouse fails with <code>FeatureNotAvailable</code>, move the empty workspace to a capacity in another region (<strong>Workspace settings</strong> &gt; <strong>License info</strong>).</p>
+</li>
+<li>
+<p>A <a href="../../metadata-types/fabric-connection.html" class="xref page">Fabric connection</a> whose identity has a <strong>Contributor</strong> (or higher) role on the workspace: it submits batches and writes the lakehouse files. With <strong>Azure sign-in of this machine</strong>, an <code>az login</code> on the machine that runs Hop is enough.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The staged files are marked and cleaned up as in cluster mode (<a href="#staging-cleanup">Cleaning up the staging folder</a>).</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Read and write the lakehouse with the native Spark transforms: <a href="../transforms/spark-file-input.html" class="xref page">Spark File Input</a>, <a href="../transforms/spark-file-output.html" class="xref page">Spark File Output</a> and the Lake Table transforms, for example <a href="../transforms/spark-lake-table-input.html" class="xref page">Spark Lake Table Input</a>. They use the <code>abfss://</code> URL of the lakehouse files. Hop&#8217;s own file transforms, such as CSV file input, Text file output or Microsoft Excel input, can&#8217;t reach OneLake yet: Hop has no file system for <code>abfss://</code>, and a Fabric batch has no local mount of the lakehouse. Other Hop transforms run on the executors as usual.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
 <h4 id="submitted"><a class="link" href="#submitted">spark-submit</a></h4>
 <div class="paragraph">
-<p>The cluster type <strong>spark-submit</strong> is for pipelines that you start yourself with <code>spark-submit</code> and <code>MainSpark</code>, for example on YARN, a standalone cluster, Amazon EMR or Google Dataproc: <code>spark-submit</code> sets the master. When Hop GUI, <code>hop-run</code> or Hop Server runs a pipeline with this cluster type, Hop refuses with an error: without a cluster the pipeline would run in the Hop process, where the paths of the cluster don&#8217;t exist. For Databricks, use the cluster type <strong>Databricks</strong>, also for the jobs that the <a href="../../workflow/actions/databricks-job-run.html" class="xref page">Databricks job run</a> action deploys.</p>
+<p>The cluster type <strong>spark-submit</strong> is for pipelines that you start yourself with <code>spark-submit</code> and <code>MainSpark</code>, for example on YARN, a standalone cluster, Amazon EMR or Google Dataproc: <code>spark-submit</code> sets the master. When Hop GUI, <code>hop-run</code> or Hop Server runs a pipeline with this cluster type, Hop refuses with an error: without a cluster the pipeline would run in the Hop process, where the paths of the cluster don&#8217;t exist. For Databricks, use the cluster type <strong>Databricks</strong>, also for the jobs that the <a href="../../workflow/actions/databricks-job-run.html" class="xref page">Databricks job run</a> action deploys; for Fabric, the cluster type <strong>Microsoft Fabric</strong>.</p>
 </div>
 </div>
 <div class="sect3">
