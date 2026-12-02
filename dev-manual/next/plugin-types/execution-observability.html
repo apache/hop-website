@@ -638,7 +638,7 @@
       <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>The shared mechanics — discovery, annotation attributes, classloading, how a plugin gets into the distribution — are on the <a href="index.html" class="xref page">plugin types overview</a>.</p>
+<p>The shared mechanics - discovery, annotation attributes, classloading, how a plugin gets into the distribution - are on the <a href="index.html" class="xref page">plugin types overview</a>.</p>
 </div>
 </div>
 </div>
@@ -722,7 +722,8 @@ The failure only shows up on the engine you were not testing on.</p>
 </div>
 <div class="paragraph">
 <p>Extension points run inline, on the thread that fired them.
-Anything slow belongs on a queue, not in <code>callExtensionPoint</code>.</p>
+Anything slow belongs on a queue, not in <code>callExtensionPoint</code>.
+See <a href="../sdk/plugins/extension-points.html" class="xref page">Extension points</a> for existing event payloads, timing and coordinator-versus-worker caveats.</p>
 </div>
 <div class="sect2">
 <h3 id="_failures"><a class="link" href="#_failures">Failures</a></h3>
@@ -820,11 +821,145 @@ Neo4j stores it as a JSON string in the <code>failure</code> property of the <co
 </div>
 </div>
 <div class="sect1">
+<h2 id="_execution_identity_and_parentage"><a class="link" href="#_execution_identity_and_parentage">Execution identity and parentage</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Hop already supplies runtime correlation through <code>ILogChannel</code> and its <code>logChannelId</code>.
+Logging parentage comes from <code>ILoggingObject.getParent()</code> and <code>LoggingRegistry</code>, not from a separate execution tree.
+Normal pipeline and workflow startup creates a forced-new log channel for the run.
+Context activation must use that established channel, not <code>GENERAL</code>, a constructor channel or the channel of a previous run.
+Transform copies normally have distinct channels through their copy discriminator and pipeline parent.
+For actions, the intended identity is a forced-new channel for each executable instance when its parent workflow is assigned, so equivalent executable clones under one workflow do not share a channel.
+An action definition in metadata is not that executable instance.</p>
+</div>
+<div class="paragraph">
+<p><code>ActionPipeline</code>, <code>ActionWorkflow</code>, <code>PipelineExecutor</code> and <code>WorkflowExecutor</code> already wire the actual launching action or transform as the child&#8217;s logging parent.
+Observers should use that hierarchy rather than infer parentage from the current thread or recreate launcher associations.</p>
+</div>
+<div class="paragraph">
+<p>Persisted execution information uses the same correlation IDs, but distinguishes containment from the immediate launcher:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Field</th>
+<th class="tableblock halign-left valign-top">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Execution.id</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The execution&#8217;s log channel ID.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Execution.parentId</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The containing pipeline or workflow&#8217;s ID when launched by an action or transform.
+For a transform execution, this is its pipeline&#8217;s ID.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Execution.launchedById</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The immediate launching action or transform&#8217;s log channel ID.
+It is null when there is no such launcher, including when the logging parent is already a pipeline or workflow.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>For example, a pipeline launched by an action has the action as its logging parent, the containing workflow as persisted <code>parentId</code>, and the action as persisted <code>launchedById</code>.
+These fields are not interchangeable.
+<code>LoggingRegistry</code> can evict entries; it is not a permanent historical context store.
+A listener that needs a parent&#8217;s backend context after that parent finishes must retain the required IDs and context itself, including for delayed child startup.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="execution-context-activation"><a class="link" href="#execution-context-activation">Scoped execution context activation</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The activation-only API is in <code>org.apache.hop.execution.context</code>.
+It lets an integration make its own logging or tracing context current on the thread actually executing a component, using an existing log channel ID.
+It does not announce execution start or completion and does not supply execution outcomes.
+Continue to use existing extension points, <code>IActionListener</code> and execution/transform listeners for lifecycle and failure notifications.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 40%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">API</th>
+<th class="tableblock halign-left valign-top">Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ExecutionContexts.addListener(listener)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Registers an <code>ExecutionContextListener</code> and returns an <code>ExecutionScope</code> whose <code>close()</code> unregisters that registration.
+This registration scope is not a thread-context restoration scope.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ExecutionContexts.activate(String logChannelId)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Called internally around actual execution boundaries to activate an existing identity on the current thread and return a restoration scope.
+It does not create an identity or discover its parent.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ExecutionContextListener.activate(String logChannelId)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Activates context owned by the listener and returns the <code>ExecutionScope</code> that restores the previous backend context.
+A null return means no restoration is needed.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ExecutionScope</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">An <code>AutoCloseable</code> interface with a <code>close()</code> signature that declares no checked exceptions.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Hop owns listener registration and the pairing of activation with returned restoration scopes.
+The listener owns backend context creation, storage, propagation policy, historical parent retention and eventual release.
+There are no new lifecycle IDs, active-run registry, per-execution attachments, current-handle store or fallback parent inference in this API.
+Hop core has no OpenTelemetry dependency for this contract; a listener may integrate a backend of its own choice.</p>
+</div>
+<div class="paragraph">
+<p>Activation boundaries cover transform initialization, <code>RunThread</code> processing through disposal, single-threaded transform batches/bundles/disposal, workflow execution after channel initialization, actual executable action clones, and selected pipeline preparation, startup and finished-listener boundaries.
+Setup before channel creation and failure handlers outside these scopes can still run in the caller&#8217;s context; not every cleanup or lifecycle callback is activated with the component&#8217;s ID.
+The normal local engine does not dispatch activation for every row.
+One execution can have multiple activations, so an activation scope is not an execution lifetime.</p>
+</div>
+<div class="paragraph">
+<p>Restoration scopes close on the thread that opened them, in reverse order, including when execution throws.
+Nested activations must unwind in last-in, first-out order to restore the previous context before a thread is reused.
+The registration scope returned by <code>addListener</code> may be closed on another thread.
+Registration changes affect later activations; already opened scopes retain their restoration callbacks after listener removal.
+Callbacks run outside registration locks and may be concurrent or reentrant, so listeners must support those call patterns.
+Listener activation and restoration failures are isolated so they do not prevent execution, other listener callbacks or remaining restoration attempts.
+A listener remains responsible for restoring its own backend correctly; isolation does not guarantee restoration of a backend whose callback failed.
+With no listeners, activation is a cheap no-op.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Activation is not a guarantee of instrumentation on remote, Beam or Spark workers, nor a distributed context transport.
+Coordinator callbacks do not establish worker thread context, and lifecycle finish events do not promise that all enclosing cleanup has completed.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
 <h2 id="_logging"><a class="link" href="#_logging">Logging</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>A logging plugin participates in the lifecycle of the logging subsystem.
-It is initialised very early — <code>HopClientEnvironment.init()</code> loads logging plugins immediately after the registry is filled, before anything else — which is what makes it the right place to attach an external logging framework or a log store.</p>
+It is initialised very early - <code>HopClientEnvironment.init()</code> loads logging plugins immediately after the registry is filled, before anything else - which is what makes it the right place to attach an external logging framework or a log store.</p>
 </div>
 <div class="dlist">
 <dl>
@@ -880,8 +1015,8 @@ This is what the Hop GUI execution perspective and Hop Server read back.</p>
 </div>
 <div class="paragraph">
 <p>The interface has two halves.
-The writing half — <code>registerExecution</code>, <code>updateExecutionState</code>, <code>registerData</code> — is called by the engines while a pipeline or workflow runs.
-The reading half — <code>getExecution</code>, <code>getExecutionState</code>, <code>findExecutions</code>, <code>findChildIds</code>, <code>getExecutionData</code> — is called by the UI and the server.
+The writing half - <code>registerExecution</code>, <code>updateExecutionState</code>, <code>registerData</code> - is called by the engines while a pipeline or workflow runs.
+The reading half - <code>getExecution</code>, <code>getExecutionState</code>, <code>findExecutions</code>, <code>findChildIds</code>, <code>getExecutionData</code> - is called by the UI and the server.
 Implement both, including the parent/child lookups, or drill-down in the execution perspective will not work.</p>
 </div>
 <div class="paragraph">
@@ -889,7 +1024,7 @@ Implement both, including the parent/child lookups, or drill-down in the executi
 </div>
 <div class="paragraph">
 <p>Locations are written to on every state update of every component.
-Buffering is normal — <code>unBuffer(executionId)</code> and <code>clearCaches()</code> exist for that reason — and the caching implementations in the engine are the examples to follow.</p>
+Buffering is normal - <code>unBuffer(executionId)</code> and <code>clearCaches()</code> exist for that reason - and the caching implementations in the engine are the examples to follow.</p>
 </div>
 </div>
 </div>
@@ -959,7 +1094,7 @@ Keep it allocation-free and cheap, and put the analysis in the store rather than
 <h2 id="_lineage_sink"><a class="link" href="#_lineage_sink">Lineage sink</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>A lineage sink is where Hop&#8217;s lineage events are delivered — a catalogue, a broker, a file.
+<p>A lineage sink is where Hop&#8217;s lineage events are delivered - a catalogue, a broker, a file.
 Hop ships an OpenLineage sink.</p>
 </div>
 <div class="dlist">
@@ -997,7 +1132,7 @@ The hub dispatches asynchronously, so a slow sink slows down lineage delivery, n
 <div class="sectionbody">
 <div class="paragraph">
 <p>A server plugin is an HTTP endpoint on Hop Server.
-Everything the server exposes — status, execution, sniffing, the export of pipelines — is one of these.</p>
+Everything the server exposes - status, execution, sniffing, the export of pipelines - is one of these.</p>
 </div>
 <div class="dlist">
 <dl>
@@ -1037,7 +1172,7 @@ Everything the server exposes — status, execution, sniffing, the export of pip
 <td class="content">
 <div class="paragraph">
 <p>A servlet plugin is an addition to the attack surface of Hop Server.
-Authentication is handled by the server, not by the servlet, but everything else — what the endpoint exposes, what it accepts, and what it does with it — is on the plugin.
+Authentication is handled by the server, not by the servlet, but everything else - what the endpoint exposes, what it accepts, and what it does with it - is on the plugin.
 See <a href="https://github.com/apache/hop/blob/main/SECURITY.md" rel="noopener" target="_blank">SECURITY.md</a> and the threat model it links before adding one.</p>
 </div>
 </td>

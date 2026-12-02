@@ -681,7 +681,7 @@ Hop announces specific lifecycle events (such as <code>HopGuiStart</code>, <code
 <h2 id="_key_architectural_rules"><a class="link" href="#_key_architectural_rules">Key Architectural Rules</a></h2>
 <div class="sectionbody">
 <div class="sect2">
-<h3 id="_1_bind_to_interfaces_not_implementations"><a class="link" href="#_1_bind_to_interfaces_not_implementations">1. Bind to Interfaces, Not Implementations</a></h3>
+<h3 id="_bind_to_interfaces_not_implementations"><a class="link" href="#_bind_to_interfaces_not_implementations">Bind to Interfaces, Not Implementations</a></h3>
 <div class="admonitionblock important">
 <table>
 <tr>
@@ -699,18 +699,105 @@ Declaring <code>IExtensionPoint&lt;Pipeline&gt;</code> will function on the loca
 </div>
 </div>
 <div class="sect2">
-<h3 id="_2_inline_synchronous_execution"><a class="link" href="#_2_inline_synchronous_execution">2. Inline Synchronous Execution</a></h3>
+<h3 id="_inline_synchronous_execution"><a class="link" href="#_inline_synchronous_execution">Inline Synchronous Execution</a></h3>
 <div class="paragraph">
 <p>Extension points execute on the thread that triggered the event.
-Keep your logic fast and non-blocking. If your extension point needs to perform heavy I/O, network requests, or database writes, offload the workload to a background worker queue.</p>
+Keep your logic fast and non-blocking.
+If your extension point needs to perform heavy I/O, network requests, or database writes, offload the workload to a background worker queue.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_3_discovering_available_extension_points"><a class="link" href="#_3_discovering_available_extension_points">3. Discovering Available Extension Points</a></h3>
+<h3 id="_discovering_available_extension_points"><a class="link" href="#_discovering_available_extension_points">Discovering Available Extension Points</a></h3>
 <div class="paragraph">
 <p>All core extension point IDs are defined as constants in the <code>org.apache.hop.core.extension.HopExtensionPoint</code> enum.
 <a href="../../architecture/extension-points.html" class="xref page">Extension points and when they fire</a> lists them all, with the moment each one fires, the object it hands over and the engines that fire it.</p>
 </div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_execution_events_and_thread_context"><a class="link" href="#_execution_events_and_thread_context">Execution Events and Thread Context</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Existing lifecycle and failure extension points remain the source of execution notifications.
+Their payloads and timing are distinct from activating a logging or tracing context on a worker thread.
+The following timing describes the local engines; an interface-based payload does not guarantee equivalent worker callbacks on remote, Beam or Spark engines.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 33.3333%;">
+<col style="width: 50.0001%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Extension point</th>
+<th class="tableblock halign-left valign-top">Payload</th>
+<th class="tableblock halign-left valign-top">Timing and caveats</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>PipelineStart</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>IPipelineEngine&lt;PipelineMeta&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The pipeline start notification is not a per-transform worker entry hook.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>TransformBeforeStart</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>TransformMetaDataCombi</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fires before worker dispatch on the coordinating thread, not inside the transform&#8217;s processing thread.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>TransformFinished</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>TransformMetaDataCombi</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Normally fires through <code>markStop()</code> on the worker.
+For single-threaded execution, the finished notification occurs during disposal.
+It is not a scope paired with <code>TransformBeforeStart</code> on the same thread.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>PipelineCompleted</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>IPipelineEngine&lt;PipelineMeta&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fires after execution-finished listeners.
+It does not mean every enclosing method or resource-release <code>finally</code> block has returned.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WorkflowStart</code> / <code>WorkflowFinish</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>IWorkflowEngine&lt;WorkflowMeta&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Announce workflow start and finish.
+The engine&#8217;s <code>WorkflowFinish</code> dispatch precedes execution-finished listeners and subsequent resource release, so it is not an all-cleanup-completed notification.
+The asynchronous <code>ActionWorkflowRunner</code> does not dispatch <code>WorkflowFinish</code> again after the engine returns.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WorkflowBeforeActionExecution</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WorkflowExecutionExtension</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fires before the executable action is cloned.
+The payload exposes <code>workflow</code>, <code>result</code>, <code>actionMeta</code> and <code>executeAction</code>, not the executable clone.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WorkflowAfterActionExecution</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WorkflowExecutionExtension</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Provides <code>actionExecutionResult</code> and, when available, <code>actionLogChannelId</code> for the action that ran.
+The hook also fires for a skipped action, so it does not by itself prove that a clone executed.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>TransformFailed</code> / <code>ActionFailed</code> / <code>PipelineFailed</code> / <code>WorkflowFailed</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ExecutionFailure</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Report existing failure semantics, not a separate context lifecycle.
+See <a href="../../plugin-types/execution-observability.html" class="xref page">Execution and observability</a> for failure details.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>For action callbacks that need the actual executable clone, use <code>IActionListener.beforeExecution(workflow, actionMeta, action)</code> rather than the action definition in <code>WorkflowBeforeActionExecution</code>.
+Use the existing <code>ILogChannel</code> / <code>logChannelId</code> and logging parent hierarchy for correlation.
+Do not keep a thread-local context open from a before event until a finish event: the notifications can run on different threads.</p>
+</div>
+<div class="paragraph">
+<p>For scoped context activation, register an <code>ExecutionContextListener</code> with <code>org.apache.hop.execution.context.ExecutionContexts.addListener(listener)</code>.
+The returned <code>ExecutionScope</code> unregisters that listener registration when closed.
+Hop internally calls <code>ExecutionContexts.activate(String logChannelId)</code> around actual execution boundaries; this is separate from start, completion and failure notifications.
+The listener&#8217;s <code>activate(String logChannelId)</code> returns a nullable <code>ExecutionScope</code> that restores its own backend context.
+See <a href="../../plugin-types/execution-observability.html#execution-context-activation" class="xref page">Scoped execution context activation</a> for scope ownership, failure isolation and engine limitations.</p>
 </div>
 </div>
 </div>

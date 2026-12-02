@@ -920,8 +920,8 @@ They have no dedicated marker yet: their pipeline is named after the transform, 
 </td>
 <td class="content">
 <div class="paragraph">
-<p>A child workflow that a Workflow action runs fires <code>WorkflowFinish</code> twice: once at the end of its own run, and once more from the thread the action runs it on (<code>ActionWorkflowRunner</code>).
-A listener on <code>WorkflowFinish</code> should not assume it is called once per run.</p>
+<p>A child workflow that a Workflow action runs fires <code>WorkflowFinish</code> once, at the end of its own run.
+<code>ActionWorkflowRunner</code> does not dispatch it again after the engine returns.</p>
 </div>
 </td>
 </tr>
