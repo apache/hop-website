@@ -3167,7 +3167,14 @@ This is important for data sources that allow for table names with periods in th
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use batch update</p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Send the inserts, updates and deletes to the database in batches, see <a href="#batches">Batches and error handling</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Rows per statement</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">With batch updates, the number of rows one INSERT, UPDATE or DELETE statement carries, on a database type with such a statement of several rows whose failed batches are recovered.
+100 for a new transform; a transform saved before this option existed writes one row per statement.
+Variables are allowed.
+See <a href="#multirow">Several rows per statement</a>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Tablename is defined in a field</p></td>
@@ -3240,7 +3247,7 @@ This option can be used as an extra check if you wish to check updates/deletes p
 </div>
 </div>
 <div class="sect1">
-<h2 id="_batches_and_error_handling"><a class="link" href="#_batches_and_error_handling">Batches and error handling</a></h2>
+<h2 id="batches"><a class="link" href="#batches">Batches and error handling</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>With <strong>Use batch update</strong> on, the inserts, updates and deletes are sent to the database in batches: one batch for each statement, and for each table when the table name is defined in a field.
@@ -3326,6 +3333,65 @@ On every other database, and when a connection option changes how the driver han
 </div>
 <div class="paragraph">
 <p>With <strong>Use batch update</strong> off the rows are written one by one, as before.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="multirow"><a class="link" href="#multirow">Several rows per statement</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>On a database whose failed batches are recovered (see above), with <strong>Use batch update</strong> on and <strong>Rows per statement</strong> above 1, a batch writes several rows with one statement, each table of <strong>Tablename is defined in a field</strong> with batches of its own:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>the inserts as <code>INSERT INTO t (a, b) VALUES (?, ?), (?, ?), &#8230;&#8203;</code>,</p>
+</li>
+<li>
+<p>the updates and deletes in the database&#8217;s form of a statement of several rows, for example <code>UPDATE t SET b = s.b FROM (VALUES (?, ?), &#8230;&#8203;) s (a, b) WHERE t.a = s.a</code> and <code>DELETE FROM t WHERE a IN (?, ?, &#8230;&#8203;)</code> on PostgreSQL.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The batches run at the same moments and in the same order as with one row per statement, and the rows leave in the same order, on the same stream, with the same error codes and counters.
+When a key comes back within one batch (two updates of one key, say), the second row goes to the next statement of the batch, so the statements of one key still run in input order; across the insert, update and delete batches the batches run first, as described above.</p>
+</div>
+<div class="paragraph">
+<p>When a statement of several rows fails, its rows are run again one by one, so with an error hop exactly the refused rows go to the error hop (error code <code>SUYNC002</code>) and the others are committed; without one the transform stops and the failed batch is rolled back.
+A value that can&#8217;t be bound is found when the row arrives, as with one row per statement: the row goes to the error hop in its place, with error code <code>SUYNC001</code>, or stops the transform.</p>
+</div>
+<div class="paragraph">
+<p>Each statement of each table writes one row per statement, as before, when:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Use batch update</strong> is off, the commit size is 0, or the connection is shared by a transactional pipeline,</p>
+</li>
+<li>
+<p>the database has no transactions to recover a failed statement with,</p>
+</li>
+<li>
+<p>for an update or a delete: a key condition is not <code>=</code> (<code>BETWEEN</code>, <code>LIKE</code>, <code>IS NULL</code>, &#8230;&#8203;), or two key conditions are on the same column,</p>
+</li>
+<li>
+<p>for an update: it sets a key column, or one column twice,</p>
+</li>
+<li>
+<p>the database type declares no such statement of several rows for it, or its limit on parameters leaves room for one row only.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The detailed log says which, and how many rows per statement each statement of each table uses.
+The database types that declare these statements are listed in the development manual under "Creating a dialect": PostgreSQL, Microsoft SQL Server (native), MySQL and DuckDB declare all three, Oracle the update and the delete, H2 and Apache Derby the insert.</p>
+</div>
+<div class="paragraph">
+<p>Statement-level triggers fire once per statement and see all of its rows; a trigger that expects one row per statement needs <strong>Rows per statement</strong> 1.</p>
+</div>
+<div class="paragraph">
+<p>To go back to one row per statement without changing any transform, tick <strong>Write one row per statement</strong> on the <strong>Advanced</strong> tab of the connection, or set the variable <code>HOP_DATABASE_MULTI_ROW_DML</code> to <code>DISABLED</code> for every connection.
+<code>HOP_DATABASE_BATCH_RECOVERY=LEGACY</code> does the same, because several rows per statement are only written where failed batches are recovered.</p>
 </div>
 </div>
 </div>

@@ -3305,6 +3305,15 @@ transform writes.</p>
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>transforms/mssql-bulk-loader.hpl</code>, which empties the table <code>dbo.hop_samples_bulk</code> and loads the 2 rows of a Data grid, with the fields <code>id</code> and <code>name</code>, into it.
+Create a connection of the type MS SQL Server (Native) named <code>mssql</code>, and the table with <code>CREATE TABLE dbo.hop_samples_bulk (id INT, name VARCHAR(50))</code>, before you run it.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/mongodboutput.html"><span>Previous</span><strong>MongoDB Output</strong></a>

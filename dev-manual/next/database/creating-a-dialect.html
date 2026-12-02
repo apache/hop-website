@@ -746,7 +746,7 @@ They are ordinary methods with sensible defaults, and the ones that matter most 
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>getDmlSyntax()</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The upsert forms (<code>MERGE</code>, <code>ON CONFLICT</code>, <code>ON DUPLICATE KEY</code>) and the INSERT of several rows the database has, or <code>null</code> for plain one-row statements only. See <a href="#_dml_statements">DML statements</a>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The upsert forms (<code>MERGE</code>, <code>ON CONFLICT</code>, <code>ON DUPLICATE KEY</code>) and the statements of several rows the database has, or <code>null</code> for plain one-row statements only. See <a href="#_dml_statements">DML statements</a>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>getLimitClause(int)</code></p></td>
@@ -896,8 +896,16 @@ The dialects that extend PostgreSQL and MySQL (Greenplum, Redshift, CockroachDB,
 <h2 id="_dml_statements"><a class="link" href="#_dml_statements">DML statements</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Hop writes upsert statements, and INSERT statements of several rows, through one builder, <code>org.apache.hop.core.database.dml.DmlStatementBuilder</code>.
-What a dialect declares in the <code>DmlSyntax</code> it returns from <code>getDmlSyntax()</code> decides which forms are used; an INSERT it doesn&#8217;t declare is written one row per statement, which every database runs.</p>
+<p>Hop writes INSERT, UPDATE, DELETE and upsert statements through one builder, <code>org.apache.hop.core.database.dml.DmlStatementBuilder</code>.
+A statement can carry several rows: generating one <code>INSERT &#8230;&#8203; VALUES (&#8230;&#8203;), (&#8230;&#8203;)</code> in Hop is cheaper than letting a driver parse or rewrite N one-row statements.
+What a dialect declares in the <code>DmlSyntax</code> it returns from <code>getDmlSyntax()</code> decides which forms are used; anything it leaves out is written one row per statement, which every database runs:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>sql</div><pre class="highlightjs highlight is-highlighted"><code class="language-sql hljs" data-lang="sql"><span class="hljs-keyword">INSERT INTO</span> target (a, b) <span class="hljs-keyword">VALUES</span> (?, ?)
+<span class="hljs-keyword">UPDATE</span> target <span class="hljs-keyword">SET</span> b <span class="hljs-operator">=</span> ? <span class="hljs-keyword">WHERE</span> a <span class="hljs-operator">=</span> ?
+<span class="hljs-keyword">DELETE</span> <span class="hljs-keyword">FROM</span> target <span class="hljs-keyword">WHERE</span> a <span class="hljs-operator">=</span> ?</code></pre>
+</div>
 </div>
 <div class="paragraph">
 <p>An upsert is written in one of the declared <code>upserts</code>, in order of preference.
@@ -914,11 +922,8 @@ The standard <code>MERGE</code> needs nothing but the statement:</p>
 </div>
 <div class="paragraph">
 <p><code>ON_CONFLICT</code> (<code>INSERT &#8230;&#8203; ON CONFLICT (keys) DO UPDATE SET c = EXCLUDED.c</code>) needs a primary key or unique index on exactly the key columns, and <code>ON_DUPLICATE_KEY</code> (<code>INSERT &#8230;&#8203; ON DUPLICATE KEY UPDATE c = VALUES(c)</code>) needs that to be the table&#8217;s only unique index, since MySQL reacts to any of them.
-<code>org.apache.hop.core.database.dml.DmlSupport.plan(&#8230;&#8203;)</code> checks this on the open connection and picks the first form that qualifies, or the one the user asked for.</p>
-</div>
-<div class="paragraph">
-<p>An INSERT can carry several rows: generating one <code>INSERT &#8230;&#8203; VALUES (&#8230;&#8203;), (&#8230;&#8203;)</code> in Hop is cheaper than sending N one-row statements.
-<code>DmlSupport.planStatements(&#8230;&#8203;)</code> picks the rows per INSERT for a connection: the rows asked for, capped by the dialect&#8217;s limits.</p>
+Both can only update columns they also insert.
+<code>org.apache.hop.core.database.dml.DmlSupport.plan(&#8230;&#8203;)</code> checks all of this on the open connection, with <code>DatabaseMetaData.getPrimaryKeys</code> and <code>getIndexInfo</code>, and picks the first form that qualifies, or the one the user asked for. <code>DmlSupport.planStatements(&#8230;&#8203;)</code> does the same for any statement and also picks the rows per statement.</p>
 </div>
 <div class="paragraph">
 <p>What a <code>DmlSyntax</code> holds:</p>
@@ -927,93 +932,138 @@ The standard <code>MERGE</code> needs nothing but the statement:</p>
 <dl>
 <dt class="hdlist1"><code>rowSource</code></dt>
 <dd>
-<p>How a row of parameters becomes a derived table, aliased <code>s</code>: <code>VALUES</code> (<code>(VALUES (?, ?)) AS s (a, b)</code>: H2, DuckDB, PostgreSQL, SQL Server, DB2), <code>SELECT</code> (<code>(SELECT ? AS a, ? AS b) s</code>) or <code>SELECT_FROM_DUAL</code> (Oracle).
-It is the source of a <code>MERGE</code>.</p>
+<p>How rows of parameters become a derived table, aliased <code>s</code>: <code>VALUES</code> (<code>(VALUES (?, ?), (?, ?)) AS s (a, b)</code>: H2, DuckDB, PostgreSQL, SQL Server, DB2), <code>SELECT</code> (<code>(SELECT ? AS a, ? AS b UNION ALL SELECT ?, ?) s</code>: SQLite, MySQL), <code>SELECT_FROM_DUAL</code> (Oracle) or <code>SELECT_FROM_SYSDUMMY1</code>.
+It is the source of a <code>MERGE</code>, and of a multi-row UPDATE or DELETE that joins.</p>
 </dd>
 <dt class="hdlist1"><code>castParameters</code></dt>
 <dd>
-<p>Whether each parameter of that derived table is written as <code>CAST(? AS type)</code>. PostgreSQL, SQL Server and DB2 need this: pgjdbc sends timestamps, and strings bound for other columns, untyped, and PostgreSQL turns an untyped value in a <code>VALUES</code> list into text. The types come from the table, through <code>DmlColumns.fromTable(&#8230;&#8203;)</code>, and the dialect writes each as a cast target in <code>IDatabase.getDmlCastType(&#8230;&#8203;)</code>. A cast must change no value: the column must still decide whether the value fits, as it does for a plain INSERT. Check a new dialect with <code>RealDriverCastScenario</code>, which writes overlong and over-precise values through every declared form and through the plain one-row statements and compares the outcomes. The plain <code>VALUES</code> list of an INSERT is not cast.</p>
+<p>Whether each parameter of that derived table is written as <code>CAST(? AS type)</code>, on every row. PostgreSQL, SQL Server and DB2 need this: pgjdbc sends timestamps, and strings bound for other columns, untyped, and PostgreSQL turns an untyped value in a <code>VALUES</code> list into text. A cast on the first row only is not enough: it types the untyped parameters of the other rows, but a typed one that differs (a bigint for a varchar column) then fails with "VALUES types character varying and bigint cannot be matched". The types come from the table, through <code>DmlColumns.fromTable(&#8230;&#8203;)</code>, and the dialect writes each as a cast target in <code>IDatabase.getDmlCastType(&#8230;&#8203;)</code>. The cast only gives the parameter its column&#8217;s type: the column must still decide whether the value fits, as it does for a plain INSERT or UPDATE. A cast must therefore change no value. PostgreSQL cuts a string cast to <code>varchar(5)</code> to five characters without an error and rounds a key cast to <code>numeric(5,2)</code> before it is compared, so its casts name the type without length or precision (<code>varchar</code>, <code>bpchar</code>, <code>numeric</code>, and <code>varbit</code> for <code>bit(n)</code>). SQL Server cuts in the same way, so it casts to <code>varchar(max)</code>, <code>nvarchar(max)</code> and <code>varbinary(max)</code>, and a <code>decimal(p,s)</code> to <code>decimal(38, 38-(p-s))</code>. The default keeps the length, precision and scale, as a cast without them can mean <code>CHAR(1)</code> or a scale of 0: right for DB2, which refuses a value too long for <code>CAST(? AS VARCHAR(5))</code> (SQLCODE -302) as it refuses it in a plain statement. Check a new dialect with <code>RealDriverCastScenario</code>, which writes overlong and over-precise values through every declared form and through the plain one-row statements and compares the outcomes. Plain <code>VALUES</code> lists of an INSERT and <code>IN</code> lists are not cast.</p>
 </dd>
 <dt class="hdlist1"><code>castValuesLists</code></dt>
 <dd>
-<p>Also cast the plain <code>VALUES</code> list of an INSERT when it carries several rows. SQL Server needs it: it types a multi-row <code>VALUES</code> list from its parameters before it assigns the rows, mssql-jdbc declares a <code>BigDecimal</code> as <code>decimal(38, scale)</code>, and two scales together overflow 38 digits, so <code>1</code> and <code>2.25</code> are silently written as <code>1.00</code> and <code>2.00</code> into a <code>numeric(10,2)</code> column.
+<p>Also cast the plain <code>VALUES</code> list of an INSERT (or <code>ON CONFLICT</code>, <code>ON DUPLICATE KEY</code>) when it carries several rows. SQL Server needs it: it types a multi-row <code>VALUES</code> list from its parameters before it assigns the rows, mssql-jdbc declares a <code>BigDecimal</code> as <code>decimal(38, scale)</code>, and two scales together overflow 38 digits, so <code>1</code> and <code>2.25</code> are silently written as <code>1.00</code> and <code>2.00</code> into a <code>numeric(10,2)</code> column.
 Each parameter is cast to <code>IDatabase.getDmlValuesListCastType(&#8230;&#8203;)</code>, by default the column&#8217;s cast type. SQL Server casts character types to <code>nvarchar(max)</code> there: a cast to <code>varchar</code> converts the value to the code page of the database&#8217;s default collation, so a column with another collation (a <code>_UTF8</code> one, say) would get <code>?</code> for every character that code page lacks, without an error.</p>
 </dd>
 <dt class="hdlist1"><code>upserts</code></dt>
 <dd>
-<p><code>DmlSyntax.Upsert</code> entries, each with its <code>form</code>, <code>minimumMajorVersion</code> and <code>minimumMinorVersion</code> (checked against <code>DatabaseMetaData</code> when the transform connects), the <code>terminator</code> of a <code>MERGE</code> (SQL Server wants <code>;</code>), its <code>changedCondition</code> and <code>rowAlias</code>.</p>
+<p><code>DmlSyntax.Upsert</code> entries, each with its <code>form</code>, <code>multiRow</code> (whether a test ran it with several source rows), <code>minimumMajorVersion</code> and <code>minimumMinorVersion</code> (checked against <code>DatabaseMetaData</code> when the transform connects: PostgreSQL 15 for <code>MERGE</code> and 9.5 for <code>ON CONFLICT</code>, SQL Server 2008 (10), Oracle 10g, SQLite 3.24), the <code>terminator</code> of a <code>MERGE</code> (SQL Server wants <code>;</code>), its <code>changedCondition</code> (standard SQL has <code>WHEN MATCHED AND (&#8230;&#8203;)</code>; Oracle has no such form and takes <code>UPDATE SET &#8230;&#8203; WHERE (&#8230;&#8203;)</code> instead) and <code>rowAlias</code>: an <code>ON DUPLICATE KEY</code> that names the inserted row <code>INSERT &#8230;&#8203; VALUES (&#8230;&#8203;) AS new &#8230;&#8203; c = new.c</code> instead of the <code>VALUES(c)</code> function MySQL deprecated in 8.0.20.
+A form can be declared twice for two ranges of server versions; the first entry the server qualifies for is used, also when the user asked for that form. MySQL declares the row alias from 8.1 and <code>VALUES(c)</code> for every version.</p>
 </dd>
 <dt class="hdlist1"><code>insertForm</code></dt>
 <dd>
 <p>How several rows go into one INSERT: <code>VALUES_LIST</code> (<code>INSERT INTO t (a, b) VALUES (?, ?), (?, ?)</code>). <code>null</code> inserts one row per statement.</p>
 </dd>
+<dt class="hdlist1"><code>updateForm</code></dt>
+<dd>
+<p><code>FROM_SOURCE</code> (<code>UPDATE t AS t SET c = s.c FROM (source) s WHERE t.k = s.k</code>: PostgreSQL, DuckDB, SQLite), <code>FROM_JOIN</code> (SQL Server), <code>JOIN_SET</code> (MySQL) or <code>MERGE</code> with only <code>WHEN MATCHED</code>.</p>
+</dd>
+<dt class="hdlist1"><code>deleteForm</code></dt>
+<dd>
+<p>For a composite key: <code>OR_OF_ANDS</code>, <code>ROW_VALUE_IN</code> (<code>(a, b) IN ?, ?), (?, ?</code>), <code>USING_SOURCE</code>, <code>JOIN</code> or <code>MERGE &#8230;&#8203; WHEN MATCHED THEN DELETE</code>. A single key column is always <code>key IN (?, ?, &#8230;&#8203;)</code>.</p>
+</dd>
 <dt class="hdlist1"><code>maxParameters</code>, <code>maxRowsPerStatement</code></dt>
 <dd>
-<p>Limits of one statement, 0 for none: PostgreSQL and MySQL (with server-side prepared statements) take 65535 parameters, SQL Server 2098 parameters with mssql-jdbc (the server&#8217;s 2100 less two of the driver&#8217;s) and 1000 rows in an INSERT, SQLite 32766 parameters, H2 100000 parameters.
+<p>Limits of one statement, 0 for none: PostgreSQL and MySQL (with server-side prepared statements) take 65535 parameters, SQL Server 2098 parameters with mssql-jdbc (the server&#8217;s 2100 less two of the driver&#8217;s) and 1000 rows in an INSERT, SQLite 32766 parameters and 500 terms in a compound SELECT, H2 100000 parameters. Oracle takes 65535 binds and 1000 values in an <code>IN</code> list, but Hop keeps an Oracle statement at 100 rows and 1000 binds: the hard parse of a <code>UNION ALL</code> source grows with the square of its binds.
 Derby compiles a statement to Java bytecode and refuses one that is too complex (42ZA0): its budget is about 6 per row plus 1 per parameter, so it declares 50000 parameters and 1000 rows, which stay well inside it for every column type.
 The rows per statement are the number asked for, capped by both limits, so on a wide table the parameters decide: 1000 columns on PostgreSQL leave 65 rows per statement.</p>
 </dd>
 </dl>
 </div>
 <div class="paragraph">
-<p>What the verified dialects declare for an INSERT of several rows:</p>
+<p>What the verified dialects declare:</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
+<col style="width: 12.5%;">
 <col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
 </colgroup>
 <thead>
 <tr>
 <th class="tableblock halign-left valign-top">Database</th>
+<th class="tableblock halign-left valign-top">Upsert</th>
 <th class="tableblock halign-left valign-top">INSERT</th>
-<th class="tableblock halign-left valign-top">Casts</th>
+<th class="tableblock halign-left valign-top">UPDATE</th>
+<th class="tableblock halign-left valign-top">DELETE (composite key)</th>
+<th class="tableblock halign-left valign-top">Row source, casts</th>
 <th class="tableblock halign-left valign-top">Limits</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">PostgreSQL 14, 18</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MERGE</code> (15+), <code>ON_CONFLICT</code> (9.5+), both multi-row</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>VALUES_LIST</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">none</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>FROM_SOURCE</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>USING_SOURCE</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>VALUES</code>, cast</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">65535 parameters</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">SQL Server 2022</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MERGE</code> (2008+), multi-row</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>VALUES_LIST</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">every parameter of every row</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>FROM_JOIN</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>JOIN</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>VALUES</code>, cast, also INSERT lists</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">2098 parameters, 1000 rows</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">MySQL 9</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>VALUES_LIST</code> (strict SQL mode, InnoDB and NDB tables only)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Oracle 23</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MERGE</code> (10g+), multi-row</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">none</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">65535 parameters, <code>max_allowed_packet</code> bytes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">none (one row per statement is faster)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ROW_VALUE_IN</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SELECT_FROM_DUAL</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1000 binds, 100 rows (the parse of a <code>UNION ALL</code> source grows with the square of its binds)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MySQL 9</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ON_DUPLICATE_KEY</code> with row alias (8.1+), with <code>VALUES(c)</code> (any)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>VALUES_LIST</code> (strict SQL mode only)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>JOIN_SET</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ROW_VALUE_IN</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SELECT</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">65535 parameters, <code>max_allowed_packet</code> bytes; InnoDB and NDB tables only</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">H2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MERGE</code>, multi-row</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>VALUES_LIST</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">none</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">none (one row per statement is faster in process)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">none (same)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>VALUES</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">100000 parameters</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">DuckDB</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MERGE</code>, <code>ON_CONFLICT</code>, multi-row</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>VALUES_LIST</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">none</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>FROM_SOURCE</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ROW_VALUE_IN</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>VALUES</code></p></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">SQLite (see below)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ON_CONFLICT</code> (3.24+), multi-row</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>VALUES_LIST</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">none</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>FROM_SOURCE</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ROW_VALUE_IN</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SELECT</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">32766 parameters, 500 rows</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Derby</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">none</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>VALUES_LIST</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">none</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">none</p></td>
+<td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">50000 parameters, 1000 rows</p></td>
 </tr>
 </tbody>
@@ -1022,43 +1072,49 @@ The rows per statement are the number asked for, capped by both limits, so on a 
 <p>Oracle declares no INSERT of several rows and writes one row per statement.
 Measured against Oracle Database 23 Free, <code>INSERT &#8230;&#8203; SELECT &#8230;&#8203; FROM dual UNION ALL</code> of several rows is no faster than a batch of one-row INSERTs, which the driver already sends as one array execution, while its hard parse grows with the square of its binds (about a second at 10,000 binds, 50 seconds at 65,000).
 The driver&#8217;s parameter metadata, which Hop asks for to bind a string to a VARCHAR2, NVARCHAR2 or CLOB column, did not finish on a statement of 65 rows of 1000 columns.
-With strict mode off, MySQL writes the implicit default into a NOT NULL column for a row of a multi-row INSERT and only warns, where a one-row INSERT fails; a table without transactions (MyISAM, MEMORY, &#8230;&#8203;) does the same in <code>STRICT_TRANS_TABLES</code> mode, and keeps the rows before a bad one in <code>STRICT_ALL_TABLES</code> mode.
+Its multi-row MERGE reads its rows from <code>SELECT &#8230;&#8203; FROM dual UNION ALL</code>, whose rows must agree in type: Hop binds a NULL with the type of its value, a NULL bound as VARCHAR next to a number fails with ORA-01790.
+With strict mode off, MySQL writes the implicit default into a NOT NULL column for a row of a multi-row INSERT or upsert and only warns, where a one-row statement fails; a table without transactions (MyISAM, MEMORY, &#8230;&#8203;) does the same in <code>STRICT_TRANS_TABLES</code> mode, and keeps the rows before a bad one of any statement in <code>STRICT_ALL_TABLES</code> mode.
 <code>IDatabase.getMultiRowDmlRefusal(&#8230;&#8203;)</code> is asked for every target table on the open connection; MySQL&#8217;s reads the session&#8217;s <code>sql_mode</code> and the table&#8217;s engine (<code>SHOW CREATE TABLE</code>) and falls back to one row per statement for either, or when it can&#8217;t read them.
 <code>IDatabase.getMaxDmlStatementBytes(&#8230;&#8203;)</code> gives the most bytes one statement may take on the connection; MySQL&#8217;s is <code>max_allowed_packet</code>, since Connector/J refuses a larger statement where a batch of one-row statements only needs each row to fit. <code>MultiRowBatch</code> then closes a statement early, at a power of two of rows, before an estimate of its values would pass the limit.
+MariaDB, Doris and Infobright, which extend the MySQL dialect, return <code>null</code>: MariaDB has no row alias and its own driver was not run.
 SQLite declares the multi-row INSERT and <code>SqliteDmlTest</code> runs it, but SQLite has no batch failure contract (see above), so Table output writes one row per statement there.</p>
 </div>
 <div class="paragraph">
 <p>Return <code>null</code>, the default, when the database has none of these, or when you have not run them.
-Declare the syntax only for the dialect itself (<code>if (getClass() != MyDatabaseMeta.class) return null;</code>): a dialect that extends it, such as Greenplum, CockroachDB, CrateDB and Redshift for PostgreSQL, talks to another server and declares its own.</p>
+Declare the syntax only for the dialect itself (<code>if (getClass() != MyDatabaseMeta.class) return null;</code>): a dialect that extends it, such as Greenplum, CockroachDB, CrateDB and Redshift for PostgreSQL, talks to another server and declares its own.
+Derby has a <code>MERGE</code>, but only with a base table or table function as the source, so it declares no upsert; it does declare a multi-row INSERT.</p>
 </div>
 <div class="paragraph">
-<p>The rows go through <code>org.apache.hop.core.database.batch.MultiRowBatch</code>, the multi-row counterpart of <code>RecoverableBatch</code>, and only on a connection whose batch failure contract is validated (see above).
-It cuts the rows into statements of the chosen size, and sends a shorter remainder as statements of power-of-two sizes.
-When a statement of several rows fails, which it does as a whole on every database, its rows are run again one by one so that exactly the bad rows go to the error hop; work done earlier in the transaction is kept.
-A row of a multi-row INSERT is reported with an update count of 1.</p>
+<p>The rows go through <code>org.apache.hop.core.database.batch.MultiRowBatch</code>, the multi-row counterpart of <code>RecoverableBatch</code>.
+It cuts the rows into chunks of the chosen size, closes a chunk early when a key repeats in it (a statement can&#8217;t apply the same key twice in input order), and sends a shorter chunk as statements of power-of-two sizes.
+When a statement of several rows fails, which it does as a whole on every database, its rows are run again one by one so that exactly the bad rows go to the error hop.
+A row of a multi-row INSERT is reported with an update count of 1; a row of a multi-row UPDATE, DELETE or upsert with <code>Statement.SUCCESS_NO_INFO</code>, since only the statement&#8217;s total is known. A transform that needs the count of every row asks <code>DmlSupport</code> for that, and gets one row per statement.</p>
 </div>
 <div class="paragraph">
-<p>Users can go back to one row per statement on a dialect that declares an INSERT of several rows: with <strong>Write one row per statement</strong> on the <strong>Advanced</strong> tab of the connection, with the variable <code>HOP_DATABASE_MULTI_ROW_DML=DISABLED</code> for every connection, or with <code>HOP_DATABASE_BATCH_RECOVERY=LEGACY</code>, since only recovered batches carry several rows. <code>DmlSupport.planStatements(&#8230;&#8203;)</code> checks the first two when it is given the transform&#8217;s variables, so a transform must pass them.</p>
+<p>Users can go back to one row per statement on a dialect that declares statements of several rows: with <strong>Write one row per statement</strong> on the <strong>Advanced</strong> tab of the connection, with the variable <code>HOP_DATABASE_MULTI_ROW_DML=DISABLED</code> for every connection, or with <code>HOP_DATABASE_BATCH_RECOVERY=LEGACY</code>, since only recovered batches carry several rows. <code>DmlSupport.planStatements(&#8230;&#8203;)</code> checks the first two when it is given the transform&#8217;s variables, so a transform must pass them.</p>
 </div>
 <div class="paragraph">
 <p>Verify the declaration against a real database before returning it.
-The hop-core test jar has the scenarios:</p>
+The hop-core test jar has two scenarios:</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p><code>org.apache.hop.junit.merge.RealDriverMergeScenario</code> runs the one-row <code>MERGE</code> through a <code>PreparedStatement</code> and checks the table after each step.</p>
+<p><code>org.apache.hop.junit.merge.RealDriverMergeScenario</code> runs the one-row <code>MERGE</code> through a <code>PreparedStatement</code> and checks the table after each step: inserts and updates, NULLs compared as equal, insert-only, update-only-changed, the same key twice in one JDBC batch, and a <code>RecoverableBatch</code> with one failing row.</p>
 </li>
 <li>
-<p><code>org.apache.hop.junit.dml.RealDriverDmlScenario</code> runs the declared INSERT of several rows through a <code>MultiRowBatch</code>, with rows that fail on their own and amounts of different scales in one statement, and checks both the table and the verdict of every row. <code>runAtLimits(&#8230;&#8203;)</code> writes full statements at the dialect&#8217;s <code>maxParameters</code> and <code>maxRowsPerStatement</code>, so a limit that is too high fails the test. <code>runWide(&#8230;&#8203;)</code> does the same on a table as wide as the database allows, without recovering a failure, so a statement the server or the driver refuses for its size fails the test, and reads every value back. <code>measure(&#8230;&#8203;)</code> times one row per statement against several.</p>
+<p><code>org.apache.hop.junit.dml.RealDriverDmlScenario</code> runs every declared INSERT, UPDATE, DELETE and upsert form through a <code>MultiRowBatch</code>, with repeated keys, rows that fail on their own and amounts of different scales in one statement, and checks both the table and the verdict of every row. <code>runAtLimits(&#8230;&#8203;)</code> writes full statements at the dialect&#8217;s <code>maxParameters</code> and <code>maxRowsPerStatement</code>, so a limit that is too high fails the test. <code>runWide(&#8230;&#8203;)</code> does the same on a table as wide as the database allows, without recovering a failure, so a statement the server or the driver refuses for its size fails the test, and reads every value back. <code>measure(&#8230;&#8203;)</code> times one row per statement against several.</p>
 </li>
 </ul>
 </div>
 <div class="paragraph">
-<p>Copy <code>H2MergeTest</code> and <code>H2DmlTest</code> for an embedded database, or <code>PostgreSqlMergeIT</code> and <code>PostgreSqlDmlIT</code> for one in a Testcontainers image. The <code>*DmlIT</code> classes of SQL Server (in the mssqlnative plugin) and MySQL run with <code>-Dhop.it.dml=true</code>, with drivers Hop downloads.</p>
+<p>Copy <code>H2MergeTest</code> and <code>H2DmlTest</code> for an embedded database, or <code>PostgreSqlMergeIT</code> and <code>PostgreSqlDmlIT</code> for one in a Testcontainers image, and mark a form you could not run as not verified in its Javadoc. The <code>*DmlIT</code> classes of SQL Server (in the mssqlnative plugin), Oracle and MySQL run with <code>-Dhop.it.dml=true</code>, with drivers Hop downloads.</p>
 </div>
 <div class="paragraph">
-<p>pgjdbc&#8217;s <code>reWriteBatchedInserts=true</code> also folds a JDBC batch of Hop&#8217;s multi-row INSERTs into larger INSERTs (in powers of two) and then reports <code>SUCCESS_NO_INFO</code>. The rows come out the same; the failed batch entry pgjdbc names then counts its own statements, so the dialect gives no hint for a failed INSERT of several rows and the batch is recovered without one.</p>
+<p>With <code>reWriteBatchedInserts=true</code> pgjdbc also folds a JDBC batch of Hop&#8217;s multi-row INSERTs into larger INSERTs (in powers of two) and then reports <code>SUCCESS_NO_INFO</code>. The rows come out the same; the failed batch entry pgjdbc names then counts its own statements, so the dialect gives no hint for a failed INSERT of several rows and the batch is recovered without one.</p>
+</div>
+<div class="paragraph">
+<p>On every verified database a one-row MERGE that inserts or updates returns an update count of 1, and one that changes nothing (an insert-only MERGE on an existing key, or an unchanged row with update-only-changed) returns 0.</p>
 </div>
 </div>
 </div>

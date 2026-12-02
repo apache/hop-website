@@ -3171,6 +3171,11 @@ This is important for data sources that allow for table names with periods in th
 <td class="tableblock halign-left valign-top"><p class="tableblock">Sends the deletes to the database in batches of the commit size.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Rows per statement</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">With batch deletes, the number of rows one DELETE statement carries, on a database type with a DELETE of several rows whose failed batches are recovered (see below). 100 for a new transform; a transform saved before this option existed deletes one row per statement. Variables are allowed.
+See <a href="#multirow">Several rows per statement</a>.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The keys(s) to look up the value(s)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Specify fields to delete the corresponding rows for</p></td>
 </tr>
@@ -3219,6 +3224,42 @@ On every other database, and when a connection option changes how the driver han
 </div>
 <div class="paragraph">
 <p>With <strong>Use batch deletes</strong> off, a commit size of 0, or a connection shared by a transactional pipeline, the rows are deleted one by one, as before.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="multirow"><a class="link" href="#multirow">Several rows per statement</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>With batch deletes and <strong>Rows per statement</strong> above 1, the rows of a batch are deleted several at a time: with one key, as <code>DELETE FROM t WHERE id IN (?, ?, &#8230;&#8203;)</code>; with several, in the form the database has, such as <code>DELETE FROM t WHERE (a, b) IN ((?, ?), (?, ?), &#8230;&#8203;)</code> or a <code>DELETE &#8230;&#8203; USING</code> (PostgreSQL) or <code>DELETE &#8230;&#8203; INNER JOIN</code> (SQL Server) of a list of key values.
+This is done on the database types whose DELETE of several rows and failed batches have been checked: PostgreSQL, MySQL, Microsoft SQL Server (native), Oracle and DuckDB.
+H2 and Apache Derby delete one row per statement: H2 is faster that way, and Derby has no such statement.
+A statement never carries more rows than the commit size, a remainder shorter than the rows per statement is sent as a few statements of smaller sizes, and a database&#8217;s limits on rows or parameters per statement lower the rows per statement where needed.
+A key that appears twice in a batch, also when it only differs in case or trailing spaces, starts a new statement, so that the rows are deleted in input order.</p>
+</div>
+<div class="paragraph">
+<p>Every key condition has to be <code>=</code>, each on a column of its own.
+With any other condition (<code>&lt;&gt;</code>, <code>&lt;</code>, <code>BETWEEN</code>, <code>IS NULL</code>, <code>LIKE</code>, &#8230;&#8203;), or with a column in two keys, every row gets a statement of its own, as before.
+A NULL key value matches no row, in a statement of several rows as in one of its own.</p>
+</div>
+<div class="paragraph">
+<p>When a statement of several rows fails, its rows are run again one by one, so with an error hop exactly the refused rows go to the error hop (error code <code>DEL002</code>) and the others are committed; without one the transform stops and the failed batch is rolled back.
+A key that can&#8217;t be passed to the database is still found when its row arrives: it goes to the error hop in its place (error code <code>DEL001</code>), or stops the transform, as with one row per statement.
+A DELETE of several rows reports one count for all of them; the transform never used the count of a row, and counts every row it ran as updated, also one whose key matched no row, as before.</p>
+</div>
+<div class="paragraph">
+<p>Statement-level triggers fire once per statement and see all of its rows: every trigger on SQL Server, and <code>FOR EACH STATEMENT</code> triggers on PostgreSQL.
+A trigger that expects one row per DELETE needs <strong>Rows per statement</strong> 1.
+Row-level triggers still fire once per row.</p>
+</div>
+<div class="paragraph">
+<p>One row per statement is used, as before, without batch deletes (also with a commit size of 0 or 1, or a connection shared by a transactional pipeline), on a database without transactions, on a database whose failed batches are not recovered, when a key condition is not <code>=</code> on a column of its own, on MySQL into a table without transactions (MyISAM, MEMORY, &#8230;&#8203;), or when the database type declares no DELETE of several rows.
+The detailed log says which, and how many rows per statement are used.</p>
+</div>
+<div class="paragraph">
+<p>To go back to one row per statement without changing any transform, tick <strong>Write one row per statement</strong> on the <strong>Advanced</strong> tab of the connection, or set the variable <code>HOP_DATABASE_MULTI_ROW_DML</code> to <code>DISABLED</code> for every connection.
+<code>HOP_DATABASE_BATCH_RECOVERY=LEGACY</code> does the same, because several rows per statement are only written where failed batches are recovered.
+Setting <strong>Rows per statement</strong> to 1 does it for one transform.</p>
 </div>
 </div>
 </div>

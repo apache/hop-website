@@ -3242,6 +3242,10 @@ On any other database, use <a href="insertupdate.html" class="xref page">Insert 
 <td class="tableblock halign-left valign-top"><p class="tableblock">Send the statements in batches of the commit size instead of one at a time. On for a new transform. See <a href="#batches">Batches and error handling</a>.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Rows per statement</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">With batch updates, the number of rows one upsert statement carries, on a database type that declares the chosen upsert statement for several rows and whose failed batches are recovered. 100 for a new transform; a transform saved before this option existed writes one row per statement. Variables are allowed. See <a href="#multirow">Several rows per statement</a>.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Update existing rows</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Update a row whose key is already in the table. Switch it off to only insert rows with a new key and leave existing rows alone.</p></td>
 </tr>
@@ -3352,6 +3356,47 @@ Rows sent to the error hop are counted as rejected.</p>
 With an error hop, on databases where a failed statement aborts the whole transaction (PostgreSQL and similar), every row runs inside its own savepoint, so a refused row only takes back itself.
 On a connection without savepoints (DuckDB), with an error hop every row is committed on its own instead, so a refused row is rolled back without the rows before it.</p>
 </div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="multirow"><a class="link" href="#multirow">Several rows per statement</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>With batch updates on a recovered connection (see above) and <strong>Rows per statement</strong> above 1, one upsert statement carries several rows: a <code>MERGE</code> whose source holds several rows, or an <code>INSERT &#8230;&#8203; VALUES (&#8230;&#8203;), (&#8230;&#8203;)</code> with its <code>ON CONFLICT</code> or <code>ON DUPLICATE KEY UPDATE</code>.
+This is done on the database types that declare their upsert statement for several rows and whose failed batches have been checked: PostgreSQL (<code>MERGE</code> and <code>ON CONFLICT</code>), Microsoft SQL Server (native), MySQL, Oracle, H2 and DuckDB.
+The statement is the same upsert as for one row, with the same keys, inserted and updated columns and the same <strong>Update only changed rows</strong> condition.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A key that appears again within the rows of a statement closes that statement, so the rows still apply in input order: the first row inserts the key, a later one updates it, as with one row per statement. <code>ON CONFLICT</code> and SQL Server&#8217;s <code>MERGE</code> would refuse a statement that changes the same row twice.</p>
+</li>
+<li>
+<p>A remainder shorter than the rows per statement is sent as a few statements of smaller sizes, and a database&#8217;s limits on rows or parameters per statement lower the rows per statement where needed. On MySQL a statement also has to fit in the server&#8217;s <code>max_allowed_packet</code>.</p>
+</li>
+<li>
+<p>When a statement of several rows fails, its rows are run again one by one, so with an error hop exactly the refused rows go there (error code <code>MIT002</code>) and the other rows are committed and passed on, in input order. Without an error hop the transform stops and the failed batch is rolled back.</p>
+</li>
+<li>
+<p>A value that can&#8217;t be bound to the statement is found when its row arrives, as with one row per statement: the rows before it are written first, then the row goes to the error hop with error code <code>MIT001</code>, or, without an error hop, the transform stops at that row.</p>
+</li>
+<li>
+<p>The metrics stay exact: every row still gets its own verdict, and every merged row is counted as written whatever the statement reports.</p>
+</li>
+<li>
+<p>Statement-level triggers fire once per statement and see all of its rows (every trigger on SQL Server, <code>FOR EACH STATEMENT</code> triggers elsewhere); row-level triggers still fire once per row. A trigger that expects one row per statement needs <strong>Rows per statement</strong> 1.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>One row per statement is used, as before, without batch updates (or wherever batches are not used, see above), on a database without transactions, when the database type declares the upsert statement for one row only (DB2), on MySQL outside strict SQL mode or into a table without transactions, or when the database&#8217;s limit on parameters leaves room for one row only.
+The detailed log says which, and how many rows per statement are used.</p>
+</div>
+<div class="paragraph">
+<p>To go back to one row per statement without changing any transform, tick <strong>Write one row per statement</strong> on the <strong>Advanced</strong> tab of the connection, or set the variable <code>HOP_DATABASE_MULTI_ROW_DML</code> to <code>DISABLED</code> for every connection.
+<code>HOP_DATABASE_BATCH_RECOVERY=LEGACY</code> does the same, because several rows per statement are only written where failed batches are recovered; it also switches the recovered batches off, so every row runs as a statement of its own.
+<strong>Rows per statement</strong> 1 does it for one transform.</p>
+</div>
 <div class="paragraph">
 <p>The parameters of a <code>MERGE</code> are cast to the column types on databases that need it (PostgreSQL, SQL Server, DB2). The cast never cuts or rounds a value: a value too long or too precise for its column is refused, or rounded by the column, exactly as by a plain <code>INSERT</code> or <code>UPDATE</code>. A large object keeps the length of its column (DB2 would otherwise read <code>CLOB</code> as <code>CLOB(1M)</code>).</p>
 </div>
@@ -3361,7 +3406,7 @@ On a connection without savepoints (DuckDB), with an error hop every row is comm
 <h2 id="_metadata_injection"><a class="link" href="#_metadata_injection">Metadata injection</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Every option can be injected: <code>CONNECTION_NAME</code>, <code>SCHEMA_NAME</code>, <code>TABLE_NAME</code>, <code>COMMIT_SIZE</code>, <code>USE_BATCH</code>, <code>UPSERT_FORM</code> (<code>AUTOMATIC</code>, <code>MERGE</code>, <code>ON_CONFLICT</code> or <code>ON_DUPLICATE_KEY</code>), <code>UPDATE_EXISTING</code>, <code>UPDATE_ONLY_CHANGED</code>, the <code>KEYS</code> group (<code>KEY_STREAM_FIELD</code>, <code>KEY_TABLE_COLUMN</code>) and the <code>VALUES</code> group (<code>VALUE_STREAM_FIELD</code>, <code>VALUE_TABLE_COLUMN</code>, <code>VALUE_UPDATE</code>).</p>
+<p>Every option can be injected: <code>CONNECTION_NAME</code>, <code>SCHEMA_NAME</code>, <code>TABLE_NAME</code>, <code>COMMIT_SIZE</code>, <code>USE_BATCH</code>, <code>ROWS_PER_STATEMENT</code>, <code>UPSERT_FORM</code> (<code>AUTOMATIC</code>, <code>MERGE</code>, <code>ON_CONFLICT</code> or <code>ON_DUPLICATE_KEY</code>), <code>UPDATE_EXISTING</code>, <code>UPDATE_ONLY_CHANGED</code>, the <code>KEYS</code> group (<code>KEY_STREAM_FIELD</code>, <code>KEY_TABLE_COLUMN</code>) and the <code>VALUES</code> group (<code>VALUE_STREAM_FIELD</code>, <code>VALUE_TABLE_COLUMN</code>, <code>VALUE_UPDATE</code>).</p>
 </div>
 </div>
 </div>

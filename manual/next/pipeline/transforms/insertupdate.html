@@ -3164,6 +3164,13 @@ See <a href="#batches-and-error-handling">Batches and error handling</a>.
 Off by default.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Rows per statement</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">With <strong>Use batch updates</strong>, the number of rows one INSERT and one UPDATE statement carry, on a database type with a multi-row form of them whose failed batches are recovered.
+100 for a new transform, but a new transform has <strong>Use batch updates</strong> off, so it still writes one row per statement until batching is switched on; a transform saved before this option existed writes one row per statement.
+Variables are allowed.
+See <a href="#multirow">Several rows per statement</a>.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Key Lookup table</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Allows you to specify a list of field values and comparators.
 You can use the following comparators: =, = ~NULL, &lt;&gt;, &lt;, &#8656;, &gt;, &gt;=, LIKE, BETWEEN, IS NULL, IS NOT NULL</p></td>
@@ -3262,6 +3269,54 @@ On every other database, and when a connection option changes how the driver han
 </div>
 <div class="paragraph">
 <p>With a commit size of 0, or on a connection shared by a transactional pipeline, the rows are written one by one.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="multirow"><a class="link" href="#multirow">Several rows per statement</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>With <strong>Use batch updates</strong> on and <strong>Rows per statement</strong> above 1, the insert batch and the update batch of a window are written as statements of several rows each: the inserts as <code>INSERT INTO t (a, b) VALUES (?, ?), (?, ?), &#8230;&#8203;</code>, the updates as one UPDATE that joins the table with the rows of the window (<code>UPDATE t SET b = s.b FROM (VALUES (?, ?), &#8230;&#8203;) s (a, b) WHERE t.a = s.a</code> on PostgreSQL, a join or a <code>MERGE</code> on other databases).
+Every row is still looked up on its own, so the choice between an insert, an update and nothing to do is the same as with one row per statement, and so is everything listed above: the order of the rows, the inserts before the updates, a key that waits in a batch, the counters and the error codes.</p>
+</div>
+<div class="paragraph">
+<p>This is done on the database types whose statements of several rows have been checked.
+An INSERT of several rows is written on PostgreSQL, MySQL, Microsoft SQL Server, H2, DuckDB and Apache Derby; an UPDATE of several rows on PostgreSQL, MySQL, Microsoft SQL Server, Oracle and DuckDB.
+The other statement then writes one row per statement: on H2 and Derby the updates, on Oracle the inserts.
+A remainder shorter than the rows per statement is sent as a few statements of smaller sizes, and a database&#8217;s limits on rows or parameters per statement lower the rows per statement where needed.
+When a statement of several rows fails, its rows are run again one by one, so with an error hop exactly the refused rows go to the error hop (error code <code>ISU002</code>) and the others are committed; without one the transform stops as described above.
+A value that can&#8217;t be bound to the statement fails when the row arrives, as with one row per statement: the row goes to the error hop with error code <code>ISU001</code>, or the transform stops.</p>
+</div>
+<div class="paragraph">
+<p>The UPDATE writes one row per statement, and the detailed log says why, when:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>a key condition is not <code>=</code> (<code>= ~NULL</code>, <code>IS NULL</code> and <code>IS NOT NULL</code> keep the batches, but not several rows per UPDATE), or a key column is compared twice;</p>
+</li>
+<li>
+<p>an update field sets a key column (with <strong>Update</strong> <code>Y</code>), except when it sets it from the key field itself and that field is a number, a date or a boolean.
+A text key can match a row whose stored value differs in case or trailing spaces, and the one-row UPDATE then changes the stored key; set <strong>Update</strong> to <code>N</code> for the key field to update several rows per statement;</p>
+</li>
+<li>
+<p>the update fields set no column apart from the key columns.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Statement-level triggers fire once per statement and see all of its rows: every trigger on SQL Server, and <code>FOR EACH STATEMENT</code> triggers on PostgreSQL, H2 and Derby.
+A trigger that expects one row per INSERT or UPDATE needs <strong>Rows per statement</strong> 1.
+Row-level triggers still fire once per row.</p>
+</div>
+<div class="paragraph">
+<p>One row per statement is also used, as before, on a database without transactions, when two fields write the same column, on MySQL outside strict SQL mode or into a table without transactions, or when the database type declares no statement of several rows or its limit on parameters leaves room for one row only.
+The detailed log says which, and how many rows per statement are used.</p>
+</div>
+<div class="paragraph">
+<p>To go back to one row per statement without changing any transform, tick <strong>Write one row per statement</strong> on the <strong>Advanced</strong> tab of the connection, or set the variable <code>HOP_DATABASE_MULTI_ROW_DML</code> to <code>DISABLED</code> for every connection.
+<code>HOP_DATABASE_BATCH_RECOVERY=LEGACY</code> does the same, because several rows per statement are only written where failed batches are recovered.
+Setting <strong>Rows per statement</strong> to 1 does it for one transform.</p>
 </div>
 </div>
 </div>

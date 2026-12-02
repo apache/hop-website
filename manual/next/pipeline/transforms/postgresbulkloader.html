@@ -3274,6 +3274,15 @@ Insert inserts, truncate first truncates the table.</p></td>
 </table>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>transforms/postgresql-bulk-loader.hpl</code>, which empties the table <code>public.hop_samples_bulk</code> and loads the 2 rows of a Data grid, with the fields <code>id</code> and <code>name</code>, into it with <code>COPY</code>.
+Create a connection named <code>postgresql</code> and the table with <code>CREATE TABLE public.hop_samples_bulk (id INTEGER, name VARCHAR(50))</code> before you run it.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/plugincatalog.html"><span>Previous</span><strong>Plugin Catalog</strong></a>

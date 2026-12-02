@@ -3151,6 +3151,11 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">Allows the use of batch updates.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Rows per statement</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">With batch updates, the number of rows one UPDATE statement carries, on a database type with an UPDATE of several rows whose failed batches are recovered (see below). 100 for a new transform; a transform saved before this option existed updates one row per statement. Variables are allowed.
+See <a href="#multirow">Several rows per statement</a>.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Skip lookup</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Skips the row lookup.</p></td>
 </tr>
@@ -3236,6 +3241,61 @@ On every other database, and when a connection option changes how the driver han
 </div>
 <div class="paragraph">
 <p>With <strong>Use batch updates?</strong> off, or a commit size of 0, the rows are updated one by one, as before.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="multirow"><a class="link" href="#multirow">Several rows per statement</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>With batch updates and <strong>Rows per statement</strong> above 1, the updates of a batch are written as statements of several rows each, which saves a statement execution and, depending on the driver, a round trip per row.
+The form depends on the database, for example on PostgreSQL and DuckDB:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>sql</div><pre class="highlightjs highlight is-highlighted"><code class="language-sql hljs" data-lang="sql"><span class="hljs-keyword">UPDATE</span> target <span class="hljs-keyword">AS</span> t <span class="hljs-keyword">SET</span> name <span class="hljs-operator">=</span> s.name, amount <span class="hljs-operator">=</span> s.amount
+<span class="hljs-keyword">FROM</span> (<span class="hljs-keyword">VALUES</span> (?, ?, ?), (?, ?, ?)) s (id, name, amount)
+<span class="hljs-keyword">WHERE</span> t.id <span class="hljs-operator">=</span> s.id</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>SQL Server and MySQL join the target table with such a list of rows, and Oracle runs a <code>MERGE</code> with only <code>WHEN MATCHED</code>.
+This is done on the database types whose UPDATE of several rows and failed batches have been checked: PostgreSQL, MySQL, Microsoft SQL Server (native), Oracle and DuckDB.
+H2 and Apache Derby update one row per statement.</p>
+</div>
+<div class="paragraph">
+<p>Several rows go in one statement, with a lookup per row and with <strong>Skip lookup</strong>, only when:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>every key condition is <code>=</code>, each on a column of its own (not <code>= ~NULL</code>, <code>&lt;&gt;</code>, <code>BETWEEN</code>, <code>IS NULL</code>, &#8230;&#8203;), and</p>
+</li>
+<li>
+<p>no update field writes a key column, or a column another update field writes too.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The lookup, the error for a key that is not found and the flag field work as before: only the rows that need an UPDATE go into the statements.
+A statement never carries more rows than the commit size, nor more than the database allows; a remainder shorter than the rows per statement is sent as a few statements of smaller sizes.
+The rows keep their input order: when the same key comes again, the statement is closed and the row goes into the next one, so the last value of a key wins, as with one row per statement.</p>
+</div>
+<div class="paragraph">
+<p>When a statement of several rows fails, its rows are run again one by one, so with an error hop exactly the refused rows go to the error hop (error code <code>UPD002</code>) and the others are committed; without one the transform stops and the failed batch is rolled back.</p>
+</div>
+<div class="paragraph">
+<p>Statement-level triggers fire once per statement and see all of its rows: every trigger on SQL Server, <code>FOR EACH STATEMENT</code> triggers on PostgreSQL and triggers without <code>FOR EACH ROW</code> on Oracle.
+A trigger that expects one row per UPDATE needs <strong>Rows per statement</strong> 1.
+Row-level triggers still fire once per row.</p>
+</div>
+<div class="paragraph">
+<p>One row per statement is used, as before, without batch updates (also with a commit size of 0 or a connection shared by a transactional pipeline), for the key conditions and update fields above, on a database without transactions, on MySQL into a table without transactions (MyISAM, MEMORY, &#8230;&#8203;), or when the database type declares no UPDATE of several rows or its limit on parameters leaves room for one row only.
+The detailed log says which, and how many rows per statement are used.</p>
+</div>
+<div class="paragraph">
+<p>To go back to one row per statement without changing any transform, tick <strong>Write one row per statement</strong> on the <strong>Advanced</strong> tab of the connection, or set the variable <code>HOP_DATABASE_MULTI_ROW_DML</code> to <code>DISABLED</code> for every connection.
+<code>HOP_DATABASE_BATCH_RECOVERY=LEGACY</code> does the same, because several rows per statement are only written where failed batches are recovered.</p>
 </div>
 </div>
 </div>

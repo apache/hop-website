@@ -3271,6 +3271,17 @@ On the server side the following query should return "ON" <code>show global vari
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>transforms/mysql-bulk-loader.hpl</code>, which loads the 2 rows of a Data grid, with the fields <code>id</code> and <code>name</code>, into the table <code>hop_samples_bulk</code> through the FIFO file <code>/tmp/fifo</code>, and replaces the rows that have the same <code>id</code>.
+Create a connection named <code>mysql</code> with the option <code>allowLoadLocalInfile=true</code>, and the table with <code>CREATE TABLE hop_samples_bulk (id INT PRIMARY KEY, name VARCHAR(50))</code>, before you run it.
+The MySQL JDBC driver is not included with Hop: put it in the <code>lib/jdbc</code> folder.
+The sample runs on Linux or macOS, where Hop can create the FIFO file with <code>mkfifo</code>.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/multimerge.html"><span>Previous</span><strong>Multiway Merge Join</strong></a>

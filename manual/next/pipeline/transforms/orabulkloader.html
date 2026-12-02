@@ -3260,6 +3260,15 @@ binary stream fields are written as lowercase hex. The SQL*Loader control file c
 </table>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>transforms/oracle-bulk-loader.hpl</code>, which empties the table <code>hop_samples_bulk</code> and loads the 2 rows of a Data grid, with the fields <code>id</code> and <code>name</code>, into it with SQL*Loader, through files in <code>${java.io.tmpdir}/hop-samples/oracle-bulk-loader</code>.
+Create a connection named <code>oracle</code> with <strong>Connect using</strong> set to <code>SERVICE_NAME</code>, and the table with <code>CREATE TABLE hop_samples_bulk (id NUMBER, name VARCHAR2(50))</code>, and set the variable <code>ORACLE_SQLLDR</code> to the full path of <code>sqlldr</code>, before you run it.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/odata-input.html"><span>Previous</span><strong>OData input</strong></a>
