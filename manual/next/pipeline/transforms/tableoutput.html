@@ -1532,6 +1532,14 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/pipeline/transforms/vector-store-search.html">Vector store search</a>
+    
+  </li>
+  <li class="doc-nav__item">
+    <a href="../../../../manual/next/pipeline/transforms/vector-store-upsert.html">Vector store upsert</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/pipeline/transforms/verticabulkloader.html">Vertica Bulk Loader</a>
     
   </li>
@@ -2512,6 +2520,10 @@
     <a href="../../../../manual/next/metadata-types/jms-connection.html">JMS connection</a>
     
   </li>
+  <li class="doc-nav__item">
+    <a href="../../../../manual/next/metadata-types/vector-store-connection.html">Vector Store Connection</a>
+    
+  </li>
   <li class="doc-nav__item is-parent">
     <button type="button" class="doc-nav__expand" aria-expanded="false" aria-label="Toggle Variable Resolver section">
       <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -3332,6 +3344,35 @@ On every other database, and when a connection option changes how the driver han
 </div>
 <div class="paragraph">
 <p>When a failed batch is worked out this way, rows can be sent to the database more than once, so a failed batch can use up extra sequence values and fire non-transactional triggers again.</p>
+</div>
+<div class="sect2">
+<h3 id="row-window"><a class="link" href="#row-window">One row per INSERT with an error hop</a></h3>
+<div class="paragraph">
+<p>Without batch updates, each row is an INSERT of its own.
+With an error hop, on a database where a failed statement aborts the whole transaction, such as PostgreSQL, each row used to run behind a savepoint, so that a failing row only undid itself: a round trip more for every row.</p>
+</div>
+<div class="paragraph">
+<p>On a database whose driver&#8217;s behaviour has been measured (see above), the rows run in a row window instead.
+Every row is inserted right away, without a savepoint, and the rows of a commit are passed on together once the database has committed them.
+When a row fails, the rows before it in the same commit are rolled back, sent again as one batch and committed, and only the failing row goes to the error hop, with error code <code>TOP001</code> as before.
+A row that is sent again can use up an extra sequence value and fire a non-transactional trigger again.
+When the transform fails or is stopped, the rows that are not committed yet are rolled back and not passed on.
+Work done before the first row in the same transaction, such as <strong>Truncate table</strong>, is kept.</p>
+</div>
+<div class="paragraph">
+<p>A savepoint per row is still used with <strong>Return auto-generated key</strong>, with a commit size of 0, on a connection shared by a transactional pipeline, and on every database whose driver&#8217;s behaviour has not been measured.
+To go back to a savepoint per row on a measured database:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>set <strong>When a batch fails, the driver</strong> on the <strong>Advanced</strong> tab of the connection to <strong>As before</strong>, or</p>
+</li>
+<li>
+<p>set the variable <code>HOP_DATABASE_BATCH_RECOVERY</code> to <code>LEGACY</code>, for every connection.</p>
+</li>
+</ul>
+</div>
 </div>
 </div>
 </div>

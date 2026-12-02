@@ -616,6 +616,9 @@
 <loc>https://hop.apache.org/manual/next/metadata-types/variable-resolver/pipeline-variable-resolver.html</loc>
 </url>
 <url>
+<loc>https://hop.apache.org/manual/next/metadata-types/vector-store-connection.html</loc>
+</url>
+<url>
 <loc>https://hop.apache.org/manual/next/metadata-types/webdav-connection.html</loc>
 </url>
 <url>
@@ -1538,6 +1541,12 @@
 </url>
 <url>
 <loc>https://hop.apache.org/manual/next/pipeline/transforms/vcardoutput.html</loc>
+</url>
+<url>
+<loc>https://hop.apache.org/manual/next/pipeline/transforms/vector-store-search.html</loc>
+</url>
+<url>
+<loc>https://hop.apache.org/manual/next/pipeline/transforms/vector-store-upsert.html</loc>
 </url>
 <url>
 <loc>https://hop.apache.org/manual/next/pipeline/transforms/verticabulkloader.html</loc>

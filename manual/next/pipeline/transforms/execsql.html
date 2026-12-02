@@ -1532,6 +1532,14 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/pipeline/transforms/vector-store-search.html">Vector store search</a>
+    
+  </li>
+  <li class="doc-nav__item">
+    <a href="../../../../manual/next/pipeline/transforms/vector-store-upsert.html">Vector store upsert</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/pipeline/transforms/verticabulkloader.html">Vertica Bulk Loader</a>
     
   </li>
@@ -2512,6 +2520,10 @@
     <a href="../../../../manual/next/metadata-types/jms-connection.html">JMS connection</a>
     
   </li>
+  <li class="doc-nav__item">
+    <a href="../../../../manual/next/metadata-types/vector-store-connection.html">Vector Store Connection</a>
+    
+  </li>
   <li class="doc-nav__item is-parent">
     <button type="button" class="doc-nav__expand" aria-expanded="false" aria-label="Toggle Variable Resolver section">
       <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -3177,7 +3189,7 @@ Only in this mode, input fields are passed on to the next hop.</p>
 Leave empty or set to <code>0</code> to run in auto-commit mode: every row is committed on its own and passed on right away.
 With a number N the rows run in a transaction that is committed every N rows and once more at the end, and rolled back when the transform fails or is stopped.
 Rows are passed on to the next transform only after the transaction they ran in is committed, so a row that is rolled back is never passed on.
-With an error hop, on a database where a failed statement aborts the transaction (for example PostgreSQL), each row runs behind a savepoint: only the failing row is undone and sent to the error hop, the other rows of its transaction are still committed.
+With an error hop, on a database where a failed statement aborts the transaction (for example PostgreSQL), only the failing row is undone and sent to the error hop, the other rows of its transaction are still committed; see <a href="#error-hop-aborting">An error hop on PostgreSQL and look-alikes</a>.
 Variables like <code>${COMMIT_SIZE}</code> are allowed.</p></td>
 </tr>
 <tr>
@@ -3203,6 +3215,45 @@ Variables like <code>${COMMIT_SIZE}</code> are allowed.</p></td>
 </div>
 <div class="paragraph">
 <p>The same counts show up in the transform&#8217;s own metrics: read rows as input (I), inserted rows as output (O), updated and deleted rows as updated (U).</p>
+</div>
+<div class="sect2">
+<h3 id="error-hop-aborting"><a class="link" href="#error-hop-aborting">An error hop on PostgreSQL and look-alikes</a></h3>
+<div class="paragraph">
+<p>With a commit size and an error hop, on a database where a failed statement aborts the whole transaction, such as PostgreSQL:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>a single INSERT, UPDATE, DELETE or MERGE whose text is the same for every row (bind parameters, or no <code>?</code> at all) runs in a row window, on a database whose driver&#8217;s behaviour with a failed batch has been measured (PostgreSQL is one; see <a href="tableoutput.html#row-window" class="xref page">Table Output</a>).
+Every row runs right away, without a savepoint.
+When a row fails, the rows before it in the same transaction are rolled back, sent again as one batch and committed, and only the failing row goes to the error hop.
+A clean row costs nothing extra.
+The counts of a row sent again are those of the batch; a driver that reports no count for a batched row (PostgreSQL with <code>reWriteBatchedInserts</code>, for one) counts it as one row.
+A row that is sent again can use up an extra sequence value and fire a non-transactional trigger again;</p>
+</li>
+<li>
+<p>other SQL (a script of several statements, text in which <code>?</code> is replaced by field values, a query, DDL, or a statement with a RETURNING or OUTPUT clause) runs each row behind a savepoint, so only the failing row is undone.
+That costs a round trip more for every row.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Either way a row and its counts are passed on only once its transaction is committed, and when the transform fails or is stopped the open transaction is rolled back and its rows are not passed on.</p>
+</div>
+<div class="paragraph">
+<p>A savepoint per row is still used on a connection shared by a transactional pipeline, and on every database whose driver&#8217;s behaviour with a failed batch has not been measured.
+To go back to a savepoint per row on a measured database:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>set <strong>When a batch fails, the driver</strong> on the <strong>Advanced</strong> tab of the connection to <strong>As before</strong>, or</p>
+</li>
+<li>
+<p>set the variable <code>HOP_DATABASE_BATCH_RECOVERY</code> to <code>LEGACY</code>, for every connection.</p>
+</li>
+</ul>
+</div>
 </div>
 </div>
 </div>

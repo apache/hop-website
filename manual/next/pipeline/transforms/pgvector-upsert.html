@@ -1532,6 +1532,14 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/pipeline/transforms/vector-store-search.html">Vector store search</a>
+    
+  </li>
+  <li class="doc-nav__item">
+    <a href="../../../../manual/next/pipeline/transforms/vector-store-upsert.html">Vector store upsert</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/pipeline/transforms/verticabulkloader.html">Vertica Bulk Loader</a>
     
   </li>
@@ -2512,6 +2520,10 @@
     <a href="../../../../manual/next/metadata-types/jms-connection.html">JMS connection</a>
     
   </li>
+  <li class="doc-nav__item">
+    <a href="../../../../manual/next/metadata-types/vector-store-connection.html">Vector Store Connection</a>
+    
+  </li>
   <li class="doc-nav__item is-parent">
     <button type="button" class="doc-nav__expand" aria-expanded="false" aria-label="Toggle Variable Resolver section">
       <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -3132,7 +3144,10 @@
 <p>The pgvector upsert transform writes text chunks and their embedding vectors into a PostgreSQL table that uses the <a href="https://github.com/pgvector/pgvector" rel="noopener" target="_blank">pgvector</a> extension. It is the write half of a retrieval pipeline: typically Text Chunker, an embedding transform, then this transform.</p>
 </div>
 <div class="paragraph">
-<p>It uses a regular <a href="../../database/databases/postgresql.html" class="xref page">PostgreSQL</a> relational database connection. No separate vector-store connection type is needed.</p>
+<p>It uses a regular <a href="../../database/databases/postgresql.html" class="xref page">PostgreSQL</a> relational database connection.</p>
+</div>
+<div class="paragraph">
+<p><a href="vector-store-upsert.html" class="xref page">Vector store upsert</a> writes the same table layout through a <a href="../../metadata-types/vector-store-connection.html" class="xref page">Vector Store Connection</a>, and the same pipeline then also writes to Qdrant or Weaviate.</p>
 </div>
 <div class="paragraph">
 <p>The transform can create the extension, the table and an HNSW index on first run, so an empty database is enough to get started.</p>
