@@ -3809,6 +3809,18 @@ The transforms that number, sample or compare the rows of the whole stream are h
 </div>
 </div>
 <div class="sect3">
+<h4 id="_error_hops"><a class="link" href="#_error_hops">Error hops</a></h4>
+<div class="paragraph">
+<p>A transform with an <a href="../errorhandling.html" class="xref page">error hop</a> sends its rows with errors to the transform the error hop leads to, as on the local engine, with the error fields the hop defines.
+A transform that runs as a Hop transform on every partition hands its error rows on as one more output, next to its other rows.
+It doesn&#8217;t run in a chain with its neighbours.
+Unique rows and Unique rows by hashset run as Hop transforms when they redirect their duplicates: Spark first brings the rows with the same fields to compare to one partition, in the order they came in. For Unique rows that gives the local engine&#8217;s duplicates when the input is sorted, as the transform expects.</p>
+</div>
+<div class="paragraph">
+<p>The error limits of the error hop (maximum number of errors, maximum percentage of errors) count per partition, as they count per copy of a transform on the local engine.</p>
+</div>
+</div>
+<div class="sect3">
 <h4 id="_partitioning"><a class="link" href="#_partitioning">Partitioning</a></h4>
 <div class="paragraph">
 <p>A <a href="../partitioning.html" class="xref page">partitioned</a> transform gets its input shuffled first, so it doesn&#8217;t run in a chain with its neighbours:</p>
@@ -4038,7 +4050,7 @@ Each of them gives wrong rows or no rows when it runs in Spark partitions.</p>
 <p>Values of type JSON, UUID, Graph and Vector can&#8217;t be converted to Spark rows.</p>
 </li>
 <li>
-<p>Error hops are not supported, and a transform can only have several outgoing hops when they are target streams (for example the true and false outputs of Filter Rows).</p>
+<p>A transform can only have several outgoing hops when they are target streams (for example the true and false outputs of Filter Rows) or an error hop.</p>
 </li>
 <li>
 <p>Transforms of separately installed plugins (Kafka, Mail) can fail to load inside Spark&#8217;s generated code.</p>

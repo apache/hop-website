@@ -3165,6 +3165,10 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">Named <a href="../../metadata-types/ai-provider.html" class="xref page">AI Provider</a> metadata from the Metadata perspective. When set, the provider&#8217;s connection settings (provider type, base URL, API key, chat model, timeout, temperature) take precedence over the inline values below, which are only used for fields the provider leaves empty. See <a href="#ai-provider-precedence">AI Provider and inline settings</a>. Input/output mapping, mock mode, proxy and retries stay on this transform. Leave blank to use only the inline fields. Requires the <code>hop-tech-ai</code> plugin. Do not paste live API keys on this transform or on the provider: use an environment variable or a <a href="../../metadata-types/variable-resolver/index.html" class="xref page">variable resolver</a>.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Model (optional)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The model to use instead of the AI provider&#8217;s chat model. The list shows the models the provider serves: Hop asks the provider the first time you click the field. Leave it empty to use the provider&#8217;s model. You can type a name that is not in the list, or a variable. Only used with an AI provider.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Input JSON Chat</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">When enabled, uses the chat completion JSON format (system, assistant, user messages). When disabled, treats the input as plain text. See "Chat Completion" section for more details.</p></td>
 </tr>
@@ -3234,11 +3238,11 @@
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Model name</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The provider&#8217;s <code>CHAT</code> model: its <code>CHAT</code> row under <strong>Models per role</strong>, or else its <strong>Model name</strong>. If both are empty, the inline model name of the provider&#8217;s model type. For Hugging Face, the provider&#8217;s <strong>Base URL</strong> is used as the model id when it has no model name.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The <strong>Model</strong> on this transform if set. Otherwise the provider&#8217;s <code>CHAT</code> model: its <code>CHAT</code> row under <strong>Models per role</strong>, or else its <strong>Model name</strong>. If both are empty, the inline model name of the provider&#8217;s model type, and if that is empty too, the provider type&#8217;s built-in model (see <a href="../../metadata-types/ai-provider.html#_choosing_a_model" class="xref page">Choosing a model</a>). For Hugging Face, the provider&#8217;s <strong>Base URL</strong> is used as the model id when it has no model name.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Temperature</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The provider&#8217;s <strong>Temperature</strong> if set, otherwise the inline temperature. A provider temperature always overrides the inline one, even when the inline value was chosen on purpose. Once the provider field holds anything, including a variable that resolves to nothing, it counts as set: a value that is not a number is sent as <code>0.3</code>, not replaced by the inline temperature.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The provider&#8217;s <strong>Temperature</strong> if it holds a number once variables are resolved, otherwise the inline temperature. A provider temperature always overrides the inline one, even when the inline value was chosen on purpose. New providers have no temperature.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Timeout</p></td>
@@ -3496,11 +3500,11 @@
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">API/Endpoint URL</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Specifies the identifier (e.g., URL, model ID, or image ID) used to access and interact with models provided by services like OpenAI, Anthropic, Mistral, Ollama, or Hugging Face. For Hugging Face, a model id is sent to the Hugging Face inference router, a URL is called as a dedicated inference endpoint.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Specifies the identifier (e.g., URL, model ID, or image ID) used to access and interact with models provided by services like OpenAI, Anthropic, Mistral, Ollama, or Hugging Face. For Hugging Face, a model id is sent to the Hugging Face inference router, a URL is called as a dedicated inference endpoint. A new transform has no model: without an AI provider, enter the model name here. When the provider no longer serves the model, the output field holds a message that names the model and says how to choose another one, and the finish reason is <code>ERROR</code>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Temperature</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Controls the randomness of the output: high values lead to more diverse text (creative/inventive), while low values produce more focused and deterministic responses. The value typically ranges between 0 and 1 but can exceed this range depending on the model. Note: Unless intentional, it is generally best to adjust only one parameter; either temperature or Top-P/K, rather than multiple simultaneously.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Controls the randomness of the output: high values lead to more diverse text (creative/inventive), while low values produce more focused and deterministic responses. The value typically ranges between 0 and 1 but can exceed this range depending on the model. Note: Unless intentional, it is generally best to adjust only one parameter; either temperature or Top-P/K, rather than multiple simultaneously. Some models reject temperature, top P and top K. When the provider refuses them for that reason, the transform asks again without them and leaves them out for that model for the rest of the Hop session; the log says so.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Max New Tokens</p></td>

@@ -3134,6 +3134,22 @@
 <div class="paragraph">
 <p>For unsorted input streams, check the <a href="uniquerowsbyhashset.html" class="xref page">Unique Rows By Hashset</a> transform.</p>
 </div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>On the <a href="../pipeline-run-configurations/native-spark-pipeline-engine.html" class="xref page">native Spark</a> engine, a transform that redirects its duplicate rows runs as a Hop transform: the rows with the same values in the fields to compare (all fields when none are set) are brought to one partition first, in the order they came in.
+The first row of every set of equal rows is the one kept and the other rows go to the error hop: with sorted input, the same rows as on the local engine.
+With unsorted input the results differ: the local engine only compares a row with the one before it, while Spark brings all equal rows together first.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
 </div>
 </div>
 <div class="sect1">

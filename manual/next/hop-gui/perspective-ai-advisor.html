@@ -3239,6 +3239,9 @@ Closing the window or dock tab during a question lets it finish in the backgroun
 <p><strong>Provider</strong> — named <a href="../metadata-types/ai-provider.html" class="xref page">AI Provider</a> metadata. A new session takes the <strong>Default AI provider</strong> of the configuration, or else the provider you picked last in this project, also after Hop GUI restarts</p>
 </li>
 <li>
+<p><strong>Model</strong> — the model to ask instead of the provider&#8217;s own. The list shows the models the provider serves; Hop asks the provider the first time you click the field. Leave it empty to use the provider&#8217;s model. The choice is kept with the session and cleared when you pick another provider</p>
+</li>
+<li>
 <p><strong>Sharing</strong> — a one-line summary of what this send includes: what you chose first (the focused node, settings, catalog, log, …), then <strong>the basics</strong> that always go along. Hover it for the full list. Expand it to opt in to extra context (see <a href="#context-inclusions">Context inclusions: send the minimum</a>). Most extras start off; the <strong>plugin catalog</strong> is on by default so proposed transform/action ids match installed plugins. <strong>Select metadata…</strong> chooses which named metadata objects to send. Other plugins may add a <strong>Select…</strong> button beside an inclusion (for example catalog sources).</p>
 </li>
 <li>

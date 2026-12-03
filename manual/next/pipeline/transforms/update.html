@@ -3169,7 +3169,11 @@ See <a href="#multirow">Several rows per statement</a>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Skip lookup</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Skips the row lookup.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Skips the row lookup: every row is updated, whether its values changed or not.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Compare in database</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Leaves out the lookup query and puts the comparison in the UPDATE itself, see <a href="#compare-in-database">Compare in database</a>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Ignore lookup failure?</p></td>
@@ -3271,9 +3275,9 @@ The form depends on the database, for example on PostgreSQL and DuckDB:</p>
 </div>
 </div>
 <div class="paragraph">
-<p>SQL Server and MySQL join the target table with such a list of rows, and Oracle runs a <code>MERGE</code> with only <code>WHEN MATCHED</code>.
-This is done on the database types whose UPDATE of several rows and failed batches have been checked: PostgreSQL, MySQL, Microsoft SQL Server (native), Oracle and DuckDB.
-H2 and Apache Derby update one row per statement.</p>
+<p>SQL Server and MySQL join the target table with such a list of rows.
+This is done on the database types whose UPDATE of several rows and failed batches have been checked: PostgreSQL, MySQL, Microsoft SQL Server (native) and DuckDB.
+Oracle, H2 and Apache Derby update one row per statement; on Oracle a batch of one-row UPDATEs is faster than a statement of several rows.</p>
 </div>
 <div class="paragraph">
 <p>Several rows go in one statement, with a lookup per row and with <strong>Skip lookup</strong>, only when:</p>
@@ -3297,7 +3301,7 @@ The rows keep their input order: when the same key comes again, the statement is
 <p>When a statement of several rows fails, its rows are run again one by one, so with an error hop exactly the refused rows go to the error hop (error code <code>UPD002</code>) and the others are committed; without one the transform stops and the failed batch is rolled back.</p>
 </div>
 <div class="paragraph">
-<p>Statement-level triggers fire once per statement and see all of its rows: every trigger on SQL Server, <code>FOR EACH STATEMENT</code> triggers on PostgreSQL and triggers without <code>FOR EACH ROW</code> on Oracle.
+<p>Statement-level triggers fire once per statement and see all of its rows: every trigger on SQL Server and <code>FOR EACH STATEMENT</code> triggers on PostgreSQL.
 A trigger that expects one row per UPDATE needs <strong>Rows per statement</strong> 1.
 Row-level triggers still fire once per row.</p>
 </div>
@@ -3308,6 +3312,119 @@ The detailed log says which, and how many rows per statement are used.</p>
 <div class="paragraph">
 <p>To go back to one row per statement without changing any transform, tick <strong>Write one row per statement</strong> on the <strong>Advanced</strong> tab of the connection, or set the variable <code>HOP_DATABASE_MULTI_ROW_DML</code> to <code>DISABLED</code> for every connection.
 <code>HOP_DATABASE_BATCH_RECOVERY=LEGACY</code> does the same, because several rows per statement are only written where failed batches are recovered.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="compare-in-database"><a class="link" href="#compare-in-database">Compare in database</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>By default the transform runs a <code>SELECT</code> for every row to look up the current values, and only runs the <code>UPDATE</code> when one of them differs.
+That is one extra round trip per row.</p>
+</div>
+<div class="paragraph">
+<p>With <strong>Compare in database</strong> there is no lookup query.
+The <code>UPDATE</code> itself only touches a row whose update fields differ from the input, with a NULL-safe comparison per update field:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>sql</div><pre class="highlightjs highlight is-highlighted"><code class="language-sql hljs" data-lang="sql"><span class="hljs-keyword">UPDATE</span> target <span class="hljs-keyword">SET</span> a <span class="hljs-operator">=</span> ?, b <span class="hljs-operator">=</span> ?
+<span class="hljs-keyword">WHERE</span> key <span class="hljs-operator">=</span> ?
+<span class="hljs-keyword">AND</span> ( ( a <span class="hljs-operator">&lt;&gt;</span> ? <span class="hljs-keyword">OR</span> ( a <span class="hljs-keyword">IS</span> <span class="hljs-keyword">NULL</span> <span class="hljs-keyword">AND</span> ? <span class="hljs-operator">=</span> <span class="hljs-number">1</span> ) <span class="hljs-keyword">OR</span> ( a <span class="hljs-keyword">IS</span> <span class="hljs-keyword">NOT NULL</span> <span class="hljs-keyword">AND</span> ? <span class="hljs-operator">=</span> <span class="hljs-number">0</span> ) )
+   <span class="hljs-keyword">OR</span> ( b <span class="hljs-operator">&lt;&gt;</span> ? <span class="hljs-keyword">OR</span> ( b <span class="hljs-keyword">IS</span> <span class="hljs-keyword">NULL</span> <span class="hljs-keyword">AND</span> ? <span class="hljs-operator">=</span> <span class="hljs-number">1</span> ) <span class="hljs-keyword">OR</span> ( b <span class="hljs-keyword">IS</span> <span class="hljs-keyword">NOT NULL</span> <span class="hljs-keyword">AND</span> ? <span class="hljs-operator">=</span> <span class="hljs-number">0</span> ) ) )</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The two extra parameters per field say whether the new value is set (1) or NULL (0), which works on every database, including those that can&#8217;t type a parameter that is only tested with <code>IS NULL</code>.</p>
+</div>
+<div class="paragraph">
+<p>The update count of each row tells what happened: a row whose <code>UPDATE</code> changed something is counted as updated, a row whose <code>UPDATE</code> changed nothing is counted as skipped.
+Every row is passed on.
+A driver that reports no update count for a row (<code>SUCCESS_NO_INFO</code>) leaves it counted as updated.</p>
+</div>
+<div class="paragraph">
+<p>A key that is not found and a row that is unchanged both have an update count of 0, so without a lookup they can&#8217;t be told apart: a key that is not found is counted as skipped, where a lookup counts it nowhere.
+That is why this option is refused (by the transform check and when the pipeline starts) unless <strong>Skip lookup</strong> or <strong>Ignore lookup failure?</strong> is on, and why the <strong>Flag field (key found)</strong> can&#8217;t be used with it.
+The dialog switches <strong>Ignore lookup failure?</strong> on and clears the flag field when you select the option, and puts back what they held when you switch the option off again.
+If a missing key has to be an error or has to be flagged, keep the lookup.</p>
+</div>
+<div class="paragraph">
+<p>The option is used with batch updates on a database whose failed batches are recovered (see <em>Batches and error handling</em> above).
+Everywhere else the rows are handled as without the option, and the log says so:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>without batch updates, or with a commit size of 0;</p>
+</li>
+<li>
+<p>on a database whose failed batches are not recovered;</p>
+</li>
+<li>
+<p>with <strong>When a batch fails, the driver</strong> set to <strong>As before</strong> on the connection, or with <code>HOP_DATABASE_BATCH_RECOVERY=LEGACY</code>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>With a failed batch, the rows that the database accepts are counted by the update count of the run that was committed, so the counters stay exact when a batch is recovered row by row.</p>
+</div>
+<div class="sect2">
+<h3 id="_several_rows_per_statement"><a class="link" href="#_several_rows_per_statement">Several rows per statement</a></h3>
+<div class="paragraph">
+<p>With <strong>Rows per statement</strong> above 1 the comparison goes into the UPDATE of several rows (see <em>Several rows per statement</em> above), for example on PostgreSQL and DuckDB:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>sql</div><pre class="highlightjs highlight is-highlighted"><code class="language-sql hljs" data-lang="sql"><span class="hljs-keyword">UPDATE</span> target <span class="hljs-keyword">AS</span> t <span class="hljs-keyword">SET</span> a <span class="hljs-operator">=</span> s.a, b <span class="hljs-operator">=</span> s.b
+<span class="hljs-keyword">FROM</span> (<span class="hljs-keyword">VALUES</span> (?, ?, ?, ?, ?, ?, ?), ...) s (key, a, b, a_set, b_set, ...)
+<span class="hljs-keyword">WHERE</span> t.key <span class="hljs-operator">=</span> s.key
+<span class="hljs-keyword">AND</span> ( ( t.a <span class="hljs-operator">&lt;&gt;</span> s.a <span class="hljs-keyword">OR</span> ( t.a <span class="hljs-keyword">IS</span> <span class="hljs-keyword">NULL</span> <span class="hljs-keyword">AND</span> s.a_set <span class="hljs-operator">=</span> <span class="hljs-number">1</span> ) <span class="hljs-keyword">OR</span> ( t.a <span class="hljs-keyword">IS</span> <span class="hljs-keyword">NOT NULL</span> <span class="hljs-keyword">AND</span> s.a_set <span class="hljs-operator">=</span> <span class="hljs-number">0</span> ) )
+   <span class="hljs-keyword">OR</span> ( ... ) )</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>SQL Server and MySQL put the same condition in the <code>WHERE</code> of their join.
+Such a statement gives one update count for all of its rows, the number of records it changed.
+That number is only the number of rows that changed something when every row can match one record at most, so several rows go in one statement only when the key fields are exactly the columns of the primary key or of a unique index (or constraint) of the table.
+On any other key, or when the database doesn&#8217;t say, every row gets a statement of its own and the detailed log says why.
+PostgreSQL is the exception: on such a key its statements of several rows number their rows and return the number of every row that changed a record (<code>RETURNING</code>), so each row is counted from that; each of those statements is run on its own rather than in a JDBC batch.
+The counters are exact either way: per statement, the records it changed are counted as updated and its other rows as skipped.</p>
+</div>
+<div class="paragraph">
+<p>A driver that reports no update count for a statement of several rows (<code>SUCCESS_NO_INFO</code>), or a count higher than its rows, can&#8217;t give exact counters.
+The rows of that batch are then rolled back and written again one row per statement, and so is the rest of the run; the basic log says so once.</p>
+</div>
+<div class="paragraph">
+<p>To go back to one row per statement for this option too, use one of the ways in <em>Several rows per statement</em> above: <strong>Write one row per statement</strong> on the connection, <code>HOP_DATABASE_MULTI_ROW_DML=DISABLED</code>, <strong>Rows per statement</strong> 1, or <code>HOP_DATABASE_BATCH_RECOVERY=LEGACY</code>, which also brings back the lookup.</p>
+</div>
+<div class="paragraph">
+<p>The database decides whether a value differs, not Hop:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>With a case-insensitive collation (the default on MySQL and SQL Server, for example), <code>abc</code> and <code>ABC</code> are equal, so a change in case only is not written.</p>
+</li>
+<li>
+<p>With an accent-insensitive collation, <code>e</code> and <code>é</code> are equal, so a change in accents only is not written. The default collation of MySQL 8, <code>utf8mb4_0900_ai_ci</code>, is one, and so is every SQL Server collation with <code>_AI</code> in its name.</p>
+</li>
+<li>
+<p>SQL Server ignores trailing spaces when it compares text, and so do MySQL and MariaDB with a <code>PAD SPACE</code> collation (for example <code>utf8mb4_general_ci</code>): <code>abc</code> and `abc ` are equal, so a change in trailing spaces only is not written.</p>
+</li>
+<li>
+<p>If such a change has to be written, give the column a binary or a case- and accent-sensitive collation, or keep the lookup: it compares the values in Hop.</p>
+</li>
+<li>
+<p>With several rows per statement the values of the rows are compared as the database types the list of rows. SQL Server compares the text columns of that list in the collation of the target column. On MySQL the values of the list take the collation of the column they are compared with too, also for a column in another character set or collation than the connection (for example <code>utf8mb4_bin</code> or <code>latin1_general_cs</code>), with client-side and server-side prepared statements alike.</p>
+</li>
+<li>
+<p>Columns that can&#8217;t be compared with <code>&lt;&gt;</code>, such as BLOB and CLOB columns on several databases, can&#8217;t be update fields with this option: the transform stops on the first row and says which column.</p>
+</li>
+<li>
+<p>A value with more precision than the column (for example a timestamp with nanoseconds) can differ from the stored value every time; such rows are simply updated again.</p>
+</li>
+</ul>
+</div>
 </div>
 </div>
 </div>

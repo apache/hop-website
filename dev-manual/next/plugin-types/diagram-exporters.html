@@ -922,12 +922,13 @@ If that returns your model object, and your exporter&#8217;s <code>supportedSubj
 </div>
 <div class="paragraph">
 <p>The dialog itself is a <code>@GuiPlugin</code> options bean (<code>DiagramExportDialogModel</code>) built with <code>GuiCompositeWidgets</code>.
-It shows format, target file, magnification, include-notes, layout policy and layout algorithm for every exporter.
+It shows format, target file, magnification, include-notes, include-descriptions, layout policy and layout algorithm for every exporter.
+Include-descriptions starts checked when the canvas shows descriptions.
 The algorithm combo is disabled when the policy is <code>NONE</code>.
 It does not currently instantiate <code>getOptionsClass()</code>; keep extra settings in <code>DiagramExportOptions.extraOptions</code> or accept the shared fields.</p>
 </div>
 <div class="paragraph">
-<p>Hop Web still downloads SVG for the active pipeline or workflow rather than opening the dialog.
+<p>Hop Web still downloads SVG for the active pipeline or workflow rather than opening the dialog, with descriptions when the canvas shows them.
 A web-only exporter that only produces PlantUML will not be offered there yet.</p>
 </div>
 </div>
@@ -1044,7 +1045,7 @@ hop <span class="hljs-built_in">export</span> --list-exporters</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Useful flags: <code>-f</code> / <code>--file</code>, <code>-o</code> / <code>--output-file</code>, <code>--format</code>, <code>-s</code> / <code>--source-folder</code>, <code>-t</code> / <code>--target-folder</code>, <code>-r</code> / <code>--recursive</code>, <code>-m</code> / <code>--magnification</code>, <code>-in</code> / <code>--include-notes</code>, <code>--layout-policy</code>, <code>--layout-algorithm</code>.
+<p>Useful flags: <code>-f</code> / <code>--file</code>, <code>-o</code> / <code>--output-file</code>, <code>--format</code>, <code>-s</code> / <code>--source-folder</code>, <code>-t</code> / <code>--target-folder</code>, <code>-r</code> / <code>--recursive</code>, <code>-m</code> / <code>--magnification</code>, <code>-in</code> / <code>--include-notes</code>, <code>--include-descriptions</code>, <code>--layout-policy</code>, <code>--layout-algorithm</code>.
 The CLI accepts the uppercase layout enum codes, with defaults <code>NONE</code> and <code>LAYERED</code>, and passes both options to single-file and batch exporters.</p>
 </div>
 <div class="paragraph">
