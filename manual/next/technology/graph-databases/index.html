@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Graph Databases | Apache Hop</title>
-<meta name="description" content="Apache Hop reads from and writes to graph databases which speak Cypher or Gremlin: Neo4j, Memgraph, Amazon Neptune, FalkorDB, Apache AGE, Gremlin Server and JanusGraph.">
+<meta name="description" content="Apache Hop reads from and writes to graph databases which speak Cypher or Gremlin: Neo4j, Memgraph, Amazon Neptune, FalkorDB, Apache AGE, Relate, Gremlin Server and JanusGraph.">
 
 <link rel="canonical" href="https://hop.apache.org/manual/latest/technology/graph-databases/index.html">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Apache Hop">
 <meta property="og:title" content="Graph Databases">
-<meta property="og:description" content="Apache Hop reads from and writes to graph databases which speak Cypher or Gremlin: Neo4j, Memgraph, Amazon Neptune, FalkorDB, Apache AGE, Gremlin Server and JanusGraph.">
+<meta property="og:description" content="Apache Hop reads from and writes to graph databases which speak Cypher or Gremlin: Neo4j, Memgraph, Amazon Neptune, FalkorDB, Apache AGE, Relate, Gremlin Server and JanusGraph.">
 <meta property="og:url" content="https://hop.apache.org/manual/latest/technology/graph-databases/index.html">
 <meta property="og:image" content="https://hop.apache.org/img/social-card.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -2681,6 +2681,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/technology/relate/index.html">Relate</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/technology/google/index.html">Google</a>
     
   </li>
@@ -3135,6 +3139,13 @@ You connect to them with a <a href="../../metadata-types/graphs/graph-database-c
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../age/index.html" class="xref page">Apache AGE</a></p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/relatedb/relate" target="_blank" rel="noopener">Relate</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Cypher</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Relate (embedded: in memory or in a local file)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Relate</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../relate/index.html" class="xref page">Relate</a></p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://tinkerpop.apache.org" target="_blank" rel="noopener">Apache TinkerPop Gremlin Server</a>, <a href="https://janusgraph.org" target="_blank" rel="noopener">JanusGraph</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Gremlin</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Gremlin</p></td>
@@ -3147,7 +3158,7 @@ You connect to them with a <a href="../../metadata-types/graphs/graph-database-c
 <p>Requests to Amazon Neptune aren&#8217;t signed with AWS Signature Version 4, so IAM database authentication isn&#8217;t supported: connect to a Neptune cluster with IAM authentication disabled, over TLS. Neptune doesn&#8217;t use the username and password of the connection.</p>
 </div>
 <div class="paragraph">
-<p>The graph plugins (Neo4j, which holds the transforms and actions as well as the Bolt connection types, FalkorDB, Apache AGE and Gremlin) are optional plugins: install them with the marketplace or use the full client.</p>
+<p>The graph plugins (Neo4j, which holds the transforms and actions as well as the Bolt connection types, FalkorDB, Apache AGE, Relate and Gremlin) are optional plugins: install them with the marketplace or use the full client.</p>
 </div>
 <div class="paragraph">
 <p>Relational databases with SQL/PGQ, like Oracle 23ai, can expose their tables as a property graph with the <a href="../../workflow/actions/create-property-graph.html" class="xref page">Create property graph</a> action.</p>
@@ -3265,7 +3276,7 @@ Give a return value the Hop type <code>Vector</code> to read a stored vector bac
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Neo4j, Memgraph</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Neo4j, Memgraph, Relate</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A list of floats, which their vector indexes use.</p></td>
 </tr>
 <tr>
@@ -3287,7 +3298,7 @@ This is not covered by the integration tests.</p></td>
 </tbody>
 </table>
 <div class="paragraph">
-<p>Create and drop vector indexes on nodes or relationships with the <a href="../../workflow/actions/graph-index.html" class="xref page">Graph index</a> action, index type VECTOR, on Neo4j, Memgraph and FalkorDB.
+<p>Create and drop vector indexes on nodes or relationships with the <a href="../../workflow/actions/graph-index.html" class="xref page">Graph index</a> action, index type VECTOR, on Neo4j, Memgraph, FalkorDB and Relate.
 Search them with the <a href="../../pipeline/transforms/graph-vector-search.html" class="xref page">Graph vector search</a> transform: one output row per node, or relationship, found, with its similarity score and the properties you pick.
 The score is the same on every database: the cosine similarity, from -1 to 1, for cosine indexes and 1 / (1 + squared euclidean distance) for euclidean ones.
 Vector search over relationships needs Neo4j 5.18 or later or Memgraph 3; the <code>supportingRelationshipVectorSearch</code> capability of a connection tells whether it has it.</p>
@@ -3298,7 +3309,7 @@ Vector search over relationships needs Neo4j 5.18 or later or Memgraph 3; the <c
 <div class="ulist">
 <ul>
 <li>
-<p>Neo4j: <code>CALL db.index.vector.queryNodes('index', 5, $q) YIELD node, score</code>, where the score is between 0 and 1: (1 + cosine similarity) / 2, or 1 / (1 + squared distance).</p>
+<p>Neo4j and Relate: <code>CALL db.index.vector.queryNodes('index', 5, $q) YIELD node, score</code>, where the score is between 0 and 1: (1 + cosine similarity) / 2, or 1 / (1 + squared distance).</p>
 </li>
 <li>
 <p>Memgraph: <code>CALL vector_search.search('index', 5, $q) YIELD node, distance</code>, where the distance is 1 - cosine similarity, or the squared distance: lower is nearer.
@@ -3315,7 +3326,7 @@ Memgraph&#8217;s <code>similarity</code> column is the absolute value of 1 - dis
 <div class="ulist">
 <ul>
 <li>
-<p>Neo4j: <code>CALL db.index.vector.queryRelationships('index', 5, $q) YIELD relationship, score</code></p>
+<p>Neo4j and Relate: <code>CALL db.index.vector.queryRelationships('index', 5, $q) YIELD relationship, score</code></p>
 </li>
 <li>
 <p>Memgraph: <code>CALL vector_search.search_edges('index', 5, $q) YIELD edge, distance</code></p>

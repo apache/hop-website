@@ -2681,6 +2681,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../manual/next/technology/relate/index.html">Relate</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../manual/next/technology/google/index.html">Google</a>
     
   </li>
@@ -3831,13 +3835,13 @@ The option to run commands is available from Hop version 2.18.
 <div class="ulist">
 <ul>
 <li>
-<p>An artifact id or short name (e.g. <code>hop-tech-parquet</code>, <code>datavault</code>), when a browsable repository or the Apache catalog can resolve it.</p>
+<p>An artifact id or short name (e.g. <code>hop-tech-parquet</code>), when a browsable repository or the Apache catalog can resolve it.</p>
 </li>
 <li>
-<p>An artifact id with version (e.g. <code>hopper-edw:0.10.0</code>), with the same limitation.</p>
+<p>An artifact id with version (e.g. <code>my-plugin:1.0.0</code>), with the same limitation.</p>
 </li>
 <li>
-<p>Full Maven coordinates (e.g. <code>org.hopper:hopper-edw:0.10.0</code>).</p>
+<p>Full Maven coordinates (e.g. <code>com.example:my-plugin:1.0.0</code>).</p>
 </li>
 </ul>
 </div>
@@ -3870,9 +3874,9 @@ The option to run commands is available from Hop version 2.18.
 <div class="title">Install a private plugin and an Apache plugin, keeping them on a volume</div>
 <div class="content">
 <div class="code-lang" data-pagefind-ignore>shell</div><pre class="highlightjs highlight is-highlighted"><code class="language-shell hljs" data-lang="shell">docker run -it --rm \
-  --env HOP_PLUGINS_DOWNLOAD=&quot;org.hopper:hopper-edw:0.10.0,hop-tech-parquet&quot; \
-  --env HOP_PLUGINS_MAVEN_REPO=&quot;https://repository.data-hopper.com/repository/hop-community-plugins/&quot; \
-  --env HOP_PLUGINS_REPO_ID=data-hopper \
+  --env HOP_PLUGINS_DOWNLOAD=&quot;com.example:my-plugin:1.0.0,hop-tech-parquet&quot; \
+  --env HOP_PLUGINS_MAVEN_REPO=&quot;https://nexus.example.com/repository/hop-plugins/&quot; \
+  --env HOP_PLUGINS_REPO_ID=my-nexus \
   --env HOP_PLUGIN_BASE_FOLDERS=/opt/hop/plugins,/files/plugins \
   --env HOP_PROJECT_FOLDER=/project \
   --env HOP_PROJECT_NAME=my-project \
@@ -3899,10 +3903,10 @@ The option to run commands is available from Hop version 2.18.
 <div class="content">
 <div class="code-lang" data-pagefind-ignore>dockerfile</div><pre class="highlightjs highlight is-highlighted"><code class="language-dockerfile hljs" data-lang="dockerfile"><span class="hljs-keyword">FROM</span> apache/hop:<span class="hljs-number">2.20</span>.<span class="hljs-number">0</span>
 <span class="hljs-keyword">RUN</span><span class="language-bash"> /opt/hop/hop marketplace install \
-    org.hopper:hopper-edw:0.10.0 \
+    com.example:my-plugin:1.0.0 \
     org.apache.hop:hop-tech-parquet:2.20.0 \
-    --repo-url https://repository.data-hopper.com/repository/hop-community-plugins/ \
-    --repo-id data-hopper</span></code></pre>
+    --repo-url https://nexus.example.com/repository/hop-plugins/ \
+    --repo-id my-nexus</span></code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -3911,7 +3915,7 @@ The option to run commands is available from Hop version 2.18.
 <div class="listingblock">
 <div class="content">
 <div class="code-lang" data-pagefind-ignore>shell</div><pre class="highlightjs highlight is-highlighted"><code class="language-shell hljs" data-lang="shell">docker run -it --rm \
-  --env HOP_PLUGINS_ENV_FILE=https://raw.githubusercontent.com/ProjectDataHopper/hopper-edw/main/hop-marketplace-repo.yaml \
+  --env HOP_PLUGINS_ENV_FILE=https://example.com/hop/hop-marketplace-repo.yaml \
   ... \
   apache/hop</code></pre>
 </div>
