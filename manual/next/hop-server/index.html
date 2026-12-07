@@ -3341,6 +3341,7 @@ Which browser requests the server accepts: <code>same-site</code>, <code>same-or
     <span class="hljs-tag">&lt;<span class="hljs-name">name</span>&gt;</span>server-8181<span class="hljs-tag">&lt;/<span class="hljs-name">name</span>&gt;</span>
     <span class="hljs-tag">&lt;<span class="hljs-name">hostname</span>&gt;</span>localhost<span class="hljs-tag">&lt;/<span class="hljs-name">hostname</span>&gt;</span>
     <span class="hljs-tag">&lt;<span class="hljs-name">port</span>&gt;</span>8181<span class="hljs-tag">&lt;/<span class="hljs-name">port</span>&gt;</span>
+    <span class="hljs-comment">&lt;!-- Optional: also publish the server under /&lt;webAppName&gt;/hop/..., see &quot;Web app name&quot; below --&gt;</span>
     <span class="hljs-tag">&lt;<span class="hljs-name">webAppName</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">webAppName</span>&gt;</span>
     <span class="hljs-tag">&lt;<span class="hljs-name">username</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">username</span>&gt;</span>
     <span class="hljs-tag">&lt;<span class="hljs-name">password</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">password</span>&gt;</span>
@@ -3880,6 +3881,77 @@ A client that cannot send the header correctly can always send nothing at all.</
 </div>
 <div class="paragraph">
 <p>Hop Web applies the same policy to the Hop Server API it co-deploys on <code>/hop/*</code>, configured in its own security settings — see <a href="../hop-gui/hop-web.html" class="xref page">Hop Web</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_web_app_name"><a class="link" href="#_web_app_name">Web app name</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Set <code>webAppName</code> in the server configuration file to publish Hop Server under a path of its own, for example behind a reverse proxy that forwards a sub-path to the server.
+With <code>&lt;webAppName&gt;myapp&lt;/webAppName&gt;</code>, the server answers on</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code><a href="http://&lt;host&gt;:&lt;port&gt;/myapp/hop/status/" class="bare">http://&lt;host&gt;:&lt;port&gt;/myapp/hop/status/</a></code>, and links in its status pages use this path,</p>
+</li>
+<li>
+<p><code><a href="http://&lt;host&gt;:&lt;port&gt;/hop/status/" class="bare">http://&lt;host&gt;:&lt;port&gt;/hop/status/</a></code>, as before, so clients without a web app name keep working.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The web app name goes in front of <code>/hop</code>; it does not replace it.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A web app name can have more than one segment: <code>etl/prod</code> publishes the server under <code>/etl/prod/hop/&#8230;&#8203;</code>.</p>
+</li>
+<li>
+<p>Variables are resolved, for example <code>${HOP_SERVER_APP}</code> set in the server&#8217;s environment configuration.</p>
+</li>
+<li>
+<p>Use letters, digits and <code>.</code>, <code>_</code>, <code>~</code>, <code>-</code> in segments separated by <code>/</code>. Slashes at the start and the end are ignored. Hop Server logs an error for any other web app name, or a variable that is not set, and is then only published at the root.</p>
+</li>
+<li>
+<p>In the Docker image, set it with the <code>HOP_SERVER_WEB_APP_NAME</code> environment variable (see <a href="../docker-container.html" class="xref page">Docker container</a>).</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>To call the server under its web app name, set the same value in the <strong>Web app name</strong> field of the <a href="../metadata-types/hop-server.html" class="xref page">Hop Server</a> metadata on the client.
+The Hop GUI, hop-run and the remote pipeline and workflow engines then call <code>/myapp/hop/&#8230;&#8203;</code>.</p>
+</div>
+<div class="paragraph">
+<p>Behind a reverse proxy that publishes the server under <code>/myapp</code>, set the web app name on the server too, so the links in its status pages point under <code>/myapp</code>.
+That works whether the proxy passes the path on as it is or removes it, for example in nginx:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>nginx</div><pre class="highlightjs highlight is-highlighted"><code class="language-nginx hljs" data-lang="nginx"><span class="hljs-section">location</span> /myapp/ {
+  <span class="hljs-comment"># Passes /myapp/hop/status/ on as it is</span>
+  <span class="hljs-attribute">proxy_pass</span> http://hop-server:8080;
+
+  <span class="hljs-comment"># Or: removes /myapp and passes /hop/status/ on</span>
+  <span class="hljs-comment"># proxy_pass http://hop-server:8080/;</span>
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+In Hop Web, Hop Server runs inside the web application, under the context path the servlet container gives it.
+The web app name in <code>hop-server.xml</code> has no effect there.
+To call such a server, set its context path as the web app name in the client&#8217;s Hop Server metadata.
+</td>
+</tr>
+</table>
 </div>
 </div>
 </div>

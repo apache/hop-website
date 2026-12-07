@@ -3419,6 +3419,11 @@ You can specify them as a comma separated list, e.g. <code><code>PARAM_1=aaa,PAR
 <td class="tableblock halign-left valign-top"><p class="tableblock">The port the server will listen to.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code><code>HOP_SERVER_WEB_APP_NAME</code></code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">(optional)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Also publish the server under <code>/&lt;web app name&gt;/hop/&#8230;&#8203;</code>, for example behind a reverse proxy. See <a href="hop-server/index.html#_web_app_name" class="xref page">Web app name</a>.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code><code>HOP_SERVER_SHUTDOWN_TIMEOUT</code></code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>0</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The maximum number of seconds to wait for running pipelines and workflows to finish when the server shuts down (for example on a <code>SIGTERM</code> from the container runtime). <code>0</code> shuts down immediately.</p></td>
