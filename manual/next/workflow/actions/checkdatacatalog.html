@@ -3085,12 +3085,16 @@
 <p>its data last changed longer ago than a maximum age;</p>
 </li>
 <li>
-<p>the latest run of one of the catalog&#8217;s assertions on it failed.</p>
+<p>the latest run of one of the catalog&#8217;s assertions on it failed;</p>
+</li>
+<li>
+<p>a transform of the pipeline it checks declares a field the catalog doesn&#8217;t have for the dataset, or a field with another kind of type.</p>
 </li>
 </ul>
 </div>
 <div class="paragraph">
 <p>Put it in front of the work that reads the datasets, and follow the failure hop to stop, wait or alert instead of loading from a source that isn&#8217;t ready.
+With a <strong>Pipeline</strong>, the action checks the datasets that pipeline reads and writes, so it can run just before the pipeline and stop a run that would fail halfway through on a renamed column or a changed type.
 The checks themselves stay in the catalog: the action only reads their outcome.</p>
 </div>
 <div class="paragraph">
@@ -3122,6 +3126,11 @@ The checks themselves stay in the catalog: the action only reads their outcome.<
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Data catalog</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The <a href="../../metadata-types/data-catalog.html" class="xref page">Data Catalog</a> to ask.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pipeline</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A pipeline whose datasets are checked too: see <a href="#_the_datasets_of_a_pipeline">The datasets of a pipeline</a>.
+Leave it empty to check only the datasets on the <strong>Datasets</strong> tab. A variable is allowed.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Fail when a dataset is deprecated</p></td>
@@ -3187,6 +3196,53 @@ An assertion that hasn&#8217;t run yet is not counted. On by default.</p></td>
 <div class="paragraph">
 <p>A table and a file are named the way the lineage plugins name them; see <a href="../../metadata-types/data-catalog.html#_how_datasets_are_found" class="xref page">How datasets are found</a>.</p>
 </div>
+<div class="paragraph">
+<p>The tab can stay empty when a <strong>Pipeline</strong> is set.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_the_datasets_of_a_pipeline"><a class="link" href="#_the_datasets_of_a_pipeline">The datasets of a pipeline</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>With a <strong>Pipeline</strong>, the action loads it, with the variables of the workflow and the default values of the pipeline&#8217;s parameters, and finds the tables, files and other datasets its transforms declare, the way the lineage plugins find them.
+Nothing in the pipeline runs and no database is asked for anything.
+Each dataset is checked once, also when several transforms use it or it is on the <strong>Datasets</strong> tab as well.
+A dataset whose name uses a variable the workflow doesn&#8217;t set, such as a parameter that only the Pipeline action passes, can&#8217;t be found and is not checked: give the parameter a default value or set the variable in the workflow.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A dataset the pipeline reads gets every check of the <strong>Options</strong> tab.</p>
+</li>
+<li>
+<p>A dataset the pipeline only writes is checked for deprecation. The age of its data and its assertions don&#8217;t count, and when the catalog doesn&#8217;t have it yet that is no failure: the first run of the pipeline creates it. The log says so.</p>
+</li>
+<li>
+<p>The fields a transform declares for a dataset are compared with the fields the catalog has for it, by name without regard to case:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>a declared field the catalog doesn&#8217;t have fails the check;</p>
+</li>
+<li>
+<p>a declared field with another kind of type (text, number, date, boolean or binary) fails the check. A field read as a String accepts any type, and a type that one side doesn&#8217;t tell is not compared;</p>
+</li>
+<li>
+<p>a field only the catalog has is logged as a warning, and doesn&#8217;t fail the check.</p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The fields that are compared are the fields of a file that CSV file input and Text file input declare, and Text file output when it lists its fields, and the columns Table output writes when it specifies its database fields. For a table only the names are compared, and the columns it doesn&#8217;t write are not reported.
+A transform that only knows its fields by asking the database, such as Table input, declares none: its datasets get the other checks only.</p>
+</div>
+<div class="paragraph">
+<p>When the catalog has no fields for a dataset, <strong>When the catalog can&#8217;t answer</strong> decides whether that fails the check.</p>
 </div>
 </div>
 </div>
@@ -3210,7 +3266,7 @@ An assertion that hasn&#8217;t run yet is not counted. On by default.</p></td>
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">True</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Every dataset passed the checks, with 0 errors. A success hop is followed. With <strong>Skip the check and log it</strong>, a check the catalog could not answer doesn&#8217;t count: the log says how many checks were skipped, also when every dataset passed.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Every dataset passed the checks, with 0 errors. That includes the datasets of the <strong>Pipeline</strong>. A success hop is followed. With <strong>Skip the check and log it</strong>, a check the catalog could not answer doesn&#8217;t count: the log says how many checks were skipped, also when every dataset passed.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">False, 0 errors</p></td>
@@ -3218,7 +3274,7 @@ An assertion that hasn&#8217;t run yet is not counted. On by default.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">False, 1 error</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The action could not check: no data catalog is selected or it doesn&#8217;t exist, the catalog can&#8217;t be prepared (for example a DataHub catalog without a URL), there are no datasets, a dataset has no name, the connection of a table doesn&#8217;t exist or has no host (use a catalog id for such a table), a file name can&#8217;t be read, or the maximum age is not a whole number above 0. A failure hop is followed.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The action could not check: no data catalog is selected or it doesn&#8217;t exist, the catalog can&#8217;t be prepared (for example a DataHub catalog without a URL), there are no datasets and no pipeline, the pipeline can&#8217;t be loaded, a dataset has no name, the connection of a table doesn&#8217;t exist or has no host (use a catalog id for such a table), a file name can&#8217;t be read, or the maximum age is not a whole number above 0. A failure hop is followed.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Result files</p></td>

@@ -3167,6 +3167,56 @@ A catalog has no formats, so a date gets none and uses Hop&#8217;s default forma
 </div>
 </div>
 <div class="sect1">
+<h2 id="_check_pipelines_against_a_data_catalog"><a class="link" href="#_check_pipelines_against_a_data_catalog">Check pipelines against a data catalog</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A data catalog can check the fields that transforms declare before a pipeline runs, so a renamed column or a changed type shows up in a check instead of halfway through a run.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The <a href="../workflow/actions/checkdatacatalog.html" class="xref page">Check data catalog</a> action checks the datasets of a pipeline and the fields its transforms declare for them, and fails when they don&#8217;t match. Put it in a workflow just before the pipeline.</p>
+</li>
+<li>
+<p>With a <strong>Default data catalog</strong> in the <a href="../projects/projects-environments.html" class="xref page">project settings</a>, checking a pipeline (<strong>Verify</strong> in Hop GUI, or <code>hop-lint</code>) compares the fields its transforms declare with that catalog:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>a declared field the catalog doesn&#8217;t have, or has with another kind of type, is an error;</p>
+</li>
+<li>
+<p>a field only the catalog has, and a dataset the catalog marks as deprecated, are warnings;</p>
+</li>
+<li>
+<p>a dataset the catalog doesn&#8217;t have, or a question about a dataset the catalog can&#8217;t answer, is a comment;</p>
+</li>
+<li>
+<p>a catalog that can&#8217;t be used (it doesn&#8217;t exist, can&#8217;t be reached, doesn&#8217;t answer in time or refuses the token) is one warning, and the other datasets are not compared;</p>
+</li>
+<li>
+<p>fields that match are reported as OK.</p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The project sets the variable <code>HOP_DATA_CATALOG</code> to the name of its default data catalog. A transform such as <a href="../pipeline/transforms/maskfields.html" class="xref page">Mask fields</a> uses it when its own data catalog is empty.
+Without a default data catalog, nothing is compared and nothing changes.</p>
+</div>
+<div class="paragraph">
+<p>The fields a transform declares are the ones the lineage plugins publish for it: the fields of a file for CSV file input and Text file input, and for Text file output when it lists its fields, and the columns Table output writes when it specifies its database fields.
+Types are compared by kind (text, number, date, boolean or binary), a field read as a String accepts any type, and a type that one side doesn&#8217;t tell is not compared.
+For a table only the names of the columns written are compared.
+A transform that only knows its fields by asking the database, such as Table input, is only checked for deprecation: comparing the fields of its query with the catalog would only compare the database with itself.</p>
+</div>
+<div class="paragraph">
+<p>Checking a pipeline asks the catalog up to three questions per dataset (the dataset, its deprecation and its fields), each within the catalog&#8217;s timeouts, and waits for those answers.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
 <h2 id="_datahub"><a class="link" href="#_datahub">DataHub</a></h2>
 <div class="sectionbody">
 <div class="paragraph">

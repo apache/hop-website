@@ -3100,8 +3100,8 @@ Scanned folders: [/opt/hop/lib/jdbc]
 
 ID           DATABASE                   LIC   INSTALLED  ARTIFACT:VERSION
 ----         --------                   ---   ---------  ----------------
+clickhouse   ClickHouse                 A     no         com.clickhouse:clickhouse-jdbc:jar:all:&lt;version&gt;
 derby        Apache Derby               A     <span class="hljs-built_in">yes</span>        org.apache.derby:derbyclient:&lt;version&gt;
-duckdb       DuckDB                     A     no         org.duckdb:duckdb_jdbc:&lt;version&gt;
 mysql        MySQL                      X     no         com.mysql:mysql-connector-j:&lt;version&gt;
 oracle       Oracle                     X     no         com.oracle.database.jdbc:ojdbc11:&lt;version&gt;
 postgresql   PostgreSQL                 A     <span class="hljs-built_in">yes</span>        org.postgresql:postgresql:&lt;version&gt;
@@ -3177,7 +3177,7 @@ Restart Hop, Hop Server or the worker afterwards so the driver is loaded.</p>
 <div class="code-lang" data-pagefind-ignore>bash</div><pre class="highlightjs highlight is-highlighted"><code class="language-bash hljs" data-lang="bash">hop driver install postgresql
 hop driver install oracle --accept-license
 hop driver install mariadb --accept-license --driver-version &lt;version&gt;
-hop driver install duckdb --target /opt/hop-drivers</code></pre>
+hop driver install clickhouse --target /opt/hop-drivers</code></pre>
 </div>
 </div>
 <table class="tableblock frame-all grid-all stretch">

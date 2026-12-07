@@ -3145,7 +3145,7 @@
 <h2 id="_description"><a class="link" href="#_description">Description</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Publish one Splunk HTTP Event Collector (HEC) event for each incoming Hop row using Apache Beam SplunkIO 2.74.0. Connect exactly one incoming transform. This is a terminal sink; it does not produce downstream rows. There is no Splunk input transform: SplunkIO is write-only.</p>
+<p>Publish one Splunk HTTP Event Collector (HEC) event for each incoming Hop row using Apache Beam SplunkIO 2.78.0. Connect exactly one incoming transform. This is a terminal sink; it does not produce downstream rows. There is no Splunk input transform: SplunkIO is write-only.</p>
 </div>
 <div class="paragraph">
 <p>The HEC token is sent as <code>Authorization: Splunk &lt;token&gt;</code>. The request URL is the configured base URL plus <code>/services/collector/event</code>. Declared Beam compatibility is not a remote-runner certification.</p>
@@ -3239,7 +3239,7 @@
 <div class="ulist">
 <ul>
 <li>
-<p>Write-only. SplunkIO 2.74.0 has no read transform.</p>
+<p>Write-only. SplunkIO 2.78.0 has no read transform.</p>
 </li>
 <li>
 <p>The URL accepts <code>http</code> and <code>https</code> with an optional port. It does not accept a path or embedded credentials.</p>

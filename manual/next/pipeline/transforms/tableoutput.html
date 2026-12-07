@@ -3207,6 +3207,12 @@ This option is not available for batch inserts.</p></td>
 Otherwise all fields are taken into account by default.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Schema definition</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The <a href="../../metadata-types/static-schema-definition.html" class="xref page">schema definition</a> of the target table, optional.
+The field mapping then takes the table fields from it without connecting to the database.
+The transform&#8217;s check (<strong>Verify this pipeline</strong>) compares it with the table: a missing column or a changed type is an error, a column the schema definition does not declare is a warning.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Automatically update table structure</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Automatically manages table structure based on the incoming data stream.
 When enabled, the table is created if it doesn&#8217;t exist, and additional options become available for column management.

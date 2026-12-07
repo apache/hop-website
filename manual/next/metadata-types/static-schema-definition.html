@@ -3106,6 +3106,12 @@
 <li>
 <p><a href="../pipeline/transforms/schemamapping.html" class="xref page">Schema mapping</a></p>
 </li>
+<li>
+<p><a href="../pipeline/transforms/tableinput.html" class="xref page">Table Input</a></p>
+</li>
+<li>
+<p><a href="../pipeline/transforms/tableoutput.html" class="xref page">Table Output</a></p>
+</li>
 </ul>
 </div>
 </div>
@@ -3142,12 +3148,71 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">field enclosure used for fields in the schema definition</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Connection</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The connection of the database table this schema definition describes.
+Leave it empty for a file.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Database schema</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The schema of the database table.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Table</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The database table this schema definition describes. Browse lists the tables of the connection.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Field Definitions</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">List of fields and attributes that describe the file layout for this schema definition.
 Format, Length, Precision, Decimal, Group and Currency are described in <a href="../pipeline/formatting-values.html" class="xref page">Formatting numbers and dates</a>.</p></td>
 </tr>
 </tbody>
 </table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_database_tables"><a class="link" href="#_database_tables">Database tables</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A schema definition can describe a database table: set the connection, the database schema and the table.
+Two buttons fill the field definitions:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Get fields from table</strong> reads the columns of the table in the database.</p>
+</li>
+<li>
+<p><strong>Get fields from data catalog</strong> reads the fields a <a href="data-catalog.html" class="xref page">data catalog</a> has for the table.
+The catalog looks the table up by the name lineage gives it, from the connection, schema and table.
+The button is available when the project has a data catalog.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>When there are field definitions already, you choose to add the new fields, add all fields, or replace the list.</p>
+</div>
+<div class="paragraph">
+<p>Table Input (with <strong>Specify output fields</strong>) and Table Output use a schema definition of a table.
+Their fields then come from the schema definition, without connecting to the database.
+Their check compares the schema definition with the database:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>a field that is missing, or has another type, is an error;</p>
+</li>
+<li>
+<p>a column the schema definition does not declare is a warning.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The check reads the table through Hop&#8217;s database cache. After a table changed outside Hop, use <strong>Force refresh</strong> in the check results, or <strong>Tools</strong> &gt; <strong>Clear databases cache</strong>.</p>
+</div>
+<div class="paragraph">
+<p>The connection, schema and table of the schema definition are only used to fill its field definitions.
+The transforms keep their own connection and table.</p>
+</div>
 </div>
 </div>
     </article>

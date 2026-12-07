@@ -3277,7 +3277,7 @@ For an insert it has this shape:</p>
 <div class="code-lang" data-pagefind-ignore>json</div><pre class="highlightjs highlight is-highlighted"><code class="language-json hljs" data-lang="json"><span class="hljs-punctuation">{</span>
   <span class="hljs-attr">&quot;metadata&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
     <span class="hljs-attr">&quot;connector&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;postgresql&quot;</span><span class="hljs-punctuation">,</span>
-    <span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;3.1.3.Final&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;3.5.2.Final&quot;</span><span class="hljs-punctuation">,</span>
     <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;hop-cdc&quot;</span><span class="hljs-punctuation">,</span>
     <span class="hljs-attr">&quot;database&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;inventory&quot;</span><span class="hljs-punctuation">,</span>
     <span class="hljs-attr">&quot;schema&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;public&quot;</span><span class="hljs-punctuation">,</span>
@@ -3301,7 +3301,7 @@ Nested/special database types follow Beam&#8217;s serializer; validate these aga
 <h2 id="_runners_and_termination"><a class="link" href="#_runners_and_termination">Runners and termination</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>DebeziumIO 2.74.0 uses an <strong>unbounded Splittable DoFn</strong>, even when a record or runtime limit is set.
+<p>DebeziumIO 2.78.0 uses an <strong>unbounded Splittable DoFn</strong>, even when a record or runtime limit is set.
 The transform enables Beam streaming mode on the pipeline automatically.
 Do not use the limits to assume that a batch-only sink or runner is supported.</p>
 </div>
@@ -3314,7 +3314,7 @@ Do not use the limits to assume that a batch-only sink or runner is supported.</
 <p>Flink and Dataflow: the streaming runners provide the required unbounded Splittable DoFn execution. Deploy with streaming-compatible downstream transforms and worker dependencies. Live database CDC on these runners was not tested for this change.</p>
 </li>
 <li>
-<p>Beam Spark: rejected before submission. Beam 2.74.0&#8217;s Spark streaming translator explicitly rejects Splittable DoFn; setting a limit does not make this source bounded.</p>
+<p>Beam Spark: rejected before submission. Beam 2.78.0&#8217;s Spark streaming translator explicitly rejects Splittable DoFn; setting a limit does not make this source bounded.</p>
 </li>
 <li>
 <p>Hop local, Single Threaded and Native Spark: unsupported. The native runtime reports that a Beam engine is required instead of silently returning no rows.</p>
@@ -3327,14 +3327,14 @@ Do not use the limits to assume that a batch-only sink or runner is supported.</
 <h2 id="_dependencies_and_operational_limitations"><a class="link" href="#_dependencies_and_operational_limitations">Dependencies and operational limitations</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The Beam plugin distributes <code>beam-sdks-java-io-debezium</code> 2.74.0, Debezium PostgreSQL connector/core/API 3.1.3.Final and Kafka Connect API/transforms 3.9.0.
+<p>The Beam plugin distributes <code>beam-sdks-java-io-debezium</code> 2.78.0, Debezium PostgreSQL connector/core/API 3.5.2.Final and Kafka Connect API/transforms 4.1.2.
 Beam DebeziumIO itself does <strong>not</strong> include database connectors.
 The connector is packaged under <code>plugins/engines/beam/lib</code>. The PostgreSQL JDBC driver is not packaged with the Beam plugin.
 The <code>hop</code> launcher puts that folder on the application classpath, and a driver there breaks the PostgreSQL database plugin.
 Use the driver installed with the PostgreSQL database plugin (<code>lib/jdbc</code>). A Beam worker that runs this connector outside that plugin needs the same driver on the worker classpath.</p>
 </div>
 <div class="paragraph">
-<p>For Custom, supply a compatible Debezium 3.1.3.Final connector and its complete driver/runtime dependency set to the Hop classpath and all Beam workers; when using Hop&#8217;s fat-jar builder, additional jars can be placed in <code>plugins/engines/beam/lib</code> before building the fat jar.
+<p>For Custom, supply a compatible Debezium 3.5.2.Final connector and its complete driver/runtime dependency set to the Hop classpath and all Beam workers; when using Hop&#8217;s fat-jar builder, additional jars can be placed in <code>plugins/engines/beam/lib</code> before building the fat jar.
 MySQL, SQL Server, Oracle, DB2 and their drivers are not bundled or integration-tested by this transform.
 Review the connector/driver license before redistributing it; some databases require vendor-distributed drivers.</p>
 </div>

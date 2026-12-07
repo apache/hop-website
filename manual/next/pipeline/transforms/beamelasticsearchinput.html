@@ -3211,7 +3211,7 @@ Variables are resolved while constructing the Beam graph. Empty required setting
 <div class="paragraph">
 <p>The connector needs access to the root version response, index statistics, count (when a query is supplied), search and scroll APIs, including scroll cleanup.
 Workers must be able to reach the configured hosts. Runner splitting uses index statistics and Elasticsearch&#8217;s sliced scroll.
-In Beam 2.74.0 the scroll request implementation does not apply the SDK <code>withBatchSize()</code> option to the request, so Hop does not expose a misleading read-batch control.
+In Beam 2.78.0 the scroll request implementation does not apply the SDK <code>withBatchSize()</code> option to the request, so Hop does not expose a misleading read-batch control.
 There is no point-in-time or continuous polling mode in this transform.</p>
 </div>
 </div>
@@ -3220,8 +3220,8 @@ There is no point-in-time or continuous polling mode in this transform.</p>
 <h2 id="_elasticsearch_and_opensearch_compatibility"><a class="link" href="#_elasticsearch_and_opensearch_compatibility">Elasticsearch and OpenSearch compatibility</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>These transforms use Apache Beam <strong>2.74.0</strong> <code>ElasticsearchIO</code> and its transitive Elasticsearch low-level REST client <strong>7.17.22</strong>.
-The <a href="https://github.com/apache/beam/blob/v2.74.0/sdks/java/io/elasticsearch/src/main/java/org/apache/beam/sdk/io/elasticsearch/ElasticsearchIO.java" rel="noopener" target="_blank">Beam implementation</a> discovers the backend version from <code>GET /</code> and accepts Elasticsearch major versions <strong>5, 6, 7, 8 and 9</strong>; support for 5 and 6 is deprecated upstream.
+<p>These transforms use Apache Beam <strong>2.78.0</strong> <code>ElasticsearchIO</code> and its transitive Elasticsearch low-level REST client <strong>7.17.22</strong>.
+The <a href="https://github.com/apache/beam/blob/v2.78.0/sdks/java/io/elasticsearch/src/main/java/org/apache/beam/sdk/io/elasticsearch/ElasticsearchIO.java" rel="noopener" target="_blank">Beam implementation</a> discovers the backend version from <code>GET /</code> and accepts Elasticsearch major versions <strong>5, 6, 7, 8 and 9</strong>; support for 5 and 6 is deprecated upstream.
 This is Beam&#8217;s version gate, not a certification of every server version, distribution, security configuration or runner.</p>
 </div>
 <div class="ulist">

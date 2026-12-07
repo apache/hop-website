@@ -3182,6 +3182,13 @@ That opens the project properties dialog.</p>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Default data catalog</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The <a href="../metadata-types/data-catalog.html" class="xref page">Data Catalog</a> that checking a pipeline compares the fields of its transforms with, and that a transform such as Mask fields uses when its own data catalog is empty. Pick it from the data catalogs of the project and its parent project, or enter a variable. Hop sets the variable <code>HOP_DATA_CATALOG</code> to it. Leave empty not to compare transforms with a catalog, or to use the one of the parent project. To turn it off in a project whose parent project has one, set the project variable <code>HOP_DATA_CATALOG</code> to an empty value. See <a href="../metadata-types/data-catalog.html#_check_pipelines_against_a_data_catalog" class="xref page">Check pipelines against a data catalog</a>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Yes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Auto-export metadata</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Write a single metadata JSON file when the project is enabled or metadata changes</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">No</p></td>

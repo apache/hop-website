@@ -3782,6 +3782,9 @@ The option to run commands is available from Hop version 2.18.
 <p>The container can do this for you on start-up. Set <code>HOP_DRIVERS_DOWNLOAD</code> to a comma separated list of driver ids and the entrypoint runs <code>hop driver install</code> for each one <strong>before</strong> Hop is launched, so the drivers are picked up by the normal <code>lib/jdbc</code> scan. Each entry is a driver id, optionally followed by <code>:version</code>. Run <code>hop driver list</code> (inside the container or a local Hop install) to see the available ids.</p>
 </div>
 <div class="paragraph">
+<p>The entrypoint installs the plugins in <code>HOP_PLUGINS_DOWNLOAD</code> first (see <a href="#DownloadingMarketplacePlugins">Downloading Marketplace plugins</a>), so <code>HOP_DRIVERS_DOWNLOAD</code> can also name the driver of a database plugin that comes from the marketplace.</p>
+</div>
+<div class="paragraph">
 <p>Because the restricted drivers are downloaded from the vendor / Maven Central under the vendor&#8217;s license, you must explicitly accept that license by setting <code>HOP_DRIVERS_ACCEPT_LICENSE=true</code>. Without it, restricted drivers are skipped with an error. Apache Hop neither hosts nor redistributes these drivers; obtaining them this way is your action under the vendor&#8217;s terms.</p>
 </div>
 <div class="listingblock">

@@ -3783,6 +3783,9 @@ For better performance with large datasets you can use indexed columns in <code>
 <p>Validate specified fields</p>
 </li>
 <li>
+<p>Schema definition</p>
+</li>
+<li>
 <p>Output field name, type, format, length, and precision</p>
 </li>
 </ul>
@@ -3820,6 +3823,11 @@ For better performance with large datasets you can use indexed columns in <code>
 </li>
 <li>
 <p><strong>Validate specified fields</strong>: after the query runs, compare the result columns with the specified list. The transform fails if a specified field is missing or the Hop types do not match. Extra columns returned by the query are ignored. When validation is off, missing specified fields still fail (they cannot be mapped) and type differences are converted.</p>
+</li>
+<li>
+<p><strong>Schema definition</strong>: take the output fields from a <a href="../../metadata-types/static-schema-definition.html" class="xref page">schema definition</a> instead of the field list.
+A schema definition can describe a database table and be filled from the table or from a data catalog, so several transforms can share it.
+The transform&#8217;s check (<strong>Verify this pipeline</strong>) compares the schema definition with the columns the query returns: a missing column or a changed type is an error, a column the schema definition does not declare is a warning.</p>
 </li>
 </ul>
 </div>
@@ -3895,6 +3903,10 @@ For better performance with large datasets you can use indexed columns in <code>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Validate specified fields</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">When specifying fields, fail if the query result names or types do not match the list.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Schema definition</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When specifying fields, take them from this schema definition instead of the list.</p></td>
 </tr>
 </tbody>
 </table>

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DuckDB | Apache Hop</title>
-<meta name="description" content="Connect Apache Hop to DuckDB: the JDBC driver to use, how to install it, and how DuckDB handles concurrent readers and writers.">
+<meta name="description" content="Connect Apache Hop to DuckDB: how to install the DuckDB plugin, and how DuckDB handles concurrent readers and writers.">
 
 <link rel="canonical" href="https://hop.apache.org/manual/latest/database/databases/duckdb.html">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Apache Hop">
 <meta property="og:title" content="DuckDB">
-<meta property="og:description" content="Connect Apache Hop to DuckDB: the JDBC driver to use, how to install it, and how DuckDB handles concurrent readers and writers.">
+<meta property="og:description" content="Connect Apache Hop to DuckDB: how to install the DuckDB plugin, and how DuckDB handles concurrent readers and writers.">
 <meta property="og:url" content="https://hop.apache.org/manual/latest/database/databases/duckdb.html">
 <meta property="og:image" content="https://hop.apache.org/img/social-card.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -3064,11 +3064,75 @@
     <li><a href="../../../../manual/next/database/databases/duckdb.html">DuckDB</a></li>
   </ol>
 </nav>
+<aside class="marketplace" aria-labelledby="marketplace-note">
+  <p class="marketplace__label" id="marketplace-note">
+    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+      <path d="M1.6 4.2h8.8l-.7 5.2a1 1 0 0 1-1 .85H3.3a1 1 0 0 1-1-.85zM4.2 4.2a1.8 1.8 0 0 1 3.6 0" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    Marketplace plugin
+  </p>
+  <p class="marketplace__body">
+    This is not part of the standard Apache Hop client. Install it via the
+    marketplace or use <code>hop marketplace install hop-databases-duckdb</code>.
+  </p>
+</aside>
     <article class="doc">
       <h1>DuckDB</h1>
-      <div class="paragraph">
+      <div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
 <p>DuckDB is an in-process SQL OLAP database management system.</p>
 </div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_installing_the_duckdb_plugin"><a class="link" href="#_installing_the_duckdb_plugin">Installing the DuckDB plugin</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>DuckDB support is a marketplace plugin: it is not part of the default Hop client.
+The plugin brings the DuckDB JDBC driver along, in <code>lib/jdbc</code>, so there is no separate driver to install.
+Every DuckDB connection needs that plugin.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>In Hop GUI, install the <strong>DuckDB</strong> plugin from the marketplace.</p>
+</li>
+<li>
+<p>From the command line, run:</p>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>bash</div><pre class="highlightjs highlight is-highlighted"><code class="language-bash hljs" data-lang="bash">hop marketplace install hop-databases-duckdb</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>In the Docker container, set <code>HOP_PLUGINS_DOWNLOAD=hop-databases-duckdb</code>. See <a href="../../docker-container.html#DownloadingMarketplacePlugins" class="xref page">Downloading Marketplace plugins</a>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Restart Hop, Hop Server or the worker after the installation.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<code>hop driver install duckdb</code> and <code>HOP_DRIVERS_DOWNLOAD=duckdb</code> only work when the DuckDB plugin is installed, and are not needed then.
+Without the plugin, <code>hop driver install duckdb</code> fails with <code>Unknown driver id: 'duckdb'</code>, and a container started with <code>HOP_DRIVERS_DOWNLOAD=duckdb</code> stops at startup, because the drivers are installed before the plugins.
+If you followed earlier versions of this page, replace <code>HOP_DRIVERS_DOWNLOAD=duckdb</code> with <code>HOP_PLUGINS_DOWNLOAD=hop-databases-duckdb</code>.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_using_duckdb"><a class="link" href="#_using_duckdb">Using DuckDB</a></h2>
+<div class="sectionbody">
 <div class="paragraph">
 <p>As an in-process database, DuckDB is easy to configure: specify the path to your DuckDB filename as the database name, e.g. <code>&lt;PATH_TO_YOUR_DUCKDB_FILE&gt;/duckdb</code>.</p>
 </div>
@@ -3106,15 +3170,11 @@
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Driver</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Not bundled because of its size - install on demand</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Install</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>hop driver install duckdb</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Included in the DuckDB marketplace plugin</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Hop Dependencies</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">None</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The DuckDB marketplace plugin</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Documentation</p></td>
@@ -3126,6 +3186,8 @@
 </tr>
 </tbody>
 </table>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/database/databases/derby.html"><span>Previous</span><strong>Apache Derby</strong></a>

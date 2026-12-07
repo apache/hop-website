@@ -3194,7 +3194,7 @@
 <div class="sect2">
 <h3 id="_data_catalog"><a class="link" href="#_data_catalog">Data catalog</a></h3>
 <div class="paragraph">
-<p>These options mask fields by the tags and glossary terms a <a href="../../metadata-types/data-catalog.html" class="xref page">Data Catalog</a>, such as DataHub, has on them. They are experimental. Leave <strong>Data catalog</strong> empty not to use them.</p>
+<p>These options mask fields by the tags and glossary terms a <a href="../../metadata-types/data-catalog.html" class="xref page">Data Catalog</a>, such as DataHub, has on them. They are experimental. Without tag or term rules, no catalog is asked.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -3210,7 +3210,7 @@
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Data catalog</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The data catalog that says which fields carry a tag or term.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The data catalog that says which fields carry a tag or term. Empty: the default data catalog of the project (variable <code>HOP_DATA_CATALOG</code>), if it has one.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Dataset type, Dataset connection, Dataset schema, Dataset</p></td>
