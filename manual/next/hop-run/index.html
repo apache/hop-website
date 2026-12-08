@@ -2824,6 +2824,10 @@
     <a href="../../../manual/next/hop-tools/hop-setup.html">hop setup</a>
     
   </li>
+  <li class="doc-nav__item">
+    <a href="../../../manual/next/hop-tools/hop-test.html">hop test</a>
+    
+  </li>
 </ul>
 
   </li>
@@ -3401,6 +3405,14 @@ Variables in the filename are resolved; any location Hop can write to works.</p>
 <dt class="hdlist1"><code>failures</code></dt>
 <dd>
 <p>the failures of all the transforms, or of the last 100 actions, that failed.</p>
+</dd>
+<dt class="hdlist1"><code>degraded</code></dt>
+<dd>
+<p>for a pipeline, <code>true</code> when it succeeded but transforms sent rows down their error hops. Always <code>false</code> for a workflow. The exit code stays 0.</p>
+</dd>
+<dt class="hdlist1"><code>rejectedRows</code></dt>
+<dd>
+<p>for a pipeline, the transform copies that sent rows down their error hops, each with its <code>transform</code> name, <code>copy</code> number and number of <code>rows</code>. Only transforms with error handling count, so this can differ from the <code>rejected</code> counter: Unique rows (HashSet), for example, counts duplicates as rejected without an error hop.</p>
 </dd>
 <dt class="hdlist1"><code>error</code></dt>
 <dd>

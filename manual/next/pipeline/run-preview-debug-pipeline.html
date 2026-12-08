@@ -2824,6 +2824,10 @@
     <a href="../../../manual/next/hop-tools/hop-setup.html">hop setup</a>
     
   </li>
+  <li class="doc-nav__item">
+    <a href="../../../manual/next/hop-tools/hop-test.html">hop test</a>
+    
+  </li>
 </ul>
 
   </li>
@@ -3196,6 +3200,9 @@ The panel has these tabs:</p>
 <p><strong>Problems</strong>: the results of the checks of the pipeline and of the linter.</p>
 </li>
 <li>
+<p><strong>Datasets</strong>: the tables and files the transforms of the pipeline read and write.</p>
+</li>
+<li>
 <p><strong>Revisions</strong>: the git history of the pipeline file, when Git is enabled.</p>
 </li>
 </ul>
@@ -3331,6 +3338,18 @@ The toolbar of the tab can collapse and expand all remarks, and <strong>Force re
 <div class="content">
 <img src="../_images/hop-gui/pipeline/problems-pipeline.png" alt="Problems pipeline" width="75%">
 </div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_datasets"><a class="link" href="#_datasets">Datasets</a></h3>
+<div class="paragraph">
+<p>The Datasets tab lists the tables and files the transforms of the pipeline declare they read and write, each with the transforms that read it and the transforms that write it.
+The names are the ones lineage and the data catalogs use, so a table here can be found under the same name there.
+Nothing is run and no database is asked for anything: a transform only shows up when its settings tell which table or file it uses, not when that is only known at runtime, such as a file name that comes from a field.</p>
+</div>
+<div class="paragraph">
+<p>The tab is filled again each time it is shown; <strong>Refresh</strong> on its toolbar does the same after you change the pipeline.
+Double-click a transform to select it on the canvas.</p>
 </div>
 </div>
 <div class="sect2">

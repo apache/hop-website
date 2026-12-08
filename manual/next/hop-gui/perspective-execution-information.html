@@ -2824,6 +2824,10 @@
     <a href="../../../manual/next/hop-tools/hop-setup.html">hop setup</a>
     
   </li>
+  <li class="doc-nav__item">
+    <a href="../../../manual/next/hop-tools/hop-test.html">hop test</a>
+    
+  </li>
 </ul>
 
   </li>
@@ -3158,7 +3162,8 @@ For example:</p>
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Default pipeline or workflow icon</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Finished successfully, or still running. Running rows also use a light-blue background.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Finished successfully, or still running. Running rows also use a light-blue background.
+A pipeline that finished without errors but sent rows down error hops uses a light-yellow background: see <a href="#_rejected_rows">Rejected rows</a>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Pipeline or workflow icon with a red exclamation mark</p></td>
@@ -3199,6 +3204,19 @@ For example:</p>
 </tr>
 </tbody>
 </table>
+</div>
+<div class="sect2">
+<h3 id="_rejected_rows"><a class="link" href="#_rejected_rows">Rejected rows</a></h3>
+<div class="paragraph">
+<p>A row that a transform sends down its error hop counts as rejected, not as an error: the pipeline finishes without errors.
+When transforms with error handling rejected rows, the pipeline&#8217;s row uses a light-yellow background, and the <strong>Info</strong> tab shows the status <strong>Finished (with rejected rows)</strong> and the number of <strong>Rejected rows</strong>: the rows each of those transforms sent down its error hop, added up.
+Rows that a transform counts as rejected without an error hop, such as duplicates in Unique rows (HashSet), don&#8217;t count.
+The status stored with the execution stays <strong>Finished</strong>, so Hop Server, remote runs and older Hop versions read it as before.
+With the execution database location the tree doesn&#8217;t use the background; the <strong>Info</strong> tab shows the status.</p>
+</div>
+<div class="paragraph">
+<p>To fail a pipeline on rejected rows instead, set the maximum number of errors in the error handling of the transform.</p>
+</div>
 </div>
 <div class="sect2">
 <h3 id="_right_hand_side_tab_folder"><a class="link" href="#_right_hand_side_tab_folder">Right-hand side tab folder</a></h3>

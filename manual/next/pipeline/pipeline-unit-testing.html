@@ -2824,6 +2824,10 @@
     <a href="../../../manual/next/hop-tools/hop-setup.html">hop setup</a>
     
   </li>
+  <li class="doc-nav__item">
+    <a href="../../../manual/next/hop-tools/hop-test.html">hop test</a>
+    
+  </li>
 </ul>
 
   </li>
@@ -3516,11 +3520,67 @@ Use <strong>Remove selection from test</strong> or <strong>Bypass selection in t
 </div>
 </div>
 </div>
+<div class="sect2">
+<h3 id="_transforms_that_write_for_real"><a class="link" href="#_transforms_that_write_for_real">Transforms that write for real</a></h3>
+<div class="paragraph">
+<p>A unit test runs its pipeline: a transform it leaves in place writes for real.
+A Table output the test doesn&#8217;t bypass inserts into its real table, and a Text file output writes its real file.</p>
+</div>
+<div class="paragraph">
+<p>When a test starts, Hop looks at the pipeline as the test runs it and lists the transforms that still write:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>transforms that the lineage plugins know write a table, a file or another dataset, such as Table output and Text file output;</p>
+</li>
+<li>
+<p>other transforms in the Output and Bulk loading categories.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>A transform the test bypasses, removes or captures as golden data doesn&#8217;t count, and neither does a transform whose database connections are all replaced by the test (<strong>Replace a database connection with another</strong>): it writes to the database the test chose.</p>
+</div>
+<div class="paragraph">
+<p>Other transforms that change data are not found this way, for example Execute SQL script, Execute row SQL script, Process files, Mail, REST client and the graph database outputs.
+The transforms of a pipeline that a Pipeline executor, a Workflow executor or a mapping runs are not part of the list either.
+Bypass or remove such transforms in the test yourself.</p>
+</div>
+<div class="paragraph">
+<p>Hop logs the transforms it finds:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>bash</div><pre class="highlightjs highlight is-highlighted"><code class="language-bash hljs" data-lang="bash">Unit <span class="hljs-built_in">test</span> <span class="hljs-string">&#x27;orders-totals&#x27;</span> leaves transforms that write <span class="hljs-keyword">for</span> real: <span class="hljs-string">&#x27;Write report&#x27;</span> (TextFileOutput) writes file /data/reports/orders.csv. Bypass or remove them, capture them as golden data, or replace their database connection <span class="hljs-keyword">in</span> the <span class="hljs-built_in">test</span>.</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>hop test</code> shows them under the test, and in its JSON and JUnit XML results.</p>
+</div>
+<div class="paragraph">
+<p>Check <strong>Refuse to run while transforms write for real</strong> in the unit test to stop it when such a transform is left.
+The test then stops before its pipeline runs, with the same list, and counts as an error in <code>hop test</code> and in the <strong>Run pipeline unit tests</strong> action.
+Existing unit tests don&#8217;t have the option checked, so they run as before.</p>
+</div>
+</div>
 </div>
 </div>
 <div class="sect1">
 <h2 id="_automate_unit_test_execution"><a class="link" href="#_automate_unit_test_execution">Automate unit test execution</a></h2>
 <div class="sectionbody">
+<div class="sect2">
+<h3 id="_run_unit_tests_from_the_command_line"><a class="link" href="#_run_unit_tests_from_the_command_line">Run unit tests from the command line</a></h3>
+<div class="paragraph">
+<p><a href="../hop-tools/hop-test.html" class="xref page">hop test</a> runs the unit tests of a project, of the pipelines in a folder, or of one pipeline, and exits with 1 when a test fails.
+It can write the results as JSON and as JUnit XML, which CI servers show as test results:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>bash</div><pre class="highlightjs highlight is-highlighted"><code class="language-bash hljs" data-lang="bash">hop <span class="hljs-built_in">test</span> -j my-project --junit target/hop-tests.xml</code></pre>
+</div>
+</div>
+</div>
 <div class="sect2">
 <h3 id="_run_unit_tests_in_a_workflow"><a class="link" href="#_run_unit_tests_in_a_workflow">Run unit tests in a workflow</a></h3>
 <div class="paragraph">

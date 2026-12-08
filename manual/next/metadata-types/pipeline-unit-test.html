@@ -2824,6 +2824,10 @@
     <a href="../../../manual/next/hop-tools/hop-setup.html">hop setup</a>
     
   </li>
+  <li class="doc-nav__item">
+    <a href="../../../manual/next/hop-tools/hop-test.html">hop test</a>
+    
+  </li>
 </ul>
 
   </li>
@@ -3152,6 +3156,11 @@ Transforms with a golden data set are replaced with a Dummy so the test does not
 <td class="tableblock halign-left valign-top"><p class="tableblock">Select this test automatically</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
 <td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Refuse to run while transforms write for real</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Stop the test before it runs when a transform would still write to a real table, file or other dataset. See <a href="../pipeline/pipeline-unit-testing.html#_transforms_that_write_for_real" class="xref page">Transforms that write for real</a>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Replace a database connection with another</p></td>
