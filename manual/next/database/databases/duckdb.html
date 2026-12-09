@@ -804,6 +804,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/pipeline/transforms/duckdb-bulkloader.html">DuckDB Bulk Loader</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/pipeline/transforms/rulesaccumulator.html">Drools Rule Accumulator</a>
     
   </li>
@@ -3099,7 +3103,7 @@
 <div class="paragraph">
 <p>DuckDB support is a marketplace plugin: it is not part of the default Hop client.
 The plugin brings the DuckDB JDBC driver along, in <code>lib/jdbc</code>, so there is no separate driver to install.
-Every DuckDB connection needs that plugin.</p>
+Every DuckDB connection, and the DuckDB Bulk Loader, need that plugin.</p>
 </div>
 <div class="ulist">
 <ul>
@@ -3159,6 +3163,14 @@ If you followed earlier versions of this page, replace <code>HOP_DRIVERS_DOWNLOA
 </div>
 <div class="paragraph">
 <p>For details, please refer to <a href="https://duckdb.org/docs/api/java" rel="noopener" target="_blank">DuckDB Java API documentation</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_loading_large_amounts_of_rows"><a class="link" href="#_loading_large_amounts_of_rows">Loading large amounts of rows</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <a href="../../pipeline/transforms/duckdb-bulkloader.html" class="xref page">DuckDB Bulk Loader</a> transform loads rows with the DuckDB appender, which is much faster than INSERT statements, all of them or none.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>

@@ -997,6 +997,9 @@
 <loc>https://hop.apache.org/manual/next/pipeline/transforms/dorisbulkloader.html</loc>
 </url>
 <url>
+<loc>https://hop.apache.org/manual/next/pipeline/transforms/duckdb-bulkloader.html</loc>
+</url>
+<url>
 <loc>https://hop.apache.org/manual/next/pipeline/transforms/dummy.html</loc>
 </url>
 <url>
