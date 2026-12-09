@@ -3793,15 +3793,40 @@ The transforms that number, sample or compare the rows of the whole stream are h
 <p><strong>Add Sequence</strong> (with a counter), <strong>Sample Rows</strong> and <strong>Identify last row in a stream</strong> number the rows over all partitions, in partition order, and keep running in parallel.</p>
 </li>
 <li>
-<p><strong>Analytic Query</strong>, <strong>Add value fields changing sequence</strong> and <strong>Reservoir Sampling</strong> run on one partition with all rows in their order. The rows are spread over the partitions again after them.</p>
+<p><strong>Analytic Query</strong>, <strong>Add value fields changing sequence</strong>, <strong>Repeat fields</strong>, <strong>Row denormaliser</strong>, <strong>Reservoir Sampling</strong>, <strong>Detect empty stream</strong>, <strong>Row flattener</strong> and <strong>Metadata structure of stream</strong> run on one partition with all rows in their order. The rows are spread over the partitions again after them.</p>
 </li>
 <li>
 <p><strong>Combination lookup/update</strong>, and <strong>Dimension lookup/update</strong> when it updates the dimension, run on one partition as well: partitions would otherwise look up the same new row at the same time and each add it, and the table maximum key method would hand out the same key twice.</p>
 </li>
+<li>
+<p><strong>Abort</strong> with a row threshold counts the rows of all partitions: on every partition that many rows would pass.</p>
+</li>
+<li>
+<p><strong>Pipeline executor</strong> and <strong>Workflow executor</strong> hand groups of rows to their child: a number of rows, the rows with the same value of a field, or the rows of a time span. They run on one partition unless every row runs on its own (group size 1).</p>
+</li>
+<li>
+<p><strong>JSON output</strong> when it outputs a value in blocks of more than one row, and <strong>Enhanced JSON output</strong> when it outputs a value, groups by key fields or puts a group in a single item.</p>
+</li>
+<li>
+<p>The transforms that write one file, database file or import of all rows: <strong>Microsoft Access output</strong>, <strong>vCard output</strong>, <strong>Data set output</strong>, <strong>Neo4j import</strong>, <strong>Surefire report output</strong>, <strong>Serialize to file</strong> and <strong>XML output (Advanced)</strong>. The last two write a file per partition instead when their file name holds the transform number, which on Spark is the number of the partition.</p>
+</li>
+<li>
+<p><strong>Generate Snowflake ID</strong>: every partition would hand out ids with the same data center and machine id.</p>
+</li>
+<li>
+<p><strong>Text chunker</strong> without a source document id field: it numbers the documents in their order.</p>
+</li>
+<li>
+<p><strong>Simple mapping</strong> when its child pipeline holds one of these transforms, or a transform that needs all rows when Hop&#8217;s transform runs it (Group by, Memory group by, Sort rows, Unique rows, Sample rows, Merge join &#8230;&#8203;). The child pipeline runs on every partition, with the rows of the partition. A child pipeline that can&#8217;t be loaded when the plan is made runs on one partition too.</p>
+</li>
 </ul>
 </div>
 <div class="paragraph">
-<p>The order of the rows is the order of the partitions: with a source spread over several partitions (<strong>Source partitions</strong>) that is the order of the source&#8217;s rows.</p>
+<p>The order of the rows is the order of the partitions: with a source spread over several partitions (<strong>Source partitions</strong>) that is the order of the source&#8217;s rows.
+Spark brings the rows to that one partition with a shuffle, so the transforms before it still run on all partitions.</p>
+</div>
+<div class="paragraph">
+<p>A transform that is not on this list, and keeps state of its own over all rows (a counter in a <strong>Script</strong> or <strong>User Defined Java Class</strong>, a file that every partition overwrites), runs on every partition. Give it the <strong>Spark Run Mode</strong> that runs it on the driver to give it all rows in one stream.</p>
 </div>
 <div class="paragraph">
 <p>Some numbers still count per partition:</p>

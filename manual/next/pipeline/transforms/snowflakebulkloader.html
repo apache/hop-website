@@ -3185,6 +3185,12 @@ binary stream fields are written as lowercase hex. The <code>COPY</code> file fo
 </li>
 <li>
 <p><strong>Table name</strong>: The name of the table being loaded.</p>
+<div class="paragraph">
+<p>Snowflake folds a name without double quotes to upper case: <code>my_table</code> loads into <code>MY_TABLE</code>.
+To load into a schema or table with a lower or mixed case name, type the name in double quotes, for example <code>"my_table"</code>, or check <strong>Quote all in database</strong> in the advanced options of the connection.
+The transform quotes names the same way as the other statements on this connection: a reserved word, or a name with a space or a special character, is always quoted.
+With <strong>Schema</strong> empty, a table or stage name typed as <code>schema.name</code> or <code>database.schema.name</code> is split at the dots and each part is quoted on its own: <code>util.my_stage</code> stays the stage <code>my_stage</code> in the schema <code>util</code>.</p>
+</div>
 </li>
 <li>
 <p><strong>Truncate table</strong>: (Y/N) Empty the target table before loading. This is the master switch for truncate.</p>
