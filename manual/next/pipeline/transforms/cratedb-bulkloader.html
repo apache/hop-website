@@ -2269,6 +2269,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/database/databases/sybase-jconnect.html">Sybase ASE (jConnect)</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/database/databases/sybaseiq.html">Sybase IQ</a>
     
   </li>
@@ -3322,6 +3326,15 @@ The CrateDB Bulk Loader is linked to the database type. When the COPY mode is us
 <div class="sectionbody">
 <div class="paragraph">
 <p>Map the current stream fields to the CrateDB table&#8217;s columns.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>transforms/cratedb-bulk-loader.hpl</code>, which loads the 2 rows of a Data grid, with the fields <code>id</code> and <code>name</code>, into the table <code>doc.hop_samples_bulk</code> through the HTTP endpoint. Each run adds the 2 rows again.
+Create a connection named <code>cratedb</code>, set the variables <code>CRATEDB_HTTP_ENDPOINT</code> to the SQL endpoint of the server (for example <code><a href="http://localhost:4200/_sql" class="bare" rel="noopener" target="_blank">http://localhost:4200/_sql</a></code>), and <code>CRATEDB_HTTP_USER</code> and <code>CRATEDB_HTTP_PASSWORD</code> to a user of the server and its password, and create the table with <code>CREATE TABLE doc.hop_samples_bulk (id INTEGER, name TEXT)</code>, before you run it.</p>
 </div>
 </div>
 </div>

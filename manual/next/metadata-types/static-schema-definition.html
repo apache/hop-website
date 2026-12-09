@@ -2269,6 +2269,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../manual/next/database/databases/sybase-jconnect.html">Sybase ASE (jConnect)</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../manual/next/database/databases/sybaseiq.html">Sybase IQ</a>
     
   </li>
@@ -3116,6 +3120,15 @@
 <li>
 <p><a href="../pipeline/transforms/tableoutput.html" class="xref page">Table Output</a></p>
 </li>
+<li>
+<p><a href="../pipeline/transforms/insertupdate.html" class="xref page">Insert / Update</a></p>
+</li>
+<li>
+<p><a href="../pipeline/transforms/databaselookup.html" class="xref page">Database Lookup</a></p>
+</li>
+<li>
+<p><a href="../pipeline/transforms/databasejoin.html" class="xref page">Database Join</a></p>
+</li>
 </ul>
 </div>
 </div>
@@ -3196,9 +3209,9 @@ The button is available when the project has a data catalog.</p>
 <p>When there are field definitions already, you choose to add the new fields, add all fields, or replace the list.</p>
 </div>
 <div class="paragraph">
-<p>Table Input (with <strong>Specify output fields</strong>) and Table Output use a schema definition of a table.
+<p>Table Input (with <strong>Specify output fields</strong>), Table Output, Insert / Update, Database Lookup and Database Join use a schema definition of a table.
 Their fields then come from the schema definition, without connecting to the database.
-Their check compares the schema definition with the database:</p>
+Their check compares the schema definition with the database (Table Input and Database Join with the columns their query returns):</p>
 </div>
 <div class="ulist">
 <ul>

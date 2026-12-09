@@ -2269,6 +2269,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/database/databases/sybase-jconnect.html">Sybase ASE (jConnect)</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/database/databases/sybaseiq.html">Sybase IQ</a>
     
   </li>
@@ -3295,6 +3299,15 @@ binary stream fields are written as lowercase hex, which is the format MonetDB <
 </tr>
 </tbody>
 </table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>transforms/monetdb-bulk-loader.hpl</code>, which empties the table <code>hop_samples_bulk</code> and loads the 2 rows of a Data grid, with the fields <code>id</code> and <code>name</code>, into it with <code>COPY INTO</code>.
+Create a connection named <code>monetdb</code> and the table with <code>CREATE TABLE hop_samples_bulk (id INTEGER, name VARCHAR(50))</code> before you run it.</p>
 </div>
 </div>
 </div>

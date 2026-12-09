@@ -2269,6 +2269,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/database/databases/sybase-jconnect.html">Sybase ASE (jConnect)</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/database/databases/sybaseiq.html">Sybase IQ</a>
     
   </li>
@@ -3256,6 +3260,14 @@ See Launching several copies of a transform.</p></td>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Number of rows to return</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Zero (0) returns all rows; any other number limits the number of rows returned.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Schema definition</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The <a href="../../metadata-types/static-schema-definition.html" class="xref page">schema definition</a> of the fields the query returns, optional.
+The transform then adds the fields of the schema definition, in its order and with its types, without connecting to the database.
+When the pipeline runs, the columns of the query are taken by name and converted to the declared types; columns the schema definition does not declare are left out.
+A declared field the query does not return stops the transform with an error that names the schema definition.
+The transform&#8217;s check (<strong>Verify this pipeline</strong>) compares the schema definition with the columns the query returns: a missing column or a changed type is an error, a column the schema definition does not declare is a warning.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Outer join?</p></td>

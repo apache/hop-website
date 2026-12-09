@@ -2269,6 +2269,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/database/databases/sybase-jconnect.html">Sybase ASE (jConnect)</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/database/databases/sybaseiq.html">Sybase IQ</a>
     
   </li>
@@ -3298,7 +3302,8 @@ Do not try to put comma-separated values in a single cell; that is one string.
 It is made up out of 2 parts the meta (field definitions) and the data.
 The meta requires multiple rows to define the fields.
 The data part contains 2 injection fields, the first is a concatenated string that contains all values the second is the delimiter used to split that specific row.
-Mixing delimiters is possible, when empty "," is used as string to split with.</p>
+The delimiter can vary by row.
+If no delimiter is mapped or its value is empty, Hop uses a comma.</p>
 </div>
 </div>
 </div>

@@ -2269,6 +2269,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/database/databases/sybase-jconnect.html">Sybase ASE (jConnect)</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/database/databases/sybaseiq.html">Sybase IQ</a>
     
   </li>
@@ -3358,6 +3362,15 @@ key&#8201;&#8212;&#8201;and quoting the attribute does not help while that setti
 <div class="sectionbody">
 <div class="paragraph">
 <p>Map the current stream fields to the Redshift table&#8217;s columns.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>transforms/redshift-bulk-loader.hpl</code>, which empties the table <code>public.hop_samples_bulk</code> and loads the 2 rows of a Data grid, with the fields <code>id</code> and <code>name</code>, into it, through a CSV file in S3.
+Create a connection named <code>redshift</code> and the table with <code>CREATE TABLE public.hop_samples_bulk (id INTEGER, name VARCHAR(50))</code>, set the variable <code>REDSHIFT_S3_FILE</code> to the S3 path of the file (for example <code>s3://my-bucket/hop-samples/redshift-bulk-loader.csv</code>), and set the environment variables <code>AWS_ACCESS_KEY_ID</code> and <code>AWS_SECRET_ACCESS_KEY</code> to a key that can write to the bucket, before you run it.</p>
 </div>
 </div>
 </div>
