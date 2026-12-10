@@ -3224,6 +3224,13 @@ For a table only the names of the columns written are compared.
 A transform that only knows its fields by asking the database, such as Table input, is only checked for deprecation: comparing the fields of its query with the catalog would only compare the database with itself.</p>
 </div>
 <div class="paragraph">
+<p>Table output and Insert / Update declare the fields of their <a href="static-schema-definition.html" class="xref page">schema definition</a> for the table they write, and Database lookup for its lookup table.
+So do Table input with <strong>Specify output fields</strong> and Database join, for the table their query reads, but only when the query is <code>SELECT * FROM</code> one table: a query that names its columns can leave columns out or rename them, so its schema definition is not the layout of the table.
+These fields are compared with their types, as the whole layout of the table: a column only the catalog has is a warning.
+A query that reads several tables, such as a join or a subquery, and a table name that comes from a field are not compared.
+Hop finds the table a query reads with the SQL parser of the <a href="../technology/openlineage/index.html" class="xref page">OpenLineage</a> plugin: without that plugin, Table input and Database join are not compared.</p>
+</div>
+<div class="paragraph">
 <p>Checking a pipeline asks the catalog up to three questions per dataset (the dataset, its deprecation and its fields), each within the catalog&#8217;s timeouts, and waits for those answers.</p>
 </div>
 </div>

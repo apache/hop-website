@@ -3228,6 +3228,9 @@ Their check compares the schema definition with the database (Table Input and Da
 </ul>
 </div>
 <div class="paragraph">
+<p>With a <a href="data-catalog.html" class="xref page">data catalog</a>, the fields of the schema definition are also compared with the fields the catalog has for the table the transform writes or looks up, or the one table a <code>SELECT * FROM</code> query reads: when a pipeline is checked against the project&#8217;s default data catalog, and in the <a href="../workflow/actions/checkdatacatalog.html" class="xref page">Check data catalog</a> action.</p>
+</div>
+<div class="paragraph">
 <p>The check reads the table through Hop&#8217;s database cache. After a table changed outside Hop, use <strong>Force refresh</strong> in the check results, or <strong>Tools</strong> &gt; <strong>Clear databases cache</strong>.</p>
 </div>
 <div class="paragraph">

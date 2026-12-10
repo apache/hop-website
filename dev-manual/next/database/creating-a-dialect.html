@@ -677,6 +677,10 @@ It is a class implementing <code>IDatabase</code>, which in practice means exten
 <p>Everything else has a default in <code>BaseDatabaseMeta</code>.
 Start there and override as the differences show up, rather than working through the whole interface.</p>
 </div>
+<div class="paragraph">
+<p>Override <code>getURL(variables, hostname, port, databaseName)</code> as well when the URL depends on a variable, like the active project.
+The default ignores the variables and calls the method above.</p>
+</div>
 <div class="sect2">
 <h3 id="_the_annotation"><a class="link" href="#_the_annotation">The annotation</a></h3>
 <div class="dlist">
@@ -879,7 +883,7 @@ The MySQL, SQL Server and Oracle ones run with <code>-Dhop.it.batchContracts=tru
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">DuckDB</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">DuckDB JDBC 1.5.6</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DuckDB JDBC 2.0.1</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>LOSES_WHOLE_BATCH</code></p></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>

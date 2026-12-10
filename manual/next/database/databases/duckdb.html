@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DuckDB | Apache Hop</title>
-<meta name="description" content="Connect Apache Hop to DuckDB: how to install the DuckDB plugin, and how DuckDB handles concurrent readers and writers.">
+<meta name="description" content="Connect Apache Hop to DuckDB: how to install the DuckDB plugin, how to share an in-memory database between transforms, and how DuckDB handles concurrent readers and writers.">
 
 <link rel="canonical" href="https://hop.apache.org/manual/latest/database/databases/duckdb.html">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Apache Hop">
 <meta property="og:title" content="DuckDB">
-<meta property="og:description" content="Connect Apache Hop to DuckDB: how to install the DuckDB plugin, and how DuckDB handles concurrent readers and writers.">
+<meta property="og:description" content="Connect Apache Hop to DuckDB: how to install the DuckDB plugin, how to share an in-memory database between transforms, and how DuckDB handles concurrent readers and writers.">
 <meta property="og:url" content="https://hop.apache.org/manual/latest/database/databases/duckdb.html">
 <meta property="og:image" content="https://hop.apache.org/img/social-card.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -3148,8 +3148,37 @@ If you followed earlier versions of this page, replace <code>HOP_DRIVERS_DOWNLOA
 <div class="paragraph">
 <p>As an in-process database, DuckDB is easy to configure: specify the path to your DuckDB filename as the database name, e.g. <code>&lt;PATH_TO_YOUR_DUCKDB_FILE&gt;/duckdb</code>.</p>
 </div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_in_memory_databases"><a class="link" href="#_in_memory_databases">In-memory databases</a></h2>
+<div class="sectionbody">
 <div class="paragraph">
-<p>One thing to remember is about how DuckDB manages concurrency. The things to remember are summarized below:</p>
+<p>Use <code>memory</code> as the database name for a database that lives in memory only.</p>
+</div>
+<div class="paragraph">
+<p>By default DuckDB gives every connection a private in-memory database.
+In a pipeline every transform opens a connection of its own, so a table that one transform writes is not there for the next one.
+Fill in <strong>Shared in-memory database</strong> to change that: all connections of a project that use the same name in one Hop process work on the same in-memory database.
+The database lasts as long as at least one of those connections is open.
+In a pipeline that is until the pipeline ends, so use a file to hand data from one pipeline to the next.</p>
+</div>
+<div class="paragraph">
+<p>Hop puts the name of the active project in front of the name, so two projects that use the same name in one Hop GUI, Hop Web or Hop Server each have their own database.
+Two runs of the same project do share it.
+Use <code>${Internal.Pipeline.ID}</code> as the name to give every run of a pipeline a database of its own.</p>
+</div>
+<div class="paragraph">
+<p>A file is always shared by the connections of one Hop process that open it, also from different projects.
+Use <code>${PROJECT_HOME}</code> in the path to keep the file in the project.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_concurrent_readers_and_writers"><a class="link" href="#_concurrent_readers_and_writers">Concurrent readers and writers</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>DuckDB lets one process at a time write to a database file:</p>
 </div>
 <div class="ulist">
 <ul>
@@ -3157,7 +3186,10 @@ If you followed earlier versions of this page, replace <code>HOP_DRIVERS_DOWNLOA
 <p>Only one process at a time can both read and write to the database.</p>
 </li>
 <li>
-<p>Multiple processes can read from the database, but no processes can write. To set this behavior, remember to specify in the connection&#8217;s options the property duckdb.read_only = true</p>
+<p>Several processes can read from the database at the same time if none of them writes. Check <strong>Read only</strong> on the connection for that. The option has no effect on an in-memory database.</p>
+</li>
+<li>
+<p>Within one Hop process all connections to a file have to agree: a read-only connection cannot open a file that another connection has open for writing, and the other way around.</p>
 </li>
 </ul>
 </div>
@@ -3171,6 +3203,19 @@ If you followed earlier versions of this page, replace <code>HOP_DRIVERS_DOWNLOA
 <div class="sectionbody">
 <div class="paragraph">
 <p>The <a href="../../pipeline/transforms/duckdb-bulkloader.html" class="xref page">DuckDB Bulk Loader</a> transform loads rows with the DuckDB appender, which is much faster than INSERT statements, all of them or none.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_duckdb_2_0_database_files"><a class="link" href="#_duckdb_2_0_database_files">DuckDB 2.0 database files</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The plugin ships the DuckDB 2.0 JDBC driver.
+It opens database files written by DuckDB 1.x, and those files stay readable by DuckDB 1.x after Hop writes to them.</p>
+</div>
+<div class="paragraph">
+<p>A database file that Hop creates with DuckDB 2.0 can&#8217;t be opened by DuckDB 1.x.
+If other tools use the same file, such as the DuckDB CLI or the Python package, upgrade them to DuckDB 2.0 or later as well.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -3202,7 +3247,7 @@ If you followed earlier versions of this page, replace <code>HOP_DRIVERS_DOWNLOA
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">JDBC Url</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">jdbc:duckdb: (in memory) or jdbc:duckdb:&lt;FILE_PATH&gt;</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">jdbc:duckdb: (in memory), jdbc:duckdb::memory:&lt;PROJECT&gt;/&lt;NAME&gt; (shared in memory) or jdbc:duckdb:&lt;FILE_PATH&gt;</p></td>
 </tr>
 </tbody>
 </table>

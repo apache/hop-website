@@ -3251,7 +3251,8 @@ A dataset whose name uses a variable the workflow doesn&#8217;t set, such as a p
 </div>
 <div class="paragraph">
 <p>The fields that are compared are the fields of a file that CSV file input and Text file input declare, and Text file output when it lists its fields, and the columns Table output writes when it specifies its database fields. For a table only the names are compared, and the columns it doesn&#8217;t write are not reported.
-A transform that only knows its fields by asking the database, such as Table input, declares none: its datasets get the other checks only.</p>
+A transform that only knows its fields by asking the database, such as Table input, declares none: its datasets get the other checks only.
+Table output, Insert / Update and Database lookup declare the fields of their <a href="../../metadata-types/static-schema-definition.html" class="xref page">schema definition</a>, with their types, as the whole layout of the table they write or look up: a column only the catalog has is logged as a warning. So do Table input with <strong>Specify output fields</strong> and Database join when their query is <code>SELECT * FROM</code> one table. A query that names its columns, or reads several tables, is not compared, and the table of a query is only found with the <a href="../../technology/openlineage/index.html" class="xref page">OpenLineage</a> plugin installed.</p>
 </div>
 <div class="paragraph">
 <p>When the catalog has no fields for a dataset, <strong>When the catalog can&#8217;t answer</strong> decides whether that fails the check.</p>
