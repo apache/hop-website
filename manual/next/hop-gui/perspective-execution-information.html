@@ -2940,6 +2940,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../manual/next/how-to-guides/catch-failures-and-rerun-safely.html">Catch failures before a run and rerun safely</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../manual/next/how-to-guides/avoiding-deadlocks.html">Avoiding deadlocks</a>
     
   </li>
@@ -3223,7 +3227,8 @@ The status stored with the execution stays <strong>Finished</strong>, so Hop Ser
 With the execution database location the tree doesn&#8217;t use the background; the <strong>Info</strong> tab shows the status.</p>
 </div>
 <div class="paragraph">
-<p>To fail a pipeline on rejected rows instead, set the maximum number of errors in the error handling of the transform.</p>
+<p>To fail a pipeline on rejected rows instead, set the maximum number of errors in the error handling of the transform.
+Hop Run reports the same in <code>degraded</code> and <code>rejectedRows</code> of its <a href="../hop-run/index.html#_result_file" class="xref page">result file</a>, see <a href="../how-to-guides/catch-failures-and-rerun-safely.html" class="xref page">Catch failures before a run and rerun safely</a>.</p>
 </div>
 </div>
 <div class="sect2">

@@ -2940,6 +2940,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../manual/next/how-to-guides/catch-failures-and-rerun-safely.html">Catch failures before a run and rerun safely</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../manual/next/how-to-guides/avoiding-deadlocks.html">Avoiding deadlocks</a>
     
   </li>
@@ -3181,7 +3185,8 @@ Enable the environment on the client (<code>hop-run.sh -e prod &#8230;&#8203;</c
 </li>
 <li>
 <p>Extra configuration files (<code>.properties</code>, JSON or Avro schemas, templates, snippets of <code>hop-config.json</code>) are <strong>not</strong> sent unless a transform or action implements <code>exportResources()</code> for that filename.
-Many do not.</p>
+Many do not.
+The SQL file of the Table Input transform and of the <a href="../workflow/actions/sql.html" class="xref page">Execute SQL script</a> action <strong>are</strong> sent: both bundle the file into the archive and rewrite the reference to the bundled copy.</p>
 </li>
 <li>
 <p>JDBC drivers, plugins and native libraries are never sent.

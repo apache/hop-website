@@ -2940,6 +2940,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../manual/next/how-to-guides/catch-failures-and-rerun-safely.html">Catch failures before a run and rerun safely</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../manual/next/how-to-guides/avoiding-deadlocks.html">Avoiding deadlocks</a>
     
   </li>
@@ -3431,6 +3435,9 @@ Variables in the filename are resolved; any location Hop can write to works.</p>
 <div class="paragraph">
 <p>Messages and stack traces in the file have credentials masked: passwords in URLs and connection strings, encrypted passwords, and the values of variables and parameters whose name contains password, pwd, token, secret or credential, or ends in API key, access key or private key (<code>DB_PASSWORD</code>, <code>MY_API_KEY</code>), when the value is at least 4 characters long.
 Other names are not masked: the value of <code>ENCRYPTION_KEY</code> shows as it is.</p>
+</div>
+<div class="paragraph">
+<p><a href="../how-to-guides/catch-failures-and-rerun-safely.html" class="xref page">Catch failures before a run and rerun safely</a> shows a scheduler script that reads the result file and reruns only what failed.</p>
 </div>
 </div>
 </div>
