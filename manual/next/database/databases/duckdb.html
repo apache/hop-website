@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DuckDB | Apache Hop</title>
-<meta name="description" content="Connect Apache Hop to DuckDB: how to install the DuckDB plugin, how to share an in-memory database between transforms, and how DuckDB handles concurrent readers and writers.">
+<meta name="description" content="Connect Apache Hop to DuckDB: how to install the DuckDB plugin, share an in-memory database between transforms, load extensions, read cloud storage with the credentials of Hop connections, and how DuckDB handles concurrent readers and writers.">
 
 <link rel="canonical" href="https://hop.apache.org/manual/latest/database/databases/duckdb.html">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Apache Hop">
 <meta property="og:title" content="DuckDB">
-<meta property="og:description" content="Connect Apache Hop to DuckDB: how to install the DuckDB plugin, how to share an in-memory database between transforms, and how DuckDB handles concurrent readers and writers.">
+<meta property="og:description" content="Connect Apache Hop to DuckDB: how to install the DuckDB plugin, share an in-memory database between transforms, load extensions, read cloud storage with the credentials of Hop connections, and how DuckDB handles concurrent readers and writers.">
 <meta property="og:url" content="https://hop.apache.org/manual/latest/database/databases/duckdb.html">
 <meta property="og:image" content="https://hop.apache.org/img/social-card.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -3196,6 +3196,92 @@ Use <code>${PROJECT_HOME}</code> in the path to keep the file in the project.</p
 <p>Within one Hop process all connections to a file have to agree: a read-only connection cannot open a file that another connection has open for writing, and the other way around.</p>
 </li>
 </ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_extensions"><a class="link" href="#_extensions">Extensions</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><strong>Extensions</strong> lists the DuckDB extensions to install and load on every connection, separated by commas, for example <code>httpfs, spatial</code>.
+DuckDB downloads an extension the first time it is installed.
+An extension that is already in the extension folder is not downloaded again, and <code>json</code>, <code>parquet</code> and <code>icu</code> are built into the driver.</p>
+</div>
+<div class="paragraph">
+<p><strong>Extension folder</strong> is where DuckDB keeps them, by default a folder in your home folder.
+To use extensions on a server without internet access, install them once on a machine that has it, copy the folder to the server and point <strong>Extension folder</strong> at it.</p>
+</div>
+<div class="paragraph">
+<p>Hop loads the extensions when it connects, before it runs the SQL statements you entered to run after connecting, so those statements can use them.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_reading_and_writing_cloud_storage"><a class="link" href="#_reading_and_writing_cloud_storage">Reading and writing cloud storage</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>DuckDB reads and writes files in cloud storage itself, for example in a Table input with</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>sql</div><pre class="highlightjs highlight is-highlighted"><code class="language-sql hljs" data-lang="sql"><span class="hljs-keyword">SELECT</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">FROM</span> read_parquet(<span class="hljs-string">&#x27;s3://sales/2026/*.parquet&#x27;</span>)</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>DuckDB needs credentials for that.
+Instead of writing them in SQL, list the Hop connections that hold them in <strong>Storage connections</strong>, separated by commas.
+When Hop connects, it creates a DuckDB secret from each of them.
+The credentials stay in the Hop connection, encrypted where Hop encrypts them, and follow its variables.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Hop connection</th>
+<th class="tableblock halign-left valign-top">DuckDB secret</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">S3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">An <code>s3</code> secret: the access keys, the AWS credential chain, or the profile of the connection, with the region and endpoint of the connection. Path style access is kept. A connection with its own <strong>Credentials file</strong> is not supported: DuckDB only reads the default AWS files. Use access keys, or leave <strong>Credentials file</strong> empty and set the environment variable <code>AWS_SHARED_CREDENTIALS_FILE</code> before you start Hop.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MinIO</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">An <code>s3</code> secret on the MinIO endpoint, with path style URLs.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Azure</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">An <code>azure</code> secret: the account key, the SAS token, or the Azure login for <strong>Managed Identity</strong>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Google Cloud Storage</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Not supported: DuckDB reads Google Cloud Storage with HMAC keys, not with a service account key. Create a <code>gcs</code> secret in the SQL to run after connecting instead.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>When several connections are of the same kind, follow a name with <code>=</code> and the URL prefix its secret is for, for example <code>archive=s3://archive-bucket, lake=s3://lake-bucket</code>.
+DuckDB then uses the secret with the longest prefix that matches the file.</p>
+</div>
+<div class="paragraph">
+<p>A secret has the name of the Hop connection, and you can see it with <code>SELECT * FROM duckdb_secrets()</code>, which leaves out the keys.
+It belongs to the one database connection Hop made it for: other connections to the same database, also those of other projects, cannot see or use it.
+It is gone when that connection closes and is never stored in the database file.</p>
+</div>
+<div class="paragraph">
+<p>Any SQL that runs on the connection can read and write what the credentials give access to, so use credentials that are limited to the storage you need.
+DuckDB shows the keys as well when you open the database with its option <code>allow_unredacted_secrets</code>.</p>
+</div>
+<div class="paragraph">
+<p>In SQL, use DuckDB&#8217;s own URLs, like <code>s3://bucket/file.parquet</code> or <code>az://container/file.csv</code>, not the name of the Hop connection.</p>
+</div>
+<div class="paragraph">
+<p>S3 and MinIO secrets need DuckDB&#8217;s <code>httpfs</code> extension and Azure secrets its <code>azure</code> extension.
+DuckDB installs them when they are first needed; on a server without internet access, list them in <strong>Extensions</strong> and provide an <strong>Extension folder</strong>.</p>
 </div>
 <div class="paragraph">
 <p>For details, please refer to <a href="https://duckdb.org/docs/api/java" rel="noopener" target="_blank">DuckDB Java API documentation</a>.</p>
