@@ -3416,6 +3416,11 @@ The checks follow the cluster type and deploy mode; a check whose prerequisite f
 <td class="tableblock halign-left valign-top"><p class="tableblock">Hands the rows to and from those transforms in Spark&#8217;s internal row format instead of Spark&#8217;s regular rows, which saves converting every value twice. The values are the same either way. When the Spark build doesn&#8217;t offer that format (another Spark version, a vendor runtime), the engine says so in the log and uses Spark&#8217;s regular rows.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">on</p></td>
 </tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Native Spark transforms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A transform with a Spark version, such as Sort rows or Merge join, runs as Spark code. Clear this option to run Hop&#8217;s own transform instead wherever there is one, for example to compare the results or to work around a difference. Most of those transforms then need all rows in one Spark task, so they run without parallelism. Dummy and the transforms that only exist for Spark (Spark file input and output, the lake table transforms, Spark SQL) don&#8217;t change.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">on</p></td>
+</tr>
 </tbody>
 </table>
 <div class="paragraph">
@@ -3779,6 +3784,15 @@ spark.kubernetes.executor.volumes.persistentVolumeClaim.data.options.claimName=h
 <li>
 <p>Table input: it isn&#8217;t a plain partitioned read.</p>
 </li>
+<li>
+<p>Unique rows: its error hop has a limit on the number or percentage of errors, and Spark can&#8217;t stop a run at the Nth error.</p>
+</li>
+<li>
+<p>One of its settings has no Spark version, such as a collator in Sort rows.</p>
+</li>
+<li>
+<p><strong>Native Spark transforms</strong> is cleared in the run configuration.</p>
+</li>
 </ul>
 </div>
 <div class="paragraph">
@@ -3805,6 +3819,9 @@ The transforms that number, sample or compare the rows of the whole stream are h
 </li>
 <li>
 <p><strong>Combination lookup/update</strong>, and <strong>Dimension lookup/update</strong> when it updates the dimension, run on one partition as well: partitions would otherwise look up the same new row at the same time and each add it, and the table maximum key method would hand out the same key twice.</p>
+</li>
+<li>
+<p><strong>Sort rows</strong>, <strong>Unique rows</strong>, <strong>Unique rows (HashSet)</strong>, <strong>Memory group by</strong>, <strong>Group by</strong>, <strong>Sample rows</strong>, <strong>Identify last row in a stream</strong> and <strong>Add sequence</strong> with a counter run on one partition when Hop&#8217;s transform takes over from the Spark version, because of a setting or with <strong>Native Spark transforms</strong> cleared.</p>
 </li>
 <li>
 <p><strong>Abort</strong> with a row threshold counts the rows of all partitions: on every partition that many rows would pass.</p>
@@ -3859,7 +3876,8 @@ Spark brings the rows to that one partition with a shuffle, so the transforms be
 <p>A transform with an <a href="../errorhandling.html" class="xref page">error hop</a> sends its rows with errors to the transform the error hop leads to, as on the local engine, with the error fields the hop defines.
 A transform that runs as a Hop transform on every partition hands its error rows on as one more output, next to its other rows.
 It doesn&#8217;t run in a chain with its neighbours.
-Unique rows and Unique rows by hashset run as Hop transforms when they redirect their duplicates: Spark first brings the rows with the same fields to compare to one partition, in the order they came in. For Unique rows that gives the local engine&#8217;s duplicates when the input is sorted, as the transform expects.</p>
+Unique rows keeps running as Spark code when it redirects its duplicates: they go to the error hop in the order they came in, the same rows as on the local engine when the input is sorted, as the transform expects.
+When its error hop has a limit on the number or percentage of errors, it runs as a Hop transform, as Unique rows (HashSet) always does: Spark first brings the rows with the same fields to compare to one partition, in the order they came in.</p>
 </div>
 <div class="paragraph">
 <p>The error limits of the error hop (maximum number of errors, maximum percentage of errors) count per partition, as they count per copy of a transform on the local engine.</p>
