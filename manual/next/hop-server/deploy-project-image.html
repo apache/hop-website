@@ -202,6 +202,10 @@
 
   </li>
   <li class="doc-nav__item">
+    <a href="../../../manual/next/kubernetes.html">Hop on Kubernetes</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../manual/next/cloud.html">Hop in the Cloud</a>
     
   </li>
@@ -1089,6 +1093,10 @@
   </li>
   <li class="doc-nav__item">
     <a href="../../../manual/next/pipeline/transforms/mail.html">Mail</a>
+    
+  </li>
+  <li class="doc-nav__item">
+    <a href="../../../manual/next/pipeline/transforms/mailvalidator.html">Mail validator</a>
     
   </li>
   <li class="doc-nav__item">
@@ -3446,20 +3454,18 @@ docker compose up -d --force-recreate</code></pre>
 <div class="sect2">
 <h3 id="_kubernetes_and_openshift"><a class="link" href="#_kubernetes_and_openshift">Kubernetes and OpenShift</a></h3>
 <div class="paragraph">
-<p>Use the baked image in a Deployment (or the <a href="https://github.com/apache/hop/tree/main/helm" rel="noopener" target="_blank">Helm chart</a> under <code>helm/</code>).</p>
+<p>Use the baked image in a Deployment, or with the Helm chart: <a href="../kubernetes.html#_project_in_the_image" class="xref page">Hop on Kubernetes</a> has the values for it.</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p>Create the Hop Server credential as a Secret.
-The chart expects <code>&lt;release_name&gt;-server</code> with key <code>pass</code>.</p>
+<p>Create the Hop Server password as a Secret and pass its name in <code>server.hop.existingSecret</code>.</p>
 </li>
 <li>
-<p>Mount environment JSON from a Secret or ConfigMap at <code>/config/prod.json</code>.</p>
+<p>Mount environment JSON from a Secret or ConfigMap with <code>server.extraVolumes</code> and <code>server.extraVolumeMounts</code>, for example at <code>/config/prod.json</code>.</p>
 </li>
 <li>
-<p>Set the same <code>HOP_PROJECT_*</code> and <code>HOP_ENVIRONMENT_*</code> variables.
-They are already listed, commented, in <code>helm/hop/values.yaml</code>.</p>
+<p>Set the same <code>HOP_PROJECT_*</code> and <code>HOP_ENVIRONMENT_*</code> variables in <code>server.image.env</code>.</p>
 </li>
 </ul>
 </div>
@@ -3473,7 +3479,18 @@ They are already listed, commented, in <code>helm/hop/values.yaml</code>.</p>
       <span class="hljs-attr">HOP_PROJECT_FOLDER:</span> <span class="hljs-string">/your-project</span>
       <span class="hljs-attr">HOP_PROJECT_NAME:</span> <span class="hljs-string">your-project</span>
       <span class="hljs-attr">HOP_ENVIRONMENT_NAME:</span> <span class="hljs-string">prod</span>
-      <span class="hljs-attr">HOP_ENVIRONMENT_CONFIG_FILE_NAME_PATHS:</span> <span class="hljs-string">/config/prod.json</span></code></pre>
+      <span class="hljs-attr">HOP_ENVIRONMENT_CONFIG_FILE_NAME_PATHS:</span> <span class="hljs-string">/config/prod.json</span>
+  <span class="hljs-attr">hop:</span>
+    <span class="hljs-attr">existingSecret:</span> <span class="hljs-string">hop-server-admin</span>
+  <span class="hljs-attr">extraVolumes:</span>
+    <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">environment</span>
+      <span class="hljs-attr">secret:</span>
+        <span class="hljs-attr">secretName:</span> <span class="hljs-string">your-project-prod-env</span>
+  <span class="hljs-attr">extraVolumeMounts:</span>
+    <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">environment</span>
+      <span class="hljs-attr">mountPath:</span> <span class="hljs-string">/config/prod.json</span>
+      <span class="hljs-attr">subPath:</span> <span class="hljs-string">prod.json</span>
+      <span class="hljs-attr">readOnly:</span> <span class="hljs-literal">true</span></code></pre>
 </div>
 </div>
 <div class="paragraph">

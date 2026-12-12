@@ -1062,37 +1062,48 @@ gpg --verify apache-hop-client-X.XX.zip.asc
 <div class="sect2">
 <h3 id="_creating_the_helm_chart_if_needed"><a class="link" href="#_creating_the_helm_chart_if_needed">Creating the Helm chart (if needed)</a></h3>
 <div class="paragraph">
-<p>When changes have been made to the helm chart a new release of this artifact is also needed.
-This assumes helm has been installed.</p>
+<p>When the Helm chart in <code>helm/hop</code> changed since its last release, release a new version of the chart with Hop.
+The chart has its own version, separate from Hop: check that <code>version</code> in <code>helm/hop/Chart.yaml</code> was raised since the last release (see <code><a href="https://hop.apache.org/index.yaml" class="bare">https://hop.apache.org/index.yaml</a></code>), and that <code>appVersion</code> is the Hop version you are releasing.
+The Hop Server and Hop Web images default to the <code>appVersion</code> tag.
+If either is wrong, fix it on the main branch before you cut the release.</p>
+</div>
+<div class="paragraph">
+<p>This assumes helm has been installed.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<div class="code-lang" data-pagefind-ignore>bash</div><pre class="highlightjs highlight is-highlighted"><code class="language-bash hljs" data-lang="bash"><span class="hljs-comment"># Copy source to temp build location</span>
-<span class="hljs-built_in">cd</span> apache-hop-X.XX/helm
+<div class="code-lang" data-pagefind-ignore>bash</div><pre class="highlightjs highlight is-highlighted"><code class="language-bash hljs" data-lang="bash"><span class="hljs-built_in">cd</span> apache-hop-X.XX/helm
 
-<span class="hljs-comment"># Run helm package</span>
+<span class="hljs-comment"># The package must contain LICENSE and NOTICE, and not the ci/ test values</span>
+helm lint --strict hop
 helm package hop
+tar -tzf hop-Y.Y.Y.tgz
 
-<span class="hljs-comment"># Copy client back (and rename)</span>
-<span class="hljs-built_in">cp</span> hop-X.XX.tgz ../../hop-X.XX.tgz
+<span class="hljs-comment"># Copy the chart next to the other release files</span>
+<span class="hljs-built_in">cp</span> hop-Y.Y.Y.tgz ../../
 
 <span class="hljs-comment"># Go back to root of your working dir</span>
 <span class="hljs-built_in">cd</span> ../..</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>As we now added a new binary file we also need to sign and create a sha512 for it.</p>
+<p><code>Y.Y.Y</code> is the chart version, not the Hop version.
+As we now added a new binary file we also need to sign and create a sha512 for it.</p>
 </div>
 <div class="listingblock">
 <div class="content">
 <div class="code-lang" data-pagefind-ignore>bash</div><pre class="highlightjs highlight is-highlighted"><code class="language-bash hljs" data-lang="bash"><span class="hljs-comment"># Create keyfile and sha512</span>
-gpg --armor -u username@apache.org --output hop-X.XX.tgz.asc --detach-sig hop-X.XX.tgz
-<span class="hljs-built_in">sha512sum</span> hop-X.XX.tgz &gt; hop-X.XX.tgz.sha512
+gpg --armor -u username@apache.org --output hop-Y.Y.Y.tgz.asc --detach-sig hop-Y.Y.Y.tgz
+<span class="hljs-built_in">sha512sum</span> hop-Y.Y.Y.tgz &gt; hop-Y.Y.Y.tgz.sha512
 
 <span class="hljs-comment"># Validate</span>
-gpg --verify hop-X.XX.tgz.asc
-<span class="hljs-built_in">sha512sum</span> -c hop-X.XX.tgz.sha512</code></pre>
+gpg --verify hop-Y.Y.Y.tgz.asc
+<span class="hljs-built_in">sha512sum</span> -c hop-Y.Y.Y.tgz.sha512</code></pre>
 </div>
+</div>
+<div class="paragraph">
+<p>Stage the three chart files with the other files below, and name the chart and its version in the vote mail.
+The vote covers the chart too: a chart release needs a vote like any other release.</p>
 </div>
 </div>
 <div class="sect2">
@@ -1117,7 +1128,11 @@ apache-hop-X.XX-src.tar.gz.asc
 apache-hop-X.XX-src.tar.gz
 apache-hop-client-X.XX.zip.sha512
 apache-hop-client-X.XX.zip.asc
-apache-hop-client-X.XX.zip</code></pre>
+apache-hop-client-X.XX.zip
+<span class="hljs-comment"># only when the Helm chart is released</span>
+hop-Y.Y.Y.tgz.sha512
+hop-Y.Y.Y.tgz.asc
+hop-Y.Y.Y.tgz</code></pre>
 </div>
 </div>
 <div class="paragraph">

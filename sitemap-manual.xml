@@ -421,6 +421,9 @@
 <loc>https://hop.apache.org/manual/next/installation-configuration.html</loc>
 </url>
 <url>
+<loc>https://hop.apache.org/manual/next/kubernetes.html</loc>
+</url>
+<url>
 <loc>https://hop.apache.org/manual/next/linting/index.html</loc>
 </url>
 <url>
@@ -1199,6 +1202,9 @@
 </url>
 <url>
 <loc>https://hop.apache.org/manual/next/pipeline/transforms/mail.html</loc>
+</url>
+<url>
+<loc>https://hop.apache.org/manual/next/pipeline/transforms/mailvalidator.html</loc>
 </url>
 <url>
 <loc>https://hop.apache.org/manual/next/pipeline/transforms/mapping-input.html</loc>

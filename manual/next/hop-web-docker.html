@@ -202,6 +202,10 @@
 
   </li>
   <li class="doc-nav__item">
+    <a href="../../manual/next/kubernetes.html">Hop on Kubernetes</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../manual/next/cloud.html">Hop in the Cloud</a>
     
   </li>
@@ -1089,6 +1093,10 @@
   </li>
   <li class="doc-nav__item">
     <a href="../../manual/next/pipeline/transforms/mail.html">Mail</a>
+    
+  </li>
+  <li class="doc-nav__item">
+    <a href="../../manual/next/pipeline/transforms/mailvalidator.html">Mail validator</a>
     
   </li>
   <li class="doc-nav__item">
@@ -3315,7 +3323,10 @@ Do not copy files into the image and commit a new layer for day-to-day work.</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>HOP_CONFIG_FOLDER</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Directory that contains <code>hop-config.json</code> and <code>security/</code>.
-Set to the config volume, for example <code>/hop/config</code>.</p></td>
+Set to the config volume, for example <code>/hop/config</code>.
+On an empty volume, Hop Web only creates <code>hop-config.json</code> when <code>HOP_PROJECT_NAME</code> is set (the entrypoint then creates it), or when <code>HOP_OPTIONS</code> contains <code>-DHOP_AUTO_CREATE_CONFIG=Y</code>.
+Otherwise Hop Web keeps its configuration in memory and loses it when the container stops.
+Keep the image default when you set <code>HOP_OPTIONS</code>, for example <code>-XX:+AggressiveHeap -DHOP_AUTO_CREATE_CONFIG=Y</code>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>HOP_AUDIT_FOLDER</code></p></td>
@@ -3545,8 +3556,8 @@ Skip this mount if you use <code>HOP_DRIVERS_DOWNLOAD</code>.</p></td>
 </tbody>
 </table>
 <div class="paragraph">
-<p>The same layout works under Kubernetes: persist those four paths with PersistentVolumeClaims or ConfigMaps/Secrets for environment JSON.
-The Helm chart does not yet declare them for you.</p>
+<p>On Kubernetes, the Helm chart sets up this layout on one volume when <code>web.persistence.enabled</code> is true.
+See <a href="kubernetes.html" class="xref page">Hop on Kubernetes</a>.</p>
 </div>
 <div class="listingblock">
 <div class="title">Upgrade-friendly Hop Web</div>
@@ -3645,7 +3656,7 @@ If you added marketplace plugins that are not in the new image, re-apply the ins
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../manual/next/docker-container.html"><span>Previous</span><strong>Hop in Docker</strong></a>
-  <a class="pagination__next" href="../../manual/next/cloud.html"><span>Next</span><strong>Hop in the Cloud</strong></a>
+  <a class="pagination__next" href="../../manual/next/kubernetes.html"><span>Next</span><strong>Hop on Kubernetes</strong></a>
 </nav>
   </main>
 

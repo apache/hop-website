@@ -768,6 +768,31 @@ docker buildx build --platform linux/amd64,linux/arm64 . -f docker/web-fatjar.Do
 </div>
 </div>
 <div class="sect1">
+<h2 id="_publish_the_helm_chart"><a class="link" href="#_publish_the_helm_chart">Publish the Helm chart</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Only when the release includes a Helm chart.
+<code>helm repo add apache-hop <a href="https://hop.apache.org" class="bare">https://hop.apache.org</a></code> reads <code>static/index.yaml</code> in the <a href="https://github.com/apache/hop-website" rel="noopener" target="_blank">hop-website</a> repository.
+Add the new chart to it, with a link to the archive: the archive keeps every release, while older releases leave downloads.apache.org.</p>
+</div>
+<div class="paragraph">
+<p>Wait until the chart is on <a href="https://archive.apache.org/dist/hop/" rel="noopener" target="_blank">archive.apache.org</a> (it follows the release area within a day), then:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>bash</div><pre class="highlightjs highlight is-highlighted"><code class="language-bash hljs" data-lang="bash"><span class="hljs-built_in">mkdir</span> chart &amp;&amp; <span class="hljs-built_in">cd</span> chart
+curl -fLO https://archive.apache.org/dist/hop/X.XX/hop-Y.Y.Y.tgz
+helm repo index . --url https://archive.apache.org/dist/hop/X.XX --merge ../hop-website/static/index.yaml
+<span class="hljs-built_in">cp</span> index.yaml ../hop-website/static/index.yaml</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Check that <code>index.yaml</code> still lists the older chart versions, then push it with the other website changes below.
+After the website is published, <code>helm repo update &amp;&amp; helm search repo apache-hop/hop --versions</code> shows the new version.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
 <h2 id="_update_the_website"><a class="link" href="#_update_the_website">Update the website</a></h2>
 <div class="sectionbody">
 <div class="paragraph">

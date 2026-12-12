@@ -202,6 +202,10 @@
 
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/kubernetes.html">Hop on Kubernetes</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/cloud.html">Hop in the Cloud</a>
     
   </li>
@@ -1089,6 +1093,10 @@
   </li>
   <li class="doc-nav__item">
     <a href="../../../../manual/next/pipeline/transforms/mail.html">Mail</a>
+    
+  </li>
+  <li class="doc-nav__item">
+    <a href="../../../../manual/next/pipeline/transforms/mailvalidator.html">Mail validator</a>
     
   </li>
   <li class="doc-nav__item">
@@ -3129,13 +3137,12 @@
 <p>If you want to perform a SMTP check, please select this option and fill Email sender (see after).</p>
 </div>
 <div class="paragraph">
-<p>Hop will extract domain name from the supplied email address (to check) and will try to get all exchangers from the domain name. Each exchanger will be queried on port 25.</p>
+<p>Hop looks up the mail servers of the domain of each address and asks them, on port 25, whether they accept the mailbox. No message is sent.</p>
 </div></div></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Time out</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">In order to perform a SMTP check, Hop will open a socket on the target SMTP host.
-Specify here the socket time out in milliseconds (0, the default: no time out).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How long to wait for a connection to a mail server, and for each of its replies, in milliseconds. Empty or 0 uses 10000.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Email sender</p></td>
@@ -3144,7 +3151,7 @@ Hop will need sender email address to query SMTP host.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Default SMTP server</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">If you know which SMTP server to query, please specify it here, Hop will then query only this one.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ask this server, as <code>host</code> or <code>host:port</code>, instead of the mail servers of the domain. The domain is then not looked up in DNS. Use it for an internal server that holds the mailboxes: a relay or submission server accepts every address.</p></td>
 </tr>
 </tbody>
 </table>
@@ -3174,7 +3181,7 @@ Hop will need sender email address to query SMTP host.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">False</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The number of errors is 1. <strong>Email address</strong> is empty, an address is not a valid email address, <strong>SMTP check</strong> is selected while <strong>Email sender</strong> is empty, or with <strong>SMTP check</strong> the mail server refuses <strong>Email sender</strong> or an address, the domain doesn&#8217;t exist or has no MX or A record, or the server can&#8217;t be reached. The addresses are checked one after the other, and the first one that is not valid ends the check.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The number of errors is 1. <strong>Email address</strong> is empty, an address is not a valid email address, <strong>SMTP check</strong> is selected while <strong>Email sender</strong> is empty, or with <strong>SMTP check</strong> the mail server refuses <strong>Email sender</strong> or an address, the domain doesn&#8217;t exist or accepts no mail, or no definite answer could be had (the server can&#8217;t be reached or defers the answer). The addresses are checked one after the other, and the first one that is not valid ends the check.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Result files</p></td>
@@ -3206,6 +3213,18 @@ The addresses must be separated by exactly one space: two spaces, or a comma, ma
 </td>
 <td class="content">
 <strong>SMTP check</strong> connects to port 25 of the mail servers of the domain (its MX records, or its A record when it has no MX record), or of <strong>Default SMTP server</strong> when it is set, and asks whether it accepts <strong>Email sender</strong> and the address.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Many networks block outgoing connections on port 25, and many providers accept every address or defer the answer, so <strong>SMTP check</strong> often can&#8217;t give a definite answer. When no mail server could be reached for three domains, and no connection has worked yet, the check is skipped for the remaining addresses, which then count as not valid. The <a href="../../pipeline/transforms/mailvalidator.html" class="xref page">Mail validator transform</a> can also check only that the domain exists and can receive mail, and tells an unknown answer apart from an address that is not valid.
 </td>
 </tr>
 </table>
