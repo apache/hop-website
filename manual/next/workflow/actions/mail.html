@@ -3488,6 +3488,16 @@ You can also specify the desired log level.</p>
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>actions/requires-setup/mail-send-and-receive.hwf</code>, which writes the file <code>report.txt</code>, adds it to the result filenames and sends it as an attachment with the Mail action, logging in with <code>MAIL_USER</code> and <code>MAIL_PASSWORD</code>.
+A Get mails (POP3/IMAP) action then saves the messages and attachments of the inbox to <code>${java.io.tmpdir}/hop-samples/mail/inbox</code>.
+Set the variables <code>MAIL_SMTP_SERVER</code>, <code>MAIL_SMTP_PORT</code>, <code>MAIL_IMAP_SERVER</code>, <code>MAIL_USER</code>, <code>MAIL_PASSWORD</code> and <code>MAIL_TO</code> before you run it.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/workflow/actions/join.html"><span>Previous</span><strong>Join</strong></a>

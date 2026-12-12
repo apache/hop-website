@@ -3252,6 +3252,15 @@ This field can be set empty when connections without password are allowed.</p></
 </table>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>actions/requires-setup/send-nagios-passive-check.hwf</code>, which sends the level OK for the service <code>hop-samples</code> on the host <code>hop-server</code> to the NSCA server in <code>NAGIOS_SERVER</code>, on port 5667, with the message <code>Workflow send-nagios-passive-check finished successfully</code>.
+Set the variables <code>NAGIOS_SERVER</code> and <code>NAGIOS_PASSWORD</code>, and add the service to the Nagios configuration, before you run it.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/workflow/actions/runpipelinetests.html"><span>Previous</span><strong>Run pipeline unit tests</strong></a>

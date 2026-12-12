@@ -3267,6 +3267,15 @@ With <strong>Custom SQL</strong>, the action counts the rows the query returns, 
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>actions/wait-for-sql.hwf</code>, which creates the table <code>PUBLIC.SAMPLE_WAIT_FOR_SQL</code> with three rows in the <code>hop-samples</code> H2 database, and then waits until the table has at least 3 rows, checking every 5 seconds for at most 30 seconds.
+In a real workflow another process fills the table. Here the rows are already there, so the action is true at the first check.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/workflow/actions/waitforfile.html"><span>Previous</span><strong>Wait for file</strong></a>

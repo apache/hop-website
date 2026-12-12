@@ -3211,6 +3211,27 @@ If an error stops anything from being written to the log, then disable the Hops 
 </table>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has these workflows with Write to log actions:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>loops/end-repeat-pipeline.hwf</code> writes <code>${COUNTER}</code> to the log at every run, see <a href="repeat-end.html" class="xref page">End repeat</a>.</p>
+</li>
+<li>
+<p><code>loops/child-workflow-executor.hwf</code> writes the parameter <code>PRM_COUNTER</code> to the log. The Workflow executor of <code>loops/workflow-executor.hpl</code> runs it for 10 rows, with <code>PRM_COUNTER</code> from 1 to 10.</p>
+</li>
+<li>
+<p><code>workflows/parallel/parallel-workflow.hwf</code> and <code>workflows/parallel/parallel-workflow-parent.hwf</code> have Write to log actions without a message after the pipelines and the workflow they run.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/workflow/actions/writetofile.html"><span>Previous</span><strong>Write to file</strong></a>

@@ -3366,6 +3366,27 @@ A value you fill in here overrides the sub-pipeline&#8217;s own default for this
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has these workflows with Pipeline actions:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>loops/loops-process-rows-from-memory.hwf</code> runs <code>loops/child-loops-copy-rows-to-result.hpl</code>, which copies 10 rows to the result. It then runs <code>loops/child-loops-log-counter.hpl</code> once for each of those rows with <strong>Execute for every result row</strong>, and passes the field <code>counter</code> as the parameter <code>PRM_COUNTER</code>.</p>
+</li>
+<li>
+<p><code>workflows/parallel/parallel-workflow.hwf</code> runs <code>workflows/parallel/sample-pipeline.hpl</code> twice at the same time: its Start action runs the next actions in parallel.</p>
+</li>
+<li>
+<p><code>loops/end-repeat-pipeline.hwf</code> runs <code>loops/child-check-set-counter-value.hpl</code> to add 1 to <code>${COUNTER}</code>, see <a href="repeat-end.html" class="xref page">End repeat</a>.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/workflow/actions/ping.html"><span>Previous</span><strong>Ping a host</strong></a>

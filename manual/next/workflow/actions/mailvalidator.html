@@ -3231,6 +3231,15 @@ Many networks block outgoing connections on port 25, and many providers accept e
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>actions/mail-validator.hwf</code>, which checks the format of the addresses <code>dev@hop.apache.org</code> and <code>users@hop.apache.org</code>, without the SMTP check, and writes to the log that they are valid.
+Change one of them to an address that is not valid, and the action is false and the workflow takes the failure hop.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/workflow/actions/mail.html"><span>Previous</span><strong>Mail</strong></a>

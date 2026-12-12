@@ -3151,6 +3151,15 @@ The End repeat action only works against its parent workflow when it&#8217;s bei
 </table>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>loops/end-repeat-pipeline.hwf</code>, which writes <code>${COUNTER}</code> to the log and, while it is 5 or less, runs <code>loops/child-check-set-counter-value.hpl</code> to add 1 to it. When the counter is higher, it runs an End repeat action.
+The <strong>repeat workflow</strong> action of <code>loops/repeat-action.hwf</code> runs this workflow again and again, until the End repeat action stops it when the counter is 6.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/workflow/actions/pgpencryptfiles.html"><span>Previous</span><strong>Encrypt files with PGP</strong></a>

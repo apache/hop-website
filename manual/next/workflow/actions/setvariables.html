@@ -3230,6 +3230,24 @@
 </table>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has these workflows with Set variables actions:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>actions/variable-substitution.hwf</code> sets the variables of <code>files/properties-file.properties</code>. With <strong>Variable substitution</strong>, it also sets a variable named after the value of the parameter <code>parameter_variable</code> to the value of <code>variable1</code>: with the default value of the parameter, it sets <code>param_value</code> to <code>value1</code>. A Write to log action writes the variables to the log.</p>
+</li>
+<li>
+<p><code>loops/repeat-action.hwf</code> sets <code>${COUNTER}</code> to 1 before its first loop, and before its second loop sets it back to 1 and empties <code>${END_LOOP}</code>, see <a href="repeat.html" class="xref page">Repeat</a>.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/workflow/actions/setpasswordencoder.html"><span>Previous</span><strong>Set password encoder</strong></a>

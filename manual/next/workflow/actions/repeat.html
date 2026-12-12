@@ -3126,7 +3126,7 @@ If you use a variable name for the file to repeat, ensure a default parameter is
 </div>
 </div>
 <div class="sect1">
-<h2 id="_example"><a class="link" href="#_example">Example</a></h2>
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>The samples project has <code>loops/repeat-action.hwf</code>, which sets <code>${COUNTER}</code> to 1 and then runs two Repeat actions:</p>
@@ -3143,6 +3143,9 @@ If you use a variable name for the file to repeat, ensure a default parameter is
 <p><strong>repeat workflow</strong> runs <code>loops/end-repeat-pipeline.hwf</code> again and again. That workflow writes the counter to the log and runs the same pipeline while <code>${COUNTER}</code> is 5 or less, and runs an End repeat action when it is higher. <strong>Keep variable values after executions</strong> is on, so each run of the workflow starts with the counter of the run before it.</p>
 </li>
 </ul>
+</div>
+<div class="paragraph">
+<p>The samples project also has <code>actions/repeat-action.hwf</code>, which repeats <code>actions/repeat-child.hpl</code>. Each run writes <code>${COUNTER}</code> to the log and adds 1 to it. When the counter is higher than 5, the pipeline sets <code>${END_LOOP}</code>, so it runs 6 times, with the counter from 0 to 5.</p>
 </div>
 </div>
 </div>

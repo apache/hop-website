@@ -3397,6 +3397,15 @@ With <strong>Success when number of errors lesser than</strong>, the action stop
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>actions/move-files.hwf</code>, which writes <code>orders.csv</code>, <code>customers.csv</code> and <code>import.log</code> to <code>${java.io.tmpdir}/hop-samples/move-files/incoming</code>.
+It then moves the files that match the wildcard <code>.*\.csv</code> to <code>${java.io.tmpdir}/hop-samples/move-files/processed</code>, and creates that folder. <code>import.log</code> stays where it is.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/workflow/actions/mailvalidator.html"><span>Previous</span><strong>Mail validator</strong></a>
