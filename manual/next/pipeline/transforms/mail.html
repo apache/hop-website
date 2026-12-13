@@ -3329,8 +3329,14 @@ This can be a single address, a space-separated list of addresses , or an email 
 <td class="tableblock halign-left valign-top"><p class="tableblock">If checked, information about the pipeline will not be included.</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Use HTML format in mail body?</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">If checked, this email will be in HTML format instead of plain text.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use HTML format in mail body?a</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If checked, this email will be in HTML format instead of plain text.</p>
+<p class="tableblock">To decide this at runtime, fill in a variable in the field next to the checkbox, for example <code>${MAIL_USE_HTML}</code>.
+When a variable is filled in, the checkbox is greyed out and the value of the variable decides (case-insensitive, surrounding spaces are ignored):</p>
+<p class="tableblock">* <code>Y</code>, <code>YES</code>, <code>TRUE</code>, <code>T</code> or <code>1</code>: HTML
+* <code>N</code>, <code>NO</code>, <code>FALSE</code>, <code>F</code> or <code>0</code>: plain text
+* empty, or the variable is not set: the checkbox decides
+* any other value: the transform fails at startup and sends no mail</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Encoding</p></td>

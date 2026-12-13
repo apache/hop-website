@@ -3133,7 +3133,32 @@ This is the name that is passed into the webService URL.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Enabled</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Enables or disabled the web service</p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Enables or disables the web service.
+A disabled web service answers every request with an error.</p>
+</div>
+<div class="paragraph">
+<p>To decide this on the server at runtime, fill in a variable in the field next to the checkbox, for example <code>${WEB_SERVICE_ENABLED}</code>.
+The server resolves it on every request, against the variables of the server: a system property (<code>-D</code>), a variable in <code>hop-config.json</code> or in the environment configuration file of the server.
+An operating system environment variable only works when the server runs with <code>HOP_IMPORT_ENVIRONMENT_VARIABLES=Y</code>, see <a href="../variables.html" class="xref page">Variables</a>.
+When a variable is filled in, the checkbox is greyed out and the value of the variable decides (case-insensitive, surrounding spaces are ignored):</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>Y</code>, <code>YES</code>, <code>TRUE</code>, <code>T</code> or <code>1</code>: enabled</p>
+</li>
+<li>
+<p><code>N</code>, <code>NO</code>, <code>FALSE</code>, <code>F</code> or <code>0</code>: disabled</p>
+</li>
+<li>
+<p>empty, or the variable is not set: the checkbox decides</p>
+</li>
+<li>
+<p>any other value: disabled, and the request fails with an error that names the variable</p>
+</li>
+</ul>
+</div></div></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Filename on the server</p></td>
