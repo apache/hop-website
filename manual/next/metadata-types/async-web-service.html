@@ -3123,7 +3123,34 @@
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Enabled</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Boolean flag to indicated whether this web service is enabled or not</p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Boolean flag to indicate whether this web service is enabled or not.</p>
+</div>
+<div class="paragraph">
+<p>Fill in a variable in the field next to the checkbox, for example <code>${ASYNC_SERVICE_ENABLED}</code>, to decide this on the server.
+When a variable is filled in, the checkbox is greyed out. Hop Server resolves the variable on every <code>asyncRun</code> call (case-insensitive, surrounding spaces are ignored):</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>Y</code>, <code>YES</code>, <code>TRUE</code>, <code>T</code> or <code>1</code>: enabled</p>
+</li>
+<li>
+<p><code>N</code>, <code>NO</code>, <code>FALSE</code>, <code>F</code> or <code>0</code>: disabled</p>
+</li>
+<li>
+<p>empty, or the variable is not set: the checkbox decides</p>
+</li>
+<li>
+<p>any other value: the call is refused and Hop Server logs an error</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The variable is resolved with the variables of Hop Server: system properties (<code>-D</code>), <code>hop-config.json</code> and the project or environment configuration of the server.
+Operating system environment variables count only when <a href="../variables.html#_available_global_variables" class="xref page">HOP_IMPORT_ENVIRONMENT_VARIABLES</a> is enabled.
+Parameters of the <code>asyncRun</code> call are passed to the workflow and do not enable or disable the service.</p>
+</div></div></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Filename</p></td>
