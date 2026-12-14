@@ -3883,6 +3883,74 @@ Spark brings the rows to that one partition with a shuffle, so the transforms be
 </div>
 </div>
 <div class="sect3">
+<h4 id="_column_operations_as_spark_expressions"><a class="link" href="#_column_operations_as_spark_expressions">Column operations as Spark expressions</a></h4>
+<div class="paragraph">
+<p>The transforms that add or change fields row by row don&#8217;t run as a Hop transform on the partitions but as Spark column expressions, which Spark optimizes, generates code for and runs on its columns.
+They give the same rows as the Hop transform.
+A transform only runs that way when every setting it has has a Spark equivalent with Hop&#8217;s rules, and when Spark is faster with it: trims, for example, are regular expressions in Spark and slower than in Hop.
+With any other setting, and with an error hop that the Spark version doesn&#8217;t keep, it runs as a Hop transform on every partition.
+So does a transform with a setting that uses a variable each partition has its own value of, such as <code>${Internal.Transform.CopyNr}</code>, and a transform after a Text file output that pads its fields to their length.
+The log tells which: <code>Handled transform '&#8230;&#8203;' natively</code> or <code>runs as a Hop transform</code>.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Transform</th>
+<th class="tableblock halign-left valign-top">Runs on Spark with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Add constants, Set field value to a constant, Get variables</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the values as Spark literals, worked out once on the driver by the Hop transform itself</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If field value is null, Null if, Coalesce, Set field value</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Spark expressions with Hop&#8217;s rules for null and empty strings</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">String cut, String operations, Replace in string</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Spark string functions; fields that aren&#8217;t untrimmed Strings stay Hop</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Number range, Value mapper</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Spark <code>CASE</code> expressions</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Select values</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a Spark select that keeps, renames and removes fields; a type change without a Spark expression runs Hop&#8217;s own conversion as a Spark function, which with an error hop stays Hop</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Schema mapping</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a Spark select of the schema definition&#8217;s fields, each the input field mapped to it or null; the conversions Select values makes natively, others stay Hop</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Concat fields</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Spark&#8217;s <code>concat_ws</code>; numbers with the masks Spark can write as Hop does; dates, booleans, other masks and trims get their text from Hop&#8217;s own code as a Spark function</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Split fields</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Spark&#8217;s <code>split</code>, for a plain delimiter into String fields without a null-if, if-null or trim, and without enclosure, escape or ids</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Add a checksum</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Spark&#8217;s <code>crc32</code>, <code>md5</code>, <code>sha1</code> and <code>sha2</code> over String, Integer and Boolean fields</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Regex evaluation</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Spark&#8217;s <code>regexp_like</code>, for the result field without capture groups</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>A column operation between two transforms that run as Hop transforms runs as a Hop transform too, so that the three run as one chain on the partition (<strong>Fuse generic transforms</strong>): converting the rows from Spark to Hop and back costs more than the Spark expression saves.</p>
+</div>
+</div>
+<div class="sect3">
 <h4 id="_error_hops"><a class="link" href="#_error_hops">Error hops</a></h4>
 <div class="paragraph">
 <p>A transform with an <a href="../errorhandling.html" class="xref page">error hop</a> sends its rows with errors to the transform the error hop leads to, as on the local engine, with the error fields the hop defines.

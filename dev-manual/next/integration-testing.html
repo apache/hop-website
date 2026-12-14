@@ -729,6 +729,32 @@ Give the project a meaningful name that explains the subject you will be testing
 </dd>
 </dl>
 </div>
+<div class="sect2">
+<h3 id="_running_a_project_on_a_lean_client"><a class="link" href="#_running_a_project_on_a_lean_client">Running a project on a lean client</a></h3>
+<div class="paragraph">
+<p>By default every project runs on the Hop client with all the marketplace plugins installed (<code>hop-base-image</code>).
+A project that tests one marketplace plugin can run on a lean client instead: the bare client with only the plugins the project needs.
+That catches a plugin that only works because another plugin happens to bring the jars it needs.</p>
+</div>
+<div class="paragraph">
+<p>List the plugins in <code>integration-tests/&lt;project&gt;/marketplace-plugins.txt</code>, one <code>artifactId</code> from the marketplace catalog (<code>optional-plugins.yaml</code>) per line, with <code>#</code> for comments:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>hop-engines-spark
+# AvroOutput, AvroFileInput and AvroDecode
+hop-tech-avro</pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>run-tests-docker.sh</code> then unzips the client into <code>assemblies/client/target/lean/&lt;project&gt;</code>, installs only those plugins with <code>tools/install-wave1-plugins.sh</code>, and runs the project on its own image, <code>hop-lean-&lt;project&gt;-image</code>.
+Every listed plugin has to be built: a plugin that is not in the catalog or has no zip fails the project before it runs.
+An empty list runs the project on the bare client.
+When every project of a run has a <code>marketplace-plugins.txt</code>, for example <code>PROJECT_NAME=spark-native</code>, the full client and <code>hop-base-image</code> are not built at all.
+The native Spark projects (<code>spark-native</code>, <code>spark-native-standalone</code> and <code>spark-native-kubernetes</code>) run this way.
+A project with its own compose file has to extend <code>integration-tests-base.yaml</code> to get the lean image.</p>
+</div>
+</div>
 </div>
 </div>
 <div class="sect1">
