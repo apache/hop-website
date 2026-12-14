@@ -188,6 +188,10 @@
     <a href="../../../manual/next/sizing.html">Sizing guide</a>
     
   </li>
+  <li class="doc-nav__item">
+    <a href="../../../manual/next/opentelemetry.html">OpenTelemetry</a>
+    
+  </li>
   <li class="doc-nav__item is-parent">
     <button type="button" class="doc-nav__expand" aria-expanded="false" aria-label="Toggle Hop in Docker section">
       <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -3110,6 +3114,93 @@ When your project folder is a git repository, Hop Gui adds git options in three 
 </li>
 </ul>
 </div>
+<div class="paragraph">
+<p>Wherever you start a git action, the status bar at the bottom of the window says what it did, for example which files were restored or which branch was pushed.
+The message disappears after a few seconds and is also written to the log; hover over it to read all of a long message.
+A dialog only opens when you have to decide something, or when the action failed.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_where_to_do_what"><a class="link" href="#_where_to_do_what">Where to do what</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The three places overlap on purpose, so you can stage, unstage and restore files wherever you are working.
+Some things are only offered in one of them.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 40%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">To&#8230;&#8203;</th>
+<th class="tableblock halign-left valign-top">use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Stage, unstage or restore files while you work on them</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the File Explorer or the Git commit perspective. Both have the same Add, Unstage and Restore, with the same shortcuts.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Review all your changes before a commit</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the Git commit perspective. It lists every staged, unstaged and untracked file in the project, wherever it is in the folder tree.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Commit, amend a commit, or commit and push in one go</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the Git commit perspective. 'Git commit' in the File Explorer opens it.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Delete files git does not track</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">'Git Clean' in the File Explorer, or 'Delete' in the Git commit perspective.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Compare a changed file with the last commit</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">'Show text diff' or 'Show visual diff' in the File Explorer or the Git commit perspective, or the first line of the history in the Git perspective.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">See the history of one file or folder</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">'Git info' in the File Explorer.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Switch, create, merge, rename or delete a branch; push, pull or fetch</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the branch menu in the status bar, or the Git perspective.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Work with tags, browse the history of the project, reset the current branch, revert or cherry-pick a commit</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the Git perspective.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The File Explorer and the Git commit perspective differ in a few ways:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>What an action applies to.</strong> In the File Explorer the git options apply to the highlighted files and folders, including everything below a selected folder.
+In the Git commit perspective they apply to the files whose checkbox is ticked; only the diffs follow the highlighted row.</p>
+</li>
+<li>
+<p><strong>Files that are new to git.</strong> The File Explorer shows them in red among your other changes, and 'Git Add' stages them like any other change.
+The Git commit perspective lists them under 'Untracked' and never ticks them for you, so a new file only goes into a commit when you tick it.</p>
+</li>
+<li>
+<p><strong>Deleting.</strong> 'Git Clean' only offers files that git does not track, and lets you pick which of them to delete.
+'Delete' in the Git commit perspective deletes the ticked files, whatever their status.
+Both warn you first when pipelines, workflows or metadata still refer to a file.</p>
+</li>
+<li>
+<p><strong>Restoring a new file.</strong> Restore in either place only unstages a staged new file and leaves it on disk.
+Only the Git commit perspective can also delete it, with 'Delete local copies of added files'.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>In Hop Web, 'Show text diff' is only available in the Git perspective, where the differences are shown below the list of files.</p>
+</div>
 </div>
 </div>
 <div class="sect1">
@@ -3214,28 +3305,38 @@ When your project folder is a git repository, Hop Gui adds git options in three 
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../_images/icons/git-add.svg" alt="git add" width="24px"></span></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Git Add</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Stage the unstaged changes in the selection, including edits to files git already tracks.</p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">CTRL+ALT+A</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../_images/icons/git-unstage.svg" alt="git unstage" width="24px"></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Git Unstage</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Take the staged files in the selection out of the next commit: <code>git restore --staged</code>. The changes stay on disk.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">CTRL+ALT+U</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../_images/icons/git-revert.svg" alt="git revert" width="24px"></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Git Revert</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Restore modified files in the selection from the last committed version (HEAD). A new staged file is only unstaged and stays on disk; deleting it is Git Clean. A dialog lets you pick the files.</p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Git Restore</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Throw away the changes to files in the selection that git tracks, staged or not, and put them back to the last commit (HEAD): <code>git restore --staged --worktree</code>. A new staged file is only unstaged and stays on disk; deleting it is Git Clean. A dialog lets you pick the files. Called Git Revert before Hop 2.21.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">CTRL+ALT+Z</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../_images/icons/git-delete.svg" alt="git delete" width="24px"></span></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Git Clean</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Delete files that git does not track from disk. A dialog lets you pick the files.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Delete files that git does not track from disk. A dialog lets you pick the files. When pipelines, workflows or metadata still refer to one of them, you are warned first, as when you delete a file.</p></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../_images/icons/git-commit.svg" alt="git commit" width="24px"></span></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Git commit</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Opens the <a href="perspective-git-commit.html" class="xref page">Git commit perspective</a> to review and commit your changes. In Hop Web it opens a commit dialog instead.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Opens the <a href="perspective-git-commit.html" class="xref page">Git commit perspective</a> to review and commit your changes, in Hop Web as well. When that perspective is switched off, it opens a commit dialog instead.</p></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 </tbody>
 </table>
+<div class="paragraph">
+<p>The git options act on every selected file and folder: select several with CTRL or SHIFT.
+Their keyboard shortcuts work while the file tree has the focus, the same keys as in the <a href="perspective-git-commit.html" class="xref page">Git commit perspective</a>.</p>
+</div>
 <div class="admonitionblock note">
 <table>
 <tr>
@@ -3249,7 +3350,21 @@ Only the options that apply are available at a given time. Git Add is available 
 </table>
 </div>
 <div class="paragraph">
-<p>The git options are also available in the right-click menu of the file explorer tree.</p>
+<p>The git options are also available in the right-click menu of the file explorer tree.
+That menu has a few more:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Add to .gitignore: write a rule for each selected file or folder to the <code>.gitignore</code> file in the root of the repository.</p>
+</li>
+<li>
+<p>Show text diff (<code>CTRL+D</code>): compare the first selected changed file with the last commit (HEAD), side by side. You can edit the file on the right. In Hop Web, use the inline diff in the <a href="perspective-git.html" class="xref page">Git perspective</a> instead.</p>
+</li>
+<li>
+<p>Show visual diff: for a changed pipeline or workflow, open the last commit and the version on disk in tabs, with the changed transforms or actions marked.</p>
+</li>
+</ul>
 </div>
 </div>
 </div>
@@ -3298,7 +3413,7 @@ Click it to open the branch menu:</p>
 Delete branch warns before it deletes a branch with commits which are neither in the current branch nor in the remote branch it tracks, the way the Git perspective does.</p>
 </li>
 <li>
-<p>Push and Pull.</p>
+<p>Push, Pull and Fetch. Fetch gets the branches and commits of the remote without changing your branch.</p>
 </li>
 <li>
 <p>The local and remote-tracking branches. The current local branch is marked; click another name, including a remote-tracking name, to check that ref out.</p>

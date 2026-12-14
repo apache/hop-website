@@ -188,6 +188,10 @@
     <a href="../../../manual/next/sizing.html">Sizing guide</a>
     
   </li>
+  <li class="doc-nav__item">
+    <a href="../../../manual/next/opentelemetry.html">OpenTelemetry</a>
+    
+  </li>
   <li class="doc-nav__item is-parent">
     <button type="button" class="doc-nav__expand" aria-expanded="false" aria-label="Toggle Hop in Docker section">
       <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -3175,13 +3179,13 @@ Untracked files are listed but never ticked: committing a file for the first tim
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../_images/icons/git-restore.svg" alt="git restore" width="24px"></span></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Restore</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Discard staged edits to files git already tracks and restore the last committed version (HEAD). A staged new file is only unstaged and stays on disk, unless 'Delete local copies of added files' is checked. That toggle is off by default. Asks for confirmation.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Throw away the changes to the checked files git tracks, staged or not, and put them back to the last commit (HEAD): <code>git restore --staged --worktree</code>. A staged new file is only unstaged and stays on disk, unless 'Delete local copies of added files' is checked. That toggle is off by default. Asks for confirmation.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">CTRL+ALT+Z</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../_images/icons/delete.svg" alt="delete" width="24px"></span></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Delete</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Delete the checked files from disk.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Delete the checked files from disk. When pipelines, workflows or metadata still refer to them, you are warned first.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">DEL</p></td>
 </tr>
 </tbody>
@@ -3193,11 +3197,26 @@ Untracked files are listed but never ticked: committing a file for the first tim
 <i class="fa icon-warning" title="Warning"></i>
 </td>
 <td class="content">
-Unstage and Restore both act on staged files, but they do very different things.
+Unstage and Restore do very different things.
 Unstage only takes a file out of the next commit and keeps your work.
-Restore discards staged edits to files git already tracks.
+Restore throws away the changes to a file, both the staged ones and those you didn&#8217;t stage yet.
 A staged new file is only unstaged unless you check 'Delete local copies of added files'.
 That is why Restore asks for confirmation and Unstage does not: nothing is lost by unstaging, you can stage the file again with 'Add'.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Before Hop 2.21, Restore was only offered for staged files: a file with only unstaged changes had to be added first.
+It now restores any checked file git tracks.
+What happens to a file it restores is unchanged.
+Hop has no counterpart of a plain <code>git restore</code>, which throws away the unstaged changes and keeps the staged ones.
 </td>
 </tr>
 </table>
@@ -3240,6 +3259,10 @@ That is why Restore asks for confirmation and Unstage does not: nothing is lost 
 </div>
 <div class="paragraph">
 <p>Tick 'Amend' first to put the checked files into your last commit instead of creating a new one.</p>
+</div>
+<div class="paragraph">
+<p>The status bar at the bottom of the window confirms the commit, with its short commit id, and the push.
+When there is nothing to commit, for example because no file is checked, the line next to the buttons says what to do instead.</p>
 </div>
 <div class="paragraph">
 <p><code>CTRL+K</code> (<code>CMD+K</code> on macOS) ticks all staged and unstaged files and moves the cursor to the commit message, so committing all your work in progress is <code>CTRL+K</code>, typing the message and 'Commit'.</p>
