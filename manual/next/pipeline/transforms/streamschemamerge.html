@@ -3118,15 +3118,15 @@
     Single Threaded
     <span class="visually-hidden">supported</span>
   </li>
-  <li class="engine engine--unsupported" data-engine="native-spark">
+  <li class="engine engine--native" data-engine="native-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+      <path d="M1 6.4 3.4 9 8 3.2M5.2 8.6 6.2 9.8 11 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
       
       
-      <path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
       
     </svg>
     Native Spark
-    <span class="visually-hidden">not supported</span>
+    <span class="visually-hidden">native implementation</span>
   </li>
   <li class="engine engine--unsupported" data-engine="beam-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
@@ -3179,6 +3179,9 @@ If you want to make sure fields keep their original data type, make sure to conv
 </td>
 </tr>
 </table>
+</div>
+<div class="paragraph">
+<p>On the <a href="../pipeline-run-configurations/native-spark-pipeline-engine.html#combining-streams-on-native-spark" class="xref page">Native Spark</a> engine the transform is a Spark union. With a field that has different types in the inputs, Hop&#8217;s own transform runs instead, which collects the inputs on the Spark driver.</p>
 </div>
 </div>
 </div>

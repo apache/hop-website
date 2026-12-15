@@ -3118,15 +3118,15 @@
     Single Threaded
     <span class="visually-hidden">supported</span>
   </li>
-  <li class="engine engine--unsupported" data-engine="native-spark">
+  <li class="engine engine--native" data-engine="native-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+      <path d="M1 6.4 3.4 9 8 3.2M5.2 8.6 6.2 9.8 11 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
       
       
-      <path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
       
     </svg>
     Native Spark
-    <span class="visually-hidden">not supported</span>
+    <span class="visually-hidden">native implementation</span>
   </li>
   <li class="engine engine--unsupported" data-engine="beam-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
@@ -3169,6 +3169,9 @@
 </div>
 <div class="paragraph">
 <p>Every input must be sorted on the key fields in the direction set for each field in the Fields table. The transform merges in that direction, even when a transform before it sorted the rows the other way. When a row of an input sorts before the previous row of the same input, the transform stops with an error naming the input and the two rows, rather than merging the rows in the wrong place. Verify pipeline warns when a previous transform, such as Sort rows, sorts a key field descending while the merge sorts it ascending. Get fields sets Ascending to N for a field the previous transform says it sorted descending, as Sort rows does, and to Y for the other fields.</p>
+</div>
+<div class="paragraph">
+<p>On the <a href="../pipeline-run-configurations/native-spark-pipeline-engine.html#combining-streams-on-native-spark" class="xref page">Native Spark</a> engine the transform is one Spark sort of all inputs. An input that isn&#8217;t sorted doesn&#8217;t stop the pipeline there: its rows are sorted with the others.</p>
 </div>
 </div>
 </div>

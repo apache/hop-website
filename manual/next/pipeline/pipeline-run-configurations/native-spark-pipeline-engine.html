@@ -3837,6 +3837,9 @@ The transforms that number, sample or compare the rows of the whole stream are h
 <p><strong>Combination lookup/update</strong>, and <strong>Dimension lookup/update</strong> when it updates the dimension, run on one partition as well: partitions would otherwise look up the same new row at the same time and each add it, and the table maximum key method would hand out the same key twice.</p>
 </li>
 <li>
+<p><strong>Append streams</strong>, <strong>Stream schema merge</strong>, <strong>Sorted merge</strong> and <strong>Join rows</strong> run on one partition when Hop&#8217;s transform takes over from the Spark version, see <a href="#combining-streams-on-native-spark">Combining streams</a>.</p>
+</li>
+<li>
 <p><strong>Sort rows</strong>, <strong>Unique rows</strong>, <strong>Unique rows (HashSet)</strong>, <strong>Memory group by</strong>, <strong>Group by</strong>, <strong>Sample rows</strong>, <strong>Identify last row in a stream</strong> and <strong>Add sequence</strong> with a counter run on one partition when Hop&#8217;s transform takes over from the Spark version, because of a setting or with <strong>Native Spark transforms</strong> cleared.</p>
 </li>
 <li>
@@ -3952,6 +3955,67 @@ The log tells which: <code>Handled transform '&#8230;&#8203;' natively</code> or
 </table>
 <div class="paragraph">
 <p>A column operation between two transforms that run as Hop transforms runs as a Hop transform too, so that the three run as one chain on the partition (<strong>Fuse generic transforms</strong>): converting the rows from Spark to Hop and back costs more than the Spark expression saves.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="combining-streams-on-native-spark"><a class="link" href="#combining-streams-on-native-spark">Combining streams</a></h4>
+<div class="paragraph">
+<p>The transforms that combine the rows of several inputs run as a Spark union, sort or join:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Transform</th>
+<th class="tableblock halign-left valign-top">Runs on Spark as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../transforms/append.html" class="xref page">Append streams</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a union of the head and the tail: the rows of the head come first, then those of the tail</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../transforms/streamschemamerge.html" class="xref page">Stream schema merge</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a union of the inputs, with null in the fields an input doesn&#8217;t have; as on the local engine, the rows have no fixed order</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../transforms/sortedmerge.html" class="xref page">Sorted merge</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">one sort of all inputs on the merge fields, with the values compared as Hop compares them; rows with equal values keep the order of the inputs</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../transforms/joinrows.html" class="xref page">Join rows</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a cross join of the main input with the other inputs, which Spark sends to all executors, and the condition as a filter; a part of the condition without a Spark expression runs Hop&#8217;s own evaluation as a Spark function</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>These things differ from the local engine:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Sorted merge</strong> stops on the local engine when the rows of an input aren&#8217;t in the merge order. On Spark the transform sorts all rows, so it sorts the rows of that input too.</p>
+</li>
+<li>
+<p><strong>Sorted merge</strong> puts rows of different inputs with equal merge values in the order of the inputs. On the local engine they come in no particular order. Add a field to the merge fields that makes every row unique when the order matters.</p>
+</li>
+<li>
+<p><strong>Join rows</strong> reads every input except the main one into the memory of each executor. Choose the largest input as the main transform.</p>
+</li>
+<li>
+<p><strong>Join rows</strong> writes the combinations main row by main row on both engines. With a condition that compares two inputs for equality, the combinations of one main row can come in another order on Spark.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Hop&#8217;s transform takes over for a setting that has no Spark version, and for all four when <strong>Native Spark transforms</strong> is cleared.
+Examples are a field with different types in the inputs of Stream schema merge, and a collator on a merge field of Sorted merge.
+Hop&#8217;s transform then reads its inputs from the driver, which collects them, up to 5 million rows per input, and runs in one task.
+Sorted merge expects its inputs in the merge order then, as on the local engine.</p>
 </div>
 </div>
 <div class="sect3">
@@ -4094,22 +4158,16 @@ Each of them gives wrong rows or no rows when it runs in Spark partitions.</p>
 <div class="ulist">
 <ul>
 <li>
-<p><a href="../transforms/joinrows.html" class="xref page">Join Rows (cartesian product)</a>: add the same constant field to both inputs and use <a href="../transforms/mergejoin.html" class="xref page">Merge Join</a> on that field instead</p>
-</li>
-<li>
 <p><a href="../transforms/maskfields.html" class="xref page">Mask fields</a>: every partition would keep its own mapping, so the same value would not get the same token</p>
 </li>
 <li>
 <p><a href="../transforms/closure.html" class="xref page">Closure generator</a></p>
 </li>
 <li>
-<p><a href="../transforms/sortedmerge.html" class="xref page">Sorted Merge</a> and <a href="../transforms/sortedschemamerge.html" class="xref page">Sorted schema merge</a>: use <a href="../transforms/sort.html" class="xref page">Sort rows</a> (native Spark sort) on the combined rows instead</p>
+<p><a href="../transforms/sortedschemamerge.html" class="xref page">Sorted schema merge</a>: use <a href="../transforms/streamschemamerge.html" class="xref page">Stream schema merge</a> and then <a href="../transforms/sort.html" class="xref page">Sort rows</a> instead</p>
 </li>
 <li>
 <p><a href="../transforms/rulesaccumulator.html" class="xref page">Rules accumulator</a></p>
-</li>
-<li>
-<p><a href="../transforms/append.html" class="xref page">Append Streams</a>: the rows of the head stream come before those of the tail stream</p>
 </li>
 <li>
 <p><a href="../transforms/blockingtransform.html" class="xref page">Blocking transform</a></p>
@@ -4119,9 +4177,6 @@ Each of them gives wrong rows or no rows when it runs in Spark partitions.</p>
 </li>
 <li>
 <p><a href="../transforms/multimerge.html" class="xref page">Multiway Merge Join</a>: use <a href="../transforms/mergejoin.html" class="xref page">Merge Join</a> (native Spark join) instead</p>
-</li>
-<li>
-<p><a href="../transforms/streamschemamerge.html" class="xref page">Stream schema merge</a>: when Spark combines inputs with different layouts, rows go missing</p>
 </li>
 </ul>
 </div>

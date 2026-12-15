@@ -3118,15 +3118,15 @@
     Single Threaded
     <span class="visually-hidden">supported</span>
   </li>
-  <li class="engine engine--unsupported" data-engine="native-spark">
+  <li class="engine engine--native" data-engine="native-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+      <path d="M1 6.4 3.4 9 8 3.2M5.2 8.6 6.2 9.8 11 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
       
       
-      <path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
       
     </svg>
     Native Spark
-    <span class="visually-hidden">not supported</span>
+    <span class="visually-hidden">native implementation</span>
   </li>
   <li class="engine engine--unsupported" data-engine="beam-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
@@ -3196,13 +3196,13 @@ When one of the streams has no rows, the transform writes no rows at all.</p>
 </td>
 <td class="content">
 <div class="paragraph">
-<p>This transform is not supported on the distributed pipeline engines: neither the Beam engines nor the native Spark engine.
-A cartesian product needs every row of every input in one place, and these engines spread the rows over many workers, bundles or partitions, so combinations would go missing.
-The Hop GUI hides the transform when the canvas palette filter is set to one of these engines, and running a pipeline that still contains it is refused, both in the GUI and with <code>hop-run</code>.</p>
+<p>This transform is not supported on the Beam engines.
+A cartesian product needs every row of every input in one place, and the Beam engines spread the rows over many workers or bundles, so combinations would go missing.
+The Hop GUI hides the transform when the canvas palette filter is set to a Beam engine, and running a pipeline that still contains it is refused, both in the GUI and with <code>hop-run</code>.</p>
 </div>
 <div class="paragraph">
 <p>To build a cartesian product on these engines, add the same constant field to both inputs with an <a href="addconstant.html" class="xref page">Add Constants</a> transform and join them with a <a href="mergejoin.html" class="xref page">Merge Join</a> on that field.
-See <a href="../beam/getting-started-with-beam.html#_unsupported_transforms" class="xref page">Getting started with Beam</a> and <a href="../pipeline-run-configurations/native-spark-pipeline-engine.html#transforms-not-supported-on-native-spark" class="xref page">Transforms not supported on Native Spark</a>.</p>
+See <a href="../beam/getting-started-with-beam.html#_unsupported_transforms" class="xref page">Getting started with Beam</a>.</p>
 </div>
 </td>
 </tr>
@@ -3220,6 +3220,11 @@ Otherwise each copy only receives a part of those streams and combinations go mi
 </td>
 </tr>
 </table>
+</div>
+<div class="paragraph">
+<p>On the <a href="../pipeline-run-configurations/native-spark-pipeline-engine.html" class="xref page">Native Spark</a> engine the transform is a Spark cross join: the main input is joined with every other input, which Spark broadcasts to all executors, and the condition is a Spark filter.
+Every other input has to fit in an executor&#8217;s memory.
+Choose the largest input as the main transform, and see <a href="../pipeline-run-configurations/native-spark-pipeline-engine.html#combining-streams-on-native-spark" class="xref page">Combining streams</a> for the settings Hop&#8217;s own transform runs with there.</p>
 </div>
 <div class="admonitionblock note">
 <table>

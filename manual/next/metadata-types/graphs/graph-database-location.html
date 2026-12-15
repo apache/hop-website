@@ -3131,6 +3131,9 @@
 <p><strong>Button 'Show indexes DDL'</strong>: This displays the CREATE INDEX statements, in the syntax of the database (SQL on Apache AGE), that you want to execute on the connection to make sure performance is and remains good when writing and reading information.</p>
 </li>
 <li>
+<p><strong>Button 'Merge graph logging nodes'</strong>: Before Hop 2.21, graph logging (<code>HOP_GRAPH_LOGGING_CONNECTION</code>) wrote a second <code>Execution</code> node for every execution when it used the database of this location. This merges those nodes into the nodes of this location, see <a href="#graph-logging">Graph logging in the same database</a>.</p>
+</li>
+<li>
 <p><strong>Button 'Copy a Graph index action to clipboard'</strong>: This copies the Graph index action to the clipboard so that you can just copy this in a workflow.  It will make sure that the right indexes are created (if needed) to have great performance when using the execution information location.</p>
 </li>
 </ul>
@@ -3145,6 +3148,48 @@
 </div>
 <div class="paragraph">
 <p><span class="image"><img src="../../_images/metadata-types/graphs/apache-hop-execution-information-model.svg" alt="The Apache Hop execution information graph model" width="100%"></span></p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="graph-logging"><a class="link" href="#graph-logging">Graph logging in the same database</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Graph logging (<code>HOP_GRAPH_LOGGING_CONNECTION</code>, see the <a href="../../hop-gui/perspective-graph-logging.html" class="xref page">Graph logging perspective</a>) also writes an <code>Execution</code> node for every workflow, pipeline, action and transform, with the same <code>id</code>.</p>
+</div>
+<div class="paragraph">
+<p>Since Hop 2.21, when both write to the same database, each execution is one <code>Execution</code> node with the properties of both:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The properties of this location, such as <code>executionType</code>, <code>parentId</code>, <code>statusDescription</code> and <code>failed</code>, and those of graph logging, such as <code>type</code>, <code>status</code>, <code>errors</code>, <code>linesRead</code> and <code>executionStart</code>.</p>
+</li>
+<li>
+<p><code>registrationDate</code> holds the date of this location. The Graph logging perspective shows it in its usual format.</p>
+</li>
+<li>
+<p><code>loggingText</code> is written by both, from the same log channel, and holds the text of whichever wrote last.</p>
+</li>
+<li>
+<p>The relationships of both: <code>EXECUTES</code> between executions, and those of graph logging to its <code>Workflow</code>, <code>Pipeline</code>, <code>Action</code> and <code>Transform</code> nodes.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Before Hop 2.21, graph logging wrote a second <code>Execution</code> node with the same <code>id</code> next to the node of this location. Hop 2.21 reads those databases as they are. To end up with one node per execution there as well, click <strong>Merge graph logging nodes</strong>: the properties and relationships of each graph logging node move to the node of this location, the location keeps its own value where both have a property, and the graph logging node is removed. This runs in batches, and can be run again if it was interrupted.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+Hop 2.20 skips <code>Execution</code> nodes with a <code>type</code> in the <strong>Lineage</strong> and <strong>Error path</strong> tabs of the Execution Information perspective. On a database shared by both, Hop 2.20 shows no paths for executions written by Hop 2.21, nor for executions after a merge. Merge once every Hop GUI that reads the database runs Hop 2.21 or later.
+</td>
+</tr>
+</table>
 </div>
 </div>
 </div>
