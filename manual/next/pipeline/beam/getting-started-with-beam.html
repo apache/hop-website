@@ -3116,6 +3116,7 @@
 <li><a href="#_what_is_apache_beam">What is Apache Beam?</a></li>
 <li><a href="#_how_does_it_work">How does it work?</a></li>
 <li><a href="#_how_is_hop_using_beam">How is Hop using Beam?</a></li>
+<li><a href="#_installing_the_beam_engines">Installing the Beam engines</a></li>
 <li><a href="#supportedversions">What software versions are supported</a></li>
 <li><a href="#_how_are_my_pipelines_executed">How are my pipelines executed?</a>
 <ul class="sectlevel2">
@@ -3182,6 +3183,57 @@ Hop provides 4 standard ways to execute a pipeline that you designed on Spark, F
 <p><a href="../pipeline-run-configurations/beam-direct-pipeline-engine.html" class="xref page">Beam Direct pipeline engine</a></p>
 </li>
 </ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_installing_the_beam_engines"><a class="link" href="#_installing_the_beam_engines">Installing the Beam engines</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The Beam engines come from the marketplace.
+Install the plugin for the runner you use, or the one with all runners:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Marketplace plugin</th>
+<th class="tableblock halign-left valign-top">Engines</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Apache Beam Dataflow (<code>hop-engines-beam-dataflow</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Direct, Dataflow</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Apache Beam Flink (<code>hop-engines-beam-flink</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Direct, Flink</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Apache Beam Spark (<code>hop-engines-beam-spark</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Direct, Spark</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Apache Beam (all runners) (<code>hop-engines-beam</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Direct, Dataflow, Flink, Spark</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Every one of them carries all the Beam transforms, so a single install is enough.
+A runner plugin leaves out the libraries of the other runners: a Dataflow install has no Spark or Flink jars in <code>lib/core</code>, and its fat jar has none either.
+The plugins install side by side, into the same <code>plugins/engines/beam</code> folder: installing the Flink plugin next to the Dataflow one adds the Flink engine, and removing it again leaves the Dataflow engine working.
+The Beam plugins you install have the same version.
+Updating, rolling back, or reinstalling one of them does the same for the others, see <a href="../../hop-tools/hop-marketplace.html#update-rollback" class="xref page">Update and roll back</a>.
+The marketplace refuses to add a Beam plugin of another version than the ones that are installed already.</p>
+</div>
+<div class="paragraph">
+<p>Your pipelines and run configurations do not change with the plugin you pick.
+A run configuration for an engine whose plugin is not installed does not load until you install it.</p>
 </div>
 </div>
 </div>
