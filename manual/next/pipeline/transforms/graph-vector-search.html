@@ -3416,6 +3416,15 @@ Give a property the type <code>Vector</code> to return a stored embedding as a V
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>graph-databases/vector-search-query.hpl</code>, which searches the 2 nearest <code>Doc</code> nodes and the 2 nearest <code>ABOUT</code> relationships for the vector of each of two questions, and writes them with their score to the log.
+For <code>How is beer brewed?</code> the nearest document is <code>Brewing Belgian beer</code>. <code>graph-databases/vector-search.hwf</code> creates the vector indexes and loads the documents first, see <a href="../../workflow/actions/graph-index.html" class="xref page">Graph index</a>. The connection <code>demo-neo4j</code> takes its server and login from the variables <code>NEO4J_HOSTNAME</code>, <code>NEO4J_PORT</code>, <code>NEO4J_USERNAME</code> and <code>NEO4J_PASSWORD</code>.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/graph-query.html"><span>Previous</span><strong>Graph query</strong></a>

@@ -3212,11 +3212,11 @@
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Destination transform for matching rows (optional)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The rows for which the written condition is evaluated to true are sent to this transform.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The rows for which the written condition is evaluated to true are sent to this transform. The transform has to exist in the pipeline, otherwise the pipeline doesn&#8217;t start. Leave it empty to drop these rows.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Destination transform for non-matching rows (optional)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The rows for which the written condition is evaluated to false are sent to this transform.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The rows for which the written condition is evaluated to false are sent to this transform. The transform has to exist in the pipeline, otherwise the pipeline doesn&#8217;t start. Leave it empty to drop these rows.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Condition (Java expression)</p></td>

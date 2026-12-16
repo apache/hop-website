@@ -3368,6 +3368,15 @@ running the pipeline.</p>
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>neo4j/neo4j-output-parallel-load.hpl</code>, which reads the 100 customers of <code>files/customers-100.txt</code> and writes a <code>Customer</code> node per row with the connection <code>demo</code>, with <code>id</code> as the primary property.
+The transform runs in the number of copies of the parameter <code>COPIES</code>, 4 by default. The connection <code>demo</code> takes its server and login from the variables <code>NEO4J_HOSTNAME</code>, <code>NEO4J_PORT</code>, <code>NEO4J_USERNAME</code> and <code>NEO4J_PASSWORD</code>.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/cypher-builder.html"><span>Previous</span><strong>Cypher builder</strong></a>

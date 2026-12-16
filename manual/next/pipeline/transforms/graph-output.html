@@ -3396,6 +3396,27 @@ statements based on your configuration.</p>
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has these pipelines with a Graph output transform:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>graph-databases/vector-search-load.hpl</code> writes five <code>Doc</code> nodes and their topics with the graph model <code>vector-docs</code>, with a vector in <code>Doc.embedding</code> and in <code>ABOUT.embedding</code>, to the connection <code>demo-neo4j</code>. <code>graph-databases/vector-search.hwf</code> runs it, see <a href="graph-vector-search.html" class="xref page">Graph vector search</a>.</p>
+</li>
+<li>
+<p><code>graph-databases/social-network-memgraph.hpl</code> writes four people and the companies they work at with the graph model <code>social-network</code> to Memgraph, see <a href="cypher-builder.html" class="xref page">Cypher builder</a>.</p>
+</li>
+<li>
+<p><code>graph-databases/graph-csv-export.hpl</code> uses <strong>Return graph data?</strong> to build a graph per row without a database, and turns the graphs into CSV files and rows, see <a href="generate-graph-csvs.html" class="xref page">Generate graph CSVs</a> and <a href="split-graph.html" class="xref page">Split graph</a>.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/google-sheets-output.html"><span>Previous</span><strong>Google Sheets output</strong></a>

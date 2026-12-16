@@ -3341,6 +3341,15 @@ A property is mandatory for a label when every node with that label has it, what
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>graph-databases/get-graph-schema.hpl</code>, which reads the schema of the Memgraph database of the connection <code>demo-memgraph</code> and writes a row per property to the log.
+After <code>graph-databases/social-network-memgraph.hpl</code>, that is <code>id</code> and <code>name</code> of <code>Person</code>, <code>code</code> and <code>name</code> of <code>Company</code>, and a row for the relationship <code>WORKS_AT</code> from <code>Person</code> to <code>Company</code>. The connection <code>demo-memgraph</code> takes its server from the variables <code>MEMGRAPH_HOSTNAME</code> and <code>MEMGRAPH_PORT</code>.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/get-graph-logging-info.html"><span>Previous</span><strong>Get graph logging info</strong></a>

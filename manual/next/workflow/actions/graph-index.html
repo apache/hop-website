@@ -3346,6 +3346,15 @@ On Neo4j and Apache AGE the action creates with <code>IF NOT EXISTS</code> and d
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>graph-databases/vector-search.hwf</code>, which drops the vector indexes <code>doc_embeddings</code> on <code>Doc.embedding</code> and <code>about_embeddings</code> on the relationship <code>ABOUT.embedding</code>, and then creates them again with 3 dimensions and cosine similarity, on the graph database connection <code>demo-neo4j</code>.
+The drop is followed whatever its result, so the workflow also runs when the indexes don&#8217;t exist yet. The connection <code>demo-neo4j</code> takes its server and login from the variables <code>NEO4J_HOSTNAME</code>, <code>NEO4J_PORT</code>, <code>NEO4J_USERNAME</code> and <code>NEO4J_PASSWORD</code>.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/workflow/actions/graph-constraint.html"><span>Previous</span><strong>Graph constraint</strong></a>

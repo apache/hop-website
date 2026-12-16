@@ -3271,6 +3271,15 @@ Because of this you can consider using a Sort transform to force uniqueness befo
 </table>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>graph-databases/graph-csv-export.hpl</code>, which needs no database.
+A Graph output transform with <strong>Return graph data?</strong> builds a graph per row of people and the companies they work at, and Generate graph CSVs writes them to <code>${java.io.tmpdir}/hop-samples-graph-csv/import</code>: a file for the <code>Person</code> nodes, one for the <code>Company</code> nodes and one for the <code>WORKS_AT</code> relationships, with every node once.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/fuzzymatch.html"><span>Previous</span><strong>Fuzzy match</strong></a>

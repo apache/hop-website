@@ -3397,6 +3397,15 @@ It is read-only; change the operations to change the Cypher.</p>
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>graph-databases/social-network-memgraph.hpl</code>, which writes four people and the companies they work at to Memgraph with a Graph output transform.
+A Cypher builder transform then matches the <code>Person</code> nodes and their <code>WORKS_AT</code> relationships, and returns the name of every company with its number of employees, such as <code>Acme Corporation</code> with 2. The connection <code>demo-memgraph</code> takes its server from the variables <code>MEMGRAPH_HOSTNAME</code> and <code>MEMGRAPH_PORT</code>.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/csvinput.html"><span>Previous</span><strong>CSV file input</strong></a>

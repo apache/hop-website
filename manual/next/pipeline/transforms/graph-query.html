@@ -3289,6 +3289,27 @@ With retries configured, a retry runs the whole statement again and applies thos
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has these pipelines with a Graph query transform. The connection <code>demo</code> takes its server and login from the variables <code>NEO4J_HOSTNAME</code>, <code>NEO4J_PORT</code>, <code>NEO4J_USERNAME</code> and <code>NEO4J_PASSWORD</code>.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>neo4j/neo4j-cypher-unwind-simple.hpl</code> sends its two rows in one <code>UNWIND</code> statement, which merges an <code>Event</code> node per row and connects it to the <code>Year</code> node of its year.</p>
+</li>
+<li>
+<p><code>neo4j/neo4j-cypher-complex-returns.hpl</code> returns, for every <code>Customer</code> node, the node, a map and a list. Run <code>neo4j/neo4j-output-parallel-load.hpl</code> first to have customers, see <a href="cypher-output.html" class="xref page">Cypher output</a>.</p>
+</li>
+<li>
+<p><code>neo4j/cleanup-remove-all-nodes.hpl</code> and <code>neo4j/cleanup-remove-all-relationships.hpl</code> count the nodes or relationships, and delete them in batches of the parameter <code>BATCH_SIZE</code>, 1000 by default.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/graph-output.html"><span>Previous</span><strong>Graph output</strong></a>

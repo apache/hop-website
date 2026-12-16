@@ -3259,6 +3259,15 @@ Check the <a href="../../hop-gui/perspective-graph-logging.html" class="xref pag
 </table>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>graph-databases/graph-logging.hwf</code>, which sets <code>HOP_GRAPH_LOGGING_CONNECTION</code> to <code>demo-neo4j</code> and runs <code>graph-databases/graph-logging-info.hpl</code> twice.
+In that pipeline Get graph logging info reads the dates of the previous successful execution and of the previous execution of the pipeline <code>graph-logging-info</code>. They are empty at the first run, and the start of the first run at the second. The connection <code>demo-neo4j</code> takes its server and login from the variables <code>NEO4J_HOSTNAME</code>, <code>NEO4J_PORT</code>, <code>NEO4J_USERNAME</code> and <code>NEO4J_PASSWORD</code>.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/getfilesrowcount.html"><span>Previous</span><strong>Get files rowcount</strong></a>
