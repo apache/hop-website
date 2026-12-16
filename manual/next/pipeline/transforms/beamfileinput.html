@@ -3287,6 +3287,27 @@ See <a href="../formatting-values.html" class="xref page">Formatting numbers and
 </table>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has these pipelines with a Beam file input transform. The <code>Direct</code> pipeline run configuration sets <code>DATA_INPUT</code> and <code>STATE_INPUT</code> to the files in <code>beam/input</code>, and <code>DATA_OUTPUT</code> to the folder <code>beam/output</code>, see <a href="../beam/running-the-beam-samples.html" class="xref page">Running the Apache Beam samples</a>.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>beam/pipelines/input-process-output.hpl</code> reads <code>beam/input/customers-noheader-1k.txt</code> with the file definition <code>Customers</code>, keeps the 19 customers from California, and writes their <code>id</code>, <code>First name</code>, <code>Last name</code>, <code>city</code> and <code>state</code>. The workflow <code>beam/workflows/input-process-output.hwf</code> runs it with the <code>Direct</code> run configuration.</p>
+</li>
+<li>
+<p><code>beam/pipelines/switch-case.hpl</code> reads the same file and, with a Switch / case transform, adds a comment to the customers from California, Florida and New York, and <code>no comment.</code> to the others.</p>
+</li>
+<li>
+<p><code>beam/pipelines/complex.hpl</code> also reads <code>beam/input/state-data.txt</code> with the file definition <code>State population data</code>, and adds the population of each state and the number of customers per state to every customer.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/beamsplunkoutput.html"><span>Previous</span><strong>Beam Splunk output</strong></a>

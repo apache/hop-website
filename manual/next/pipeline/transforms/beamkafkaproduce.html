@@ -3302,6 +3302,15 @@ Here are some options you need to set to make this work on a Confluent Cloud Kaf
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>beam/pipelines/kafka-aggregation-pipeline.hpl</code>, which writes to the topic <code>hop-out</code> of the Kafka server at <code>localhost:9092</code> one message per name for every window of 15 seconds, with the name as the key and the count as JSON, such as <code>{"data":[{"name":"toni","nameCount":3}]}</code>.
+It counts the names of the messages it reads from the topic <code>hop-in</code>, see <a href="beamkafkaconsume.html" class="xref page">Beam Kafka consume</a>.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/beamkafkaconsume.html"><span>Previous</span><strong>Beam Kafka consume</strong></a>

@@ -3308,6 +3308,27 @@ See <a href="../formatting-values.html" class="xref page">Formatting numbers and
 </table>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has these pipelines with a Beam file output transform. The <code>Direct</code> pipeline run configuration sets <code>DATA_INPUT</code> and <code>STATE_INPUT</code> to the files in <code>beam/input</code>, and <code>DATA_OUTPUT</code> to the folder <code>beam/output</code>, see <a href="../beam/running-the-beam-samples.html" class="xref page">Running the Apache Beam samples</a>.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>beam/pipelines/input-process-output.hpl</code>, <code>beam/pipelines/switch-case.hpl</code> and <code>beam/pipelines/complex.hpl</code> write their rows to CSV files in <code>beam/output</code>. Each writes several files, with the file prefix and a number, such as <code>input-process-output-00000-of-00005.csv</code>.</p>
+</li>
+<li>
+<p><code>beam/pipelines/generate-synthetic-data.hpl</code> writes 100 million rows of random values to files without an extension.</p>
+</li>
+<li>
+<p><code>beam/pipelines/unbounded-synthetic-data.hpl</code> writes with <strong>Windowed writes?</strong>, so it writes files for each window of 60 seconds, with the start and end of the window in the file names.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/beamfileinput.html"><span>Previous</span><strong>Beam file input</strong></a>
