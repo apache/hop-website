@@ -3254,6 +3254,16 @@ Note: This name has to be unique in a single pipeline.</p></td>
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>transforms/avro-file-input.hpl</code>, which reads the Avro file <code>userdata1.avro</code> of the Hop integration tests from GitHub, so it needs internet access.
+A Row generator gives the file URL 10 times, and the file is read once per row: 10,000 records of 1,000 people.
+An Avro decode transform turns the records into fields.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/avro-encode.html"><span>Previous</span><strong>Avro encode</strong></a>

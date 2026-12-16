@@ -3352,6 +3352,16 @@ Every filter has to match.</p>
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>transforms/vector-store-search.hpl</code>, which searches the collection <code>hop_samples</code> for the 2 nearest chunks of three vectors.
+The second and third queries filter on the field <code>category</code>: <code>a</code> gives the two chunks of category <code>a</code>, and <code>z</code> matches no chunk, so that query gives one row with empty result fields.
+Run <code>transforms/vector-store-upsert.hpl</code> first to fill the collection, see <a href="vector-store-upsert.html" class="xref page">Vector store upsert</a>. The samples use the connection <code>demo-qdrant</code> of the samples project, a Qdrant server on <code>localhost</code>, port 6333.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/vcardoutput.html"><span>Previous</span><strong>vCard Output</strong></a>

@@ -3496,6 +3496,33 @@ In <code>KEY_VALUE</code> mode, <strong>Key field</strong> / <strong>Hash key fi
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has these pipelines with a Redis Output transform, which all write the Data grid row of <code>bob</code>. The samples use a Redis connection called <code>localhost_standalone</code>, which the samples project doesn&#8217;t have: create it first, see <a href="../../metadata-types/redis/redis-connection.html" class="xref page">Redis Connection</a>.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>transforms/output/redis-output-string.hpl</code> writes a JSON document to the string <code>bob</code>, for 30 seconds.</p>
+</li>
+<li>
+<p><code>transforms/output/redis-output-hash.hpl</code> writes the age <code>12</code> to the field <code>age</code> of the hash <code>bob</code>, for 30 seconds.</p>
+</li>
+<li>
+<p><code>transforms/output/redis-output-list.hpl</code> adds the age <code>12</code> at the end of the list <code>bob</code>, for 30 seconds.</p>
+</li>
+<li>
+<p><code>transforms/output/redis-output-set.hpl</code> adds the age <code>12</code> to the set <code>bob</code>, for 10 seconds.</p>
+</li>
+<li>
+<p><code>transforms/output/redis-output-stream.hpl</code> uses the write mode <code>STREAM_FIELDS</code> to write four fields to four keys, without expiry: the name to the set <code>name_key</code>, the age to the list <code>age_key</code>, the type to the field <code>no_name</code> of the hash <code>type_key</code>, and the JSON document to the string <code>json_key</code>.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/redis-input.html"><span>Previous</span><strong>Redis Input</strong></a>

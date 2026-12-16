@@ -3372,6 +3372,15 @@ Lineage has to be enabled in Hop for any of this to be delivered: <code>HOP_LINE
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>actions/requires-setup/dbt.hwf</code>, which runs <code>dbt run</code> and then <code>dbt test</code> with the target <code>dev</code> for the dbt project definition <code>dbt-project</code>, and writes a line to the log when both succeed.
+The samples project doesn&#8217;t have that definition: install dbt with an adapter for your database, and create a dbt project definition called <code>dbt-project</code> that points to your dbt project first, see <a href="../../metadata-types/dbt-project.html" class="xref page">dbt Project</a>.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/workflow/actions/databricks-job-wait.html"><span>Previous</span><strong>Databricks job wait</strong></a>

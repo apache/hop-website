@@ -3331,6 +3331,15 @@
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>transforms/input/redis-input-multi-structure.hpl</code>, which reads the set <code>name_key</code>, the list <code>age_key</code>, the field <code>no_name</code> of the hash <code>type_key</code> and the string <code>json_key</code>, and writes them to the log.
+Run <code>transforms/output/redis-output-stream.hpl</code> first to write these keys, see <a href="redis-output.html" class="xref page">Redis Output</a>. The samples use a Redis connection called <code>localhost_standalone</code>, which the samples project doesn&#8217;t have: create it first, see <a href="../../metadata-types/redis/redis-connection.html" class="xref page">Redis Connection</a>.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/redshift-bulkloader.html"><span>Previous</span><strong>Redshift Bulk Loader</strong></a>

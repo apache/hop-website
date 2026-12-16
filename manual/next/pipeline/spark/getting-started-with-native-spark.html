@@ -4182,6 +4182,10 @@ For Iceberg <strong>TABLE</strong> mode, create a <a href="../../metadata-types/
 </tr>
 </tbody>
 </table>
+<div class="paragraph">
+<p>Filter Rows, Switch/Case, Dummy, and the transforms that add or change fields row by row, such as Select Values and Calculator, run on Spark too when their settings allow it.
+See <a href="../pipeline-run-configurations/native-spark-pipeline-engine.html#column-operations-on-native-spark" class="xref page">Column operations as Spark expressions</a>.</p>
+</div>
 <div class="admonitionblock tip">
 <table>
 <tr>
@@ -4198,7 +4202,7 @@ When a chain of Join / Filter / Calculator transforms exists only to express ana
 <div class="sect2">
 <h3 id="_generic_mappartitions_transforms"><a class="link" href="#_generic_mappartitions_transforms">Generic mapPartitions transforms</a></h3>
 <div class="paragraph">
-<p>Most other transforms — Filter Rows, Switch/Case, Stream Lookup, Calculator, Select Values, Dummy, classic file transforms, Excel, and many plugins — run inside <code>mapPartitions</code>:</p>
+<p>Most other transforms — Stream Lookup, classic file transforms, Excel, and many plugins — run inside <code>mapPartitions</code>:</p>
 </div>
 <div class="olist arabic">
 <ol class="arabic">

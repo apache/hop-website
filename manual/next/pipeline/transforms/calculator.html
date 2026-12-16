@@ -3126,15 +3126,15 @@
     Single Threaded
     <span class="visually-hidden">supported</span>
   </li>
-  <li class="engine engine--supported" data-engine="native-spark">
+  <li class="engine engine--native" data-engine="native-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+      <path d="M1 6.4 3.4 9 8 3.2M5.2 8.6 6.2 9.8 11 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
       
-      <path d="M2 6.4 4.6 9 10 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
       
       
     </svg>
     Native Spark
-    <span class="visually-hidden">supported</span>
+    <span class="visually-hidden">native implementation</span>
   </li>
   <li class="engine engine--supported" data-engine="beam-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
@@ -3902,6 +3902,93 @@ You can use this transform with ETL Metadata Injection to pass metadata to your 
 </div>
 <div class="paragraph">
 <p>Use the values in the column "Function (Metadata Injection view)" from the table above to specify the operation (Calculation type) applied to the fields.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_native_spark"><a class="link" href="#_native_spark">Native Spark</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>On the native Spark engine, the calculations of one Calculator run in two ways side by side, both with the results of the local engine apart from the differences below.</p>
+</div>
+<div class="paragraph">
+<p>These run as Spark expressions:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Numbers</strong>: A + B, A + B + C, A - B, ABS, CEIL, FLOOR and the remainder. For an Integer or Number as field A also A * B, A / B, A * A, SQRT, the percentages, A + B * C, ROUND( A ) and STDROUND( A ), and for a Number SQRT( A*A + B*B ).</p>
+</li>
+<li>
+<p><strong>Dates</strong>: the parts of a date except the week of the year, whose first day depends on the locale (the ISO8601 week does run as a Spark expression), adding seconds, minutes, hours, days and months, the differences between two dates, removing the time, and the first and last day of the month.</p>
+</li>
+<li>
+<p><strong>Text</strong>: uppercase, lowercase, capital first letters, removing CR, LF, CRLF and TAB, only digits, without digits, the length, and A + B with a String as field A.</p>
+</li>
+<li>
+<p>A constant, a copy of a field and NVL.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>These run Hop&#8217;s own code in a Spark function, one function for all of them where possible:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The other calculations, such as ROUND( A, B ), Soundex, Base64, URL encoding, the Levenshtein distance and the working days between two dates.</p>
+</li>
+<li>
+<p>The multiplications, divisions, percentages, roots and roundings of a BigNumber.</p>
+</li>
+<li>
+<p>A calculation from the first list with a field of a type Spark would convert in another way, such as a String in a multiplication.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The whole Calculator runs as a Hop transform on every partition when it has:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A calculation that reads a file: the checksums, the content in binary, the check of an XML file and the encoding.</p>
+</li>
+<li>
+<p>ROUND_CUSTOM or the variable substitution.</p>
+</li>
+<li>
+<p>A calculation that uses the BigNumber result of an earlier calculation, not counting constants. Hop can work with other decimals there than the 18 of a Spark decimal. It does run on Spark when both calculations only copy, add or subtract BigNumbers and Integers, or take their NVL, CEIL, FLOOR or ABS.</p>
+</li>
+<li>
+<p>A date field or result, while the time zone of the Spark session has other rules than that of Hop.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>To keep the rest on Spark, put a calculation that reads a file, ROUND_CUSTOM or the variable substitution in a Calculator of its own.</p>
+</div>
+<div class="paragraph">
+<p>The <a href="../pipeline-run-configurations/native-spark-pipeline-engine.html#column-operations-on-native-spark" class="xref page">rules for every column operation</a> apply too, such as those for error hops.</p>
+</div>
+<div class="paragraph">
+<p>Four differences with the local engine:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>An Integer calculation with a result outside the range of an Integer stops the pipeline; the local engine goes on with a wrong number.</p>
+</li>
+<li>
+<p>A day or month added to a date that ends in the hour a change to or from summer time skips or repeats can be an hour or two off: a day after March 30 at 2:30 in Brussels is 3:30 on Spark and 1:30 on the local engine.</p>
+</li>
+<li>
+<p>With dates before October 15, 1582, the day of the week, the day of the year and the difference between two dates can be different: Spark uses the Gregorian calendar for them, the local engine the Julian calendar.</p>
+</li>
+<li>
+<p>A calculation with a Date as result stops the pipeline when that date is more than about 290,000 years away, such as the square of a large BigNumber as a Date.</p>
+</li>
+</ul>
 </div>
 </div>
 </div>

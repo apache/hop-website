@@ -3898,7 +3898,7 @@ Spark brings the rows to that one partition with a shuffle, so the transforms be
 </div>
 </div>
 <div class="sect3">
-<h4 id="_column_operations_as_spark_expressions"><a class="link" href="#_column_operations_as_spark_expressions">Column operations as Spark expressions</a></h4>
+<h4 id="column-operations-on-native-spark"><a class="link" href="#column-operations-on-native-spark">Column operations as Spark expressions</a></h4>
 <div class="paragraph">
 <p>The transforms that add or change fields row by row don&#8217;t run as a Hop transform on the partitions but as Spark column expressions, which Spark optimizes, generates code for and runs on its columns.
 They give the same rows as the Hop transform.
@@ -3958,6 +3958,10 @@ The log tells which: <code>Handled transform '&#8230;&#8203;' natively</code> or
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Regex evaluation</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Spark&#8217;s <code>regexp_like</code>, for the result field without capture groups</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Calculator</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a Spark expression per calculation, or Hop&#8217;s own code for it in a Spark function; a calculation that reads a file, a custom rounding, a variable substitution and some calculations on the BigNumber result of another keep the whole transform Hop, see <a href="../transforms/calculator.html#_native_spark" class="xref page">Calculator</a></p></td>
 </tr>
 </tbody>
 </table>

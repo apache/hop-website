@@ -3227,6 +3227,15 @@ For more information on CQL, see <a href="https://docs.datastax.com/en/cql-oss/3
 </table>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>transforms/cassandra-input.hpl</code>, which reads all the rows of the table <code>customers</code> with <code>SELECT * FROM customers</code>.
+Run <code>transforms/cassandra-output.hpl</code> first to create and fill the table, see <a href="cassandra-output.html" class="xref page">Cassandra Output</a>. Both samples use a Cassandra connection called <code>cassandra</code>, which the samples project doesn&#8217;t have: create it first, with the keyspace to use, see <a href="../../metadata-types/cassandra/cassandra-connection.html" class="xref page">Cassandra Connection</a>.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/calculator.html"><span>Previous</span><strong>Calculator</strong></a>

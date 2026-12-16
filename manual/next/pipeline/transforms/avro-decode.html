@@ -3291,6 +3291,24 @@ Its schema is the one on the record, and that schema can differ from one row to 
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has these pipelines with an Avro decode transform:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>transforms/avro-encode-decode-basic.hpl</code> reads the fields <code>id_avro</code>, <code>foo_avro</code> and <code>bar_avro</code> from the Avro Record field <code>avro</code> that an Avro encode transform builds for two Data grid rows, see <a href="avro-encode.html" class="xref page">Avro encode</a>.</p>
+</li>
+<li>
+<p><code>transforms/avro-file-input.hpl</code> turns the Avro records of an Avro file into fields such as <code>first_name</code>, <code>country</code> and <code>salary</code>, see <a href="avro-file-input.html" class="xref page">Avro file input</a>.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/apache-tika.html"><span>Previous</span><strong>Apache Tika</strong></a>

@@ -3386,6 +3386,15 @@ On those engines the transform stops with an error when the option is on. Delete
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>transforms/vector-store-upsert.hpl</code>, which writes three chunks of two documents, with a vector of 3 dimensions and the metadata fields <code>category</code> and <code>year</code>, to the collection <code>hop_samples</code>.
+The transform creates the collection when it doesn&#8217;t exist, and deletes the chunks of a document before it writes them again. The samples use the connection <code>demo-qdrant</code> of the samples project, a Qdrant server on <code>localhost</code>, port 6333.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/vector-store-search.html"><span>Previous</span><strong>Vector store search</strong></a>

@@ -3957,6 +3957,50 @@ Reading ignores case, so a format like <code>Yes/yes</code> could never tell tru
 </div>
 </div>
 <div class="sect1">
+<h2 id="trimming"><a class="link" href="#trimming">Trimming</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Many field tables have a <strong>Trim type</strong> column: <code>none</code>, <code>left</code>, <code>right</code> or <code>both</code>.
+It removes spaces from the start, the end, or both ends of a String value.
+Every transform with that column removes the same characters:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>space, tab, line feed, carriage return, form feed and line tabulation (U+000B)</p>
+</li>
+<li>
+<p>the information separators U+001C to U+001F</p>
+</li>
+<li>
+<p>the Unicode spaces, the no-break spaces included: U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F and U+3000</p>
+</li>
+<li>
+<p>the line separator U+2028 and the paragraph separator U+2029</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Other control characters stay, for example NUL (U+0000), ESC (U+001B) or the zero width space (U+200B).
+Trimming only removes characters at the start or the end of the value, never between other characters.</p>
+</div>
+<div class="paragraph">
+<p>Some functions follow other rules:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>In the <a href="transforms/javascript.html" class="xref page">JavaScript</a> transform, <code>trim()</code> removes the characters above, but <code>ltrim()</code> and <code>rtrim()</code> only remove space, tab, line feed, carriage return, form feed and line tabulation.
+They keep the no-break spaces and the information separators.</p>
+</li>
+<li>
+<p>The <code>TRIM</code> function of the <a href="transforms/formula.html" class="xref page">Formula</a> and <a href="transforms/openformula.html" class="xref page">OpenFormula</a> transforms follows spreadsheet rules: it also turns a run of spaces between words into one space (in OpenFormula, a run of any white space).</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
 <h2 id="_rounding"><a class="link" href="#_rounding">Rounding</a></h2>
 <div class="sectionbody">
 <div class="sect2">

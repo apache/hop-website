@@ -3272,6 +3272,16 @@ This option has no effect if Update table meta data is selected.</p></td>
 </table>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>transforms/cassandra-output.hpl</code>, which writes two Data grid rows, <code>1 alice</code> and <code>2 bob</code>, to the table <code>customers</code>, with <code>id</code> as the key.
+The transform creates the table when it doesn&#8217;t exist.
+<a href="cassandra-input.html" class="xref page">Cassandra Input</a> reads them back. Both samples use a Cassandra connection called <code>cassandra</code>, which the samples project doesn&#8217;t have: create it first, with the keyspace to use, see <a href="../../metadata-types/cassandra/cassandra-connection.html" class="xref page">Cassandra Connection</a>.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/cassandra-input.html"><span>Previous</span><strong>Cassandra Input</strong></a>

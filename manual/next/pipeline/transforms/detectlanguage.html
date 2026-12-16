@@ -3300,6 +3300,16 @@ Because the language models are large, the plugin is around 100MB in size.</p>
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>transforms/detectlanguage.hpl</code>, which detects the language of 75 sentences, one per language, and compares it with the language the sentence was written in.
+The rows where both are the same go to <code>detectlanguage_pass.csv</code>, the others to <code>detectlanguage_fail.csv</code>.
+These are relative file names, so the files end up in the folder Hop was started from.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/detectemptystream.html"><span>Previous</span><strong>Detect Empty Stream</strong></a>

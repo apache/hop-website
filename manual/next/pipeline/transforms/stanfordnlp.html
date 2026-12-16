@@ -3215,7 +3215,8 @@ Download the following two jars and drop them in the <code>plugins/transforms/st
 <i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
-The language models are not distributed either: pick the model for your language and drop it in the same <code>plugins/transforms/stanfordnlp/lib</code> folder.<br>
+The language models are not distributed either: pick the model for your language and drop it in the same <code>plugins/transforms/stanfordnlp/lib</code> folder.
+For English, that is <a href="https://repo1.maven.org/maven2/edu/stanford/nlp/stanford-corenlp/4.5.10/stanford-corenlp-4.5.10-models.jar" rel="noopener" target="_blank">stanford-corenlp 4.5.10 models</a>: the English Model below doesn&#8217;t have the default part-of-speech tagger the transform uses.<br>
 <br>
 - <a href="https://repo1.maven.org/maven2/edu/stanford/nlp/stanford-corenlp/4.5.10/stanford-corenlp-4.5.10-models-arabic.jar" rel="noopener" target="_blank">Arabic Model</a><br>
 - <a href="https://repo1.maven.org/maven2/edu/stanford/nlp/stanford-corenlp/4.5.10/stanford-corenlp-4.5.10-models-chinese.jar" rel="noopener" target="_blank">Chinese Model</a><br>
@@ -3228,6 +3229,17 @@ The language models are not distributed either: pick the model for your language
 </td>
 </tr>
 </table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>transforms/stanfordnlp.hpl</code>, which splits a paragraph of five sentences into sentences.
+It writes a row per sentence, with its position, its numbers of characters and words, its part-of-speech tags and the number of words per tag, to <code>stanfordnlp.csv</code>.
+That is a relative file name, so the file ends up in the folder Hop was started from.
+Install Stanford CoreNLP and the English models first, see <a href="#_installation">Installation</a>.</p>
 </div>
 </div>
 </div>
