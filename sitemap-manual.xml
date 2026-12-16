@@ -1255,6 +1255,12 @@
 <loc>https://hop.apache.org/manual/next/pipeline/transforms/mongodboutput.html</loc>
 </url>
 <url>
+<loc>https://hop.apache.org/manual/next/pipeline/transforms/mqttpublisher.html</loc>
+</url>
+<url>
+<loc>https://hop.apache.org/manual/next/pipeline/transforms/mqttsubscriber.html</loc>
+</url>
+<url>
 <loc>https://hop.apache.org/manual/next/pipeline/transforms/mssqlbulkloader.html</loc>
 </url>
 <url>

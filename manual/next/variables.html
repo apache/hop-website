@@ -1168,6 +1168,14 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../manual/next/pipeline/transforms/mqttpublisher.html">MQTT Publisher</a>
+    
+  </li>
+  <li class="doc-nav__item">
+    <a href="../../manual/next/pipeline/transforms/mqttsubscriber.html">MQTT Subscriber</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../manual/next/pipeline/transforms/multi-mapping.html">Multi Mapping</a>
     
   </li>
@@ -3435,7 +3443,10 @@ You can set your own with <code>-D</code> options in <code>HOP_OPTIONS</code>, o
 <div class="paragraph">
 <p>You can also add your own system variables in the <code>System variables</code> tab of the configuration perspective.
 They are available as variables in every pipeline and workflow, and Hop also sets them as Java system properties when it starts, unless a property with the same name was already set with <code>-D</code>.
-Inside pipelines and workflows, <code>${MY_SYSTEM_VARIABLE}</code> still resolves to the value from this tab.</p>
+Inside pipelines and workflows, <code>${MY_SYSTEM_VARIABLE}</code> resolves to the value from this tab, unless you set the same name to a non-empty value with <code>-D</code>: then the <code>-D</code> value wins.
+The Hop scripts pass some environment variables on with <code>-D</code>, for example <code>HOP_PASSWORD_ENCODER_PLUGIN</code> and <code>HOP_AES_ENCODER_KEY</code>, so these also win over the value from this tab.
+If you change such a variable in this tab, the new value only lasts until you reload the project or restart Hop.
+Variables of a project or an environment win over both.</p>
 </div>
 <div class="imageblock">
 <div class="content">
