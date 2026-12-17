@@ -3135,11 +3135,17 @@ On Windows, this is <code>hop-server.bat</code>, on Mac and Linux, run <code>./h
 <div class="content">
 <div class="listingblock">
 <div class="content">
-<div class="code-lang" data-pagefind-ignore>bash</div><pre class="highlightjs highlight is-highlighted"><code class="language-bash hljs" data-lang="bash">Usage: &lt;main class&gt; [-ahV] [-gs] [-e=&lt;environmentOption&gt;] [-<span class="hljs-built_in">id</span>=&lt;<span class="hljs-built_in">id</span>&gt;]
+<div class="code-lang" data-pagefind-ignore>bash</div><pre class="highlightjs highlight is-highlighted"><code class="language-bash hljs" data-lang="bash">Usage: &lt;main class&gt; [-ahV] [-gs] [-ime] [-e=&lt;environmentOption&gt;] [-<span class="hljs-built_in">id</span>=&lt;<span class="hljs-built_in">id</span>&gt;]
                     [-j=&lt;projectOption&gt;] [-l=&lt;level&gt;] [-n=&lt;serverName&gt;]
-                    [-p=&lt;password&gt;] [-ps=&lt;pipelineName&gt;] [-u=&lt;username&gt;]
-                    [-ws=&lt;workflowName&gt;] [-s=&lt;systemProperties&gt;[,
-                    &lt;systemProperties&gt;...]]... [&lt;parameters&gt;...]
+                    [-p=&lt;password&gt;] [-ps=&lt;pipelineName&gt;]
+                    [-ss=&lt;systemPropertiesSeparator&gt;] [-swt=&lt;shutdownTimeout&gt;]
+                    [-u=&lt;username&gt;] [-ws=&lt;workflowName&gt;]
+                    [-xs=&lt;crossSitePolicy&gt;]
+                    [--environment-conf-files=&lt;environmentConfigFiles&gt;[,
+                    &lt;environmentConfigFiles&gt;...]]...
+                    [--environments=&lt;environments&gt;[,&lt;environments&gt;...]]...
+                    [-pl=&lt;projectLocations&gt;[,&lt;projectLocations&gt;...]]...
+                    [-s=&lt;systemProperties&gt;]... [&lt;parameters&gt;...]
 Run a Hop server
       [&lt;parameters&gt;...]   One XML configuration file or a hostname and port
   -a, --auth              Does the Hop web server have authentication enabled
@@ -3162,8 +3168,13 @@ Run a Hop server
   -ps, --pipeline-status=&lt;pipelineName&gt;
                           List the status of the pipeline with this name (also
                             specify the -<span class="hljs-built_in">id</span> option)
-  -s, --system-properties=&lt;systemProperties&gt;[,&lt;systemProperties&gt;...]
-                          A comma separated list of KEY=VALUE pairs
+  -s, --system-properties=&lt;systemProperties&gt;
+                          A list of KEY=VALUE pairs (default separator: comma).
+                            For values containing the separator, wrap <span class="hljs-keyword">in</span> double
+                            quotes, e.g. -s <span class="hljs-string">&#x27;key1=&quot;value1,value2&quot;&#x27;</span>
+      -ss, --system-properties-separator=&lt;systemPropertiesSeparator&gt;
+                          The separator between the KEY=VALUE pairs of
+                            --system-properties (default is ,)
   -u, --userName=&lt;username&gt;
                           The server user name.  Required <span class="hljs-keyword">for</span> administrative
                             operations only, not <span class="hljs-keyword">for</span> starting the server.
@@ -3223,8 +3234,14 @@ Required for administrative operations only, not for starting the server.</p></t
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">-s</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">--system-properties</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Manually set system environment variables.
-Specify a comma separated list of KEY=VALUE pairs.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Set Java system properties before the server starts.
+Specify a comma separated list of KEY=VALUE pairs.
+A value with a comma goes between double quotes, see the <a href="../hop-run/index.html#_system_property_examples" class="xref page">examples</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-ss</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">--system-properties-separator</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The separator between the KEY=VALUE pairs of <code>--system-properties</code> (default is ",").</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">-e</p></td>

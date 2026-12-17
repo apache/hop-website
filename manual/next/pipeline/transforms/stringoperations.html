@@ -3178,7 +3178,7 @@
 <div class="ulist">
 <ul>
 <li>
-<p>Trim (remove leading and/or trailing spaces).</p>
+<p>Trim (remove leading and/or trailing spaces, or other characters you choose).</p>
 </li>
 <li>
 <p>Convert to upper or lowercase.</p>
@@ -3233,6 +3233,41 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">Trim type</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Designate the trim type: none, left, right, or both.
 See <a href="../formatting-values.html#trimming" class="xref page">Trimming</a> for the characters that are removed.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Trim characters</p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Which characters the trim removes:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>whitespace</code> (the default): the characters every Hop trim removes, listed in <a href="../formatting-values.html#trimming" class="xref page">Trimming</a>.</p>
+</li>
+<li>
+<p><code>spaces only</code>: only the space character (U+0020).
+Tabs, line breaks and no-break spaces stay.</p>
+</li>
+<li>
+<p><code>whitespace without control characters</code>: the whitespace characters except the control characters.
+Space, the no-break spaces, the other Unicode spaces and the line and paragraph separators (U+2028, U+2029) are removed; tab, line feed, carriage return, form feed, line tabulation and the information separators U+001C to U+001F stay.</p>
+</li>
+<li>
+<p><code>custom characters</code>: the characters in <strong>Characters to trim</strong>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Transforms saved before this option existed trim <code>whitespace</code>.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Characters to trim</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">With <code>custom characters</code>: every character to remove from the start and the end of the value, typed one after the other.
+For example <code>0</code> removes leading zeros with trim type <code>left</code>, and <code>"'</code> removes double and single quotes.
+Order does not matter: with trim type <code>both</code>, <code>#-</code> turns <code>#-#abc-#</code> into <code>abc</code>.
+Variables are resolved.
+When the list is empty, nothing is trimmed.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Lower/Upper</p></td>
@@ -3306,6 +3341,17 @@ You can use this transform with ETL Metadata Injection to pass metadata to your 
 1 = left<br>
 2 = right<br>
 3 = both</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Trim characters</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">WHITESPACE<br>
+SPACES<br>
+WHITESPACE_NO_CONTROL<br>
+CUSTOM</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Characters to trim</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The characters to trim with <code>CUSTOM</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Lower/Upper</p></td>

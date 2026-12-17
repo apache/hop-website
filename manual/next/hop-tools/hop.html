@@ -3127,11 +3127,11 @@ The command list depends on the plugins in your installation; the sample below i
 <div class="code-lang" data-pagefind-ignore>bash</div><pre class="highlightjs highlight is-highlighted"><code class="language-bash hljs" data-lang="bash">$ ./hop <span class="hljs-built_in">help</span>
 Usage: hop [-hV] [--dev-debug] [--dev-debug-wait] [-ime]
            [-e=&lt;environmentOption&gt;] [-j=&lt;projectOption&gt;]
+           [-ss=&lt;systemPropertiesSeparator&gt;]
            [--environment-conf-files=&lt;environmentConfigFiles&gt;[,
            &lt;environmentConfigFiles&gt;...]]... [--environments=&lt;environments&gt;[,
            &lt;environments&gt;...]]... [-pl=&lt;projectLocations&gt;[,
-           &lt;projectLocations&gt;...]]... [-s=&lt;systemProperties&gt;[,
-           &lt;systemProperties&gt;...]]... [COMMAND]
+           &lt;projectLocations&gt;...]]... [-s=&lt;systemProperties&gt;]... [COMMAND]
       --dev-debug         Allow a Hop developer to debug remotely
       --dev-debug-wait    Allow a Hop developer to debug remotely. The script
                             will <span class="hljs-built_in">wait</span> <span class="hljs-keyword">until</span> a debugging session is <span class="hljs-built_in">set</span> up.
@@ -3153,8 +3153,13 @@ Usage: hop [-hV] [--dev-debug] [--dev-debug-wait] [-ime]
       -pl, --project-locations=&lt;projectLocations&gt;[,&lt;projectLocations&gt;...]
                           Comma-separated list of project locations
                             (name=location or archive files)
-  -s, --system-properties=&lt;systemProperties&gt;[,&lt;systemProperties&gt;...]
-                          A comma separated list of KEY=VALUE pairs
+  -s, --system-properties=&lt;systemProperties&gt;
+                          A list of KEY=VALUE pairs (default separator: comma).
+                            For values containing the separator, wrap <span class="hljs-keyword">in</span> double
+                            quotes, e.g. -s <span class="hljs-string">&#x27;key1=&quot;value1,value2&quot;&#x27;</span>
+      -ss, --system-properties-separator=&lt;systemPropertiesSeparator&gt;
+                          The separator between the KEY=VALUE pairs of
+                            --system-properties (default is ,)
   -V, --version           Print version information and <span class="hljs-built_in">exit</span>.
 Commands:
   <span class="hljs-built_in">help</span>          Display <span class="hljs-built_in">help</span> information about the specified <span class="hljs-built_in">command</span>.
@@ -3356,7 +3361,12 @@ Commands:
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>-s</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>--system-properties</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">A comma separated list of KEY=VALUE pairs, set before Hop starts.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A comma separated list of KEY=VALUE pairs, set before Hop starts. A value with a comma goes between double quotes. See the <a href="../hop-run/index.html#_system_property_examples" class="xref page">examples</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>-ss</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--system-properties-separator</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The separator between the KEY=VALUE pairs of <code>--system-properties</code> (default is ",").</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>-V</code></p></td>

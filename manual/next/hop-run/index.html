@@ -3140,11 +3140,17 @@
 <div class="listingblock">
 <div class="title">Output of help</div>
 <div class="content">
-<div class="code-lang" data-pagefind-ignore>bash</div><pre class="highlightjs highlight is-highlighted"><code class="language-bash hljs" data-lang="bash">Usage: &lt;main class&gt; [-ho] [-e=&lt;environmentOption&gt;] [-f=&lt;filename&gt;]
-                    [-j=&lt;projectOption&gt;] [-l=&lt;level&gt;]
-                    [-r=&lt;runConfigurationName&gt;] [-ps=&lt;parametersSeparator] [-p=&lt;parameters&gt;[,
-                    &lt;parameters&gt;...]]... [-s=&lt;systemProperties&gt;[,
-                    &lt;systemProperties&gt;...]]...
+<div class="code-lang" data-pagefind-ignore>bash</div><pre class="highlightjs highlight is-highlighted"><code class="language-bash hljs" data-lang="bash">Usage: &lt;main class&gt; [-hov] [-au] [-ime] [-lfa] [-a=&lt;startActionName&gt;]
+                    [-e=&lt;environmentOption&gt;] [-f=&lt;filename&gt;]
+                    [-j=&lt;projectOption&gt;] [-l=&lt;level&gt;] [-lf=&lt;logFile&gt;]
+                    [-m=&lt;metadataExportFile&gt;] [-ps=&lt;parametersSeparator&gt;]
+                    [-r=&lt;runConfigurationName&gt;] [-rj=&lt;resultJsonFile&gt;]
+                    [-ss=&lt;systemPropertiesSeparator&gt;] [-swt=&lt;shutdownTimeout&gt;]
+                    [--environment-conf-files=&lt;environmentConfigFiles&gt;[,
+                    &lt;environmentConfigFiles&gt;...]]...
+                    [--environments=&lt;environments&gt;[,&lt;environments&gt;...]]...
+                    [-p=&lt;parameters&gt;]... [-pl=&lt;projectLocations&gt;[,
+                    &lt;projectLocations&gt;...]]... [-s=&lt;systemProperties&gt;]...
   -a, --startaction=&lt;startActionName&gt;
                           The name of the action <span class="hljs-built_in">where</span> to start a workflow
   -au, --allow-unsupported
@@ -3178,8 +3184,13 @@
                           The file <span class="hljs-built_in">where</span> hop-run writes the outcome of the run as JSON when it
                           ends: whether it succeeded, its counters and, when it failed, why.
                           Experimental.
-  -s, --system-properties=&lt;systemProperties&gt;[,&lt;systemProperties&gt;...]
-                          A comma separated list of KEY=VALUE pairs
+  -s, --system-properties=&lt;systemProperties&gt;
+                          A list of KEY=VALUE pairs (default separator: comma).
+                            For values containing the separator, wrap <span class="hljs-keyword">in</span> double
+                            quotes, e.g. -s <span class="hljs-string">&#x27;key1=&quot;value1,value2&quot;&#x27;</span>
+  -ss, --system-properties-separator=&lt;systemPropertiesSeparator&gt;
+                          The separator between the KEY=VALUE pairs of
+                            --system-properties (default is ,)
   -swt, --shutdown-timeout=&lt;shutdownTimeout&gt;
                           The maximum number of seconds to <span class="hljs-built_in">wait</span> <span class="hljs-keyword">for</span> the pipeline or workflow to stop
                           when hop-run receives a termination signal (default 5)
@@ -3291,7 +3302,13 @@ Check the <a href="../pipeline/pipeline-run-configurations/pipeline-run-configur
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code><code>-s</code></code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code><code>--system-properties</code></code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">A comma separated list of KEY=VALUE pairs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A comma separated list of KEY=VALUE pairs.
+A value with a comma goes between double quotes, see <a href="#_system_property_examples">System Property Examples</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code><code>-ss</code></code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code><code>--system-properties-separator</code></code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The separator between the KEY=VALUE pairs of <code>--system-properties</code> (default is ",").</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code><code>-swt</code></code></p></td>
@@ -3783,6 +3800,103 @@ A value with spaces goes between quotes (double quotes on Windows):</p>
 </tr>
 </tbody>
 </table>
+</div>
+<div class="sect3">
+<h4 id="_another_separator"><a class="link" href="#_another_separator">Another separator</a></h4>
+<div class="paragraph">
+<p>With another separator, a value can contain commas without quotes around it.
+Put the separator between single quotes when it has a meaning in the shell, such as <code>;</code>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>--parameters-separator=';' --parameters='key1=value1,value2;key2=value3'</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Result:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Key</th>
+<th class="tableblock halign-left valign-top">value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">key1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">value1,value2</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">key2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">value3</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_system_property_examples"><a class="link" href="#_system_property_examples">System Property Examples</a></h3>
+<div class="paragraph">
+<p>The values of <code>-s</code> (<code>--system-properties</code>) follow the same rules for quotes as the parameters above: a separator between double quotes doesn&#8217;t split the value, and one pair of double quotes around the value is removed.
+The <code>hop</code> and <code>hop-server</code> commands read this option in the same way.</p>
+</div>
+<div class="paragraph">
+<p>The single quotes in these examples keep the shell from removing the double quotes.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Option</th>
+<th class="tableblock halign-left valign-top">Key</th>
+<th class="tableblock halign-left valign-top">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>-s 'key1=value1,key2=value2'</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">key1<br>
+key2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">value1<br>
+value2</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>-s 'key1="value1,value2",key2=value3'</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">key1<br>
+key2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">value1,value2<br>
+value3</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>-s 'key1=""String with spaces""'</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">key1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">"String with spaces"</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>-s 'key1=""'</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">key1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">an empty value</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>-ss ';' -s 'key1=value1,value2;key2=value3'</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">key1<br>
+key2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">value1,value2<br>
+value3</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>You can also repeat the option: <code>-s key1=value1 -s key2=value2</code>.</p>
 </div>
 </div>
 </div>
