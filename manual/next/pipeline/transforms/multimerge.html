@@ -3126,15 +3126,15 @@
     Single Threaded
     <span class="visually-hidden">supported</span>
   </li>
-  <li class="engine engine--unsupported" data-engine="native-spark">
+  <li class="engine engine--supported" data-engine="native-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
       
+      <path d="M2 6.4 4.6 9 10 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
       
-      <path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
       
     </svg>
     Native Spark
-    <span class="visually-hidden">not supported</span>
+    <span class="visually-hidden">supported</span>
   </li>
   <li class="engine engine--unsupported" data-engine="beam-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
@@ -3202,6 +3202,16 @@
 </tr>
 </tbody>
 </table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_native_spark"><a class="link" href="#_native_spark">Native Spark</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>On the native Spark engine the transform runs once, in one Spark task, as on the local engine.
+The driver collects its inputs, up to 5 million rows per input, so every input has to fit in the memory of the driver.
+The inputs keep their order: sort them on the keys first, as on the local engine.</p>
+</div>
 </div>
 </div>
 <div class="sect1">

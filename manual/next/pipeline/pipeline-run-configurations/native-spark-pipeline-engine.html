@@ -3842,6 +3842,12 @@ The transforms that number, sample or compare the rows of the whole stream are h
 <p><strong>Analytic Query</strong>, <strong>Add value fields changing sequence</strong>, <strong>Repeat fields</strong>, <strong>Row denormaliser</strong>, <strong>Reservoir Sampling</strong>, <strong>Detect empty stream</strong>, <strong>Row flattener</strong> and <strong>Metadata structure of stream</strong> run on one partition with all rows in their order. The rows are spread over the partitions again after them.</p>
 </li>
 <li>
+<p><strong>Closure generator</strong>, and <strong>Blocking transform</strong> when it passes only the last row, run on one partition with all rows in their order as well.</p>
+</li>
+<li>
+<p><strong>XML join</strong>, <strong>Merge rows (diff)</strong> and <strong>Multiway merge join</strong> run once, in one Spark task. The driver collects their inputs, up to 5 million rows per input, so every input has to fit in its memory.</p>
+</li>
+<li>
 <p><strong>Combination lookup/update</strong>, and <strong>Dimension lookup/update</strong> when it updates the dimension, run on one partition as well: partitions would otherwise look up the same new row at the same time and each add it, and the table maximum key method would hand out the same key twice.</p>
 </li>
 <li>
@@ -4216,22 +4222,10 @@ Each of them gives wrong rows or no rows when it runs in Spark partitions.</p>
 <p><a href="../transforms/maskfields.html" class="xref page">Mask fields</a>: every partition would keep its own mapping, so the same value would not get the same token</p>
 </li>
 <li>
-<p><a href="../transforms/closure.html" class="xref page">Closure generator</a></p>
-</li>
-<li>
 <p><a href="../transforms/sortedschemamerge.html" class="xref page">Sorted schema merge</a>: use <a href="../transforms/streamschemamerge.html" class="xref page">Stream schema merge</a> and then <a href="../transforms/sort.html" class="xref page">Sort rows</a> instead</p>
 </li>
 <li>
 <p><a href="../transforms/rulesaccumulator.html" class="xref page">Rules accumulator</a></p>
-</li>
-<li>
-<p><a href="../transforms/blockingtransform.html" class="xref page">Blocking transform</a></p>
-</li>
-<li>
-<p><a href="../transforms/mergerows.html" class="xref page">Merge rows (diff)</a></p>
-</li>
-<li>
-<p><a href="../transforms/multimerge.html" class="xref page">Multiway Merge Join</a>: use <a href="../transforms/mergejoin.html" class="xref page">Merge Join</a> (native Spark join) instead</p>
 </li>
 </ul>
 </div>
@@ -4248,9 +4242,6 @@ Each of them gives wrong rows or no rows when it runs in Spark partitions.</p>
 </li>
 <li>
 <p><a href="../transforms/multi-mapping.html" class="xref page">Mapping (multiple inputs/outputs)</a></p>
-</li>
-<li>
-<p><a href="../transforms/xmljoin.html" class="xref page">XML join</a></p>
 </li>
 <li>
 <p><a href="../transforms/pipeline-data-probe.html" class="xref page">Pipeline Data Probe</a>: probes attach to Hop&#8217;s own pipeline engine only</p>
