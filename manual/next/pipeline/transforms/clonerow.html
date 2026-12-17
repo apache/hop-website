@@ -3126,15 +3126,15 @@
     Single Threaded
     <span class="visually-hidden">supported</span>
   </li>
-  <li class="engine engine--supported" data-engine="native-spark">
+  <li class="engine engine--native" data-engine="native-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+      <path d="M1 6.4 3.4 9 8 3.2M5.2 8.6 6.2 9.8 11 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
       
-      <path d="M2 6.4 4.6 9 10 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
       
       
     </svg>
     Native Spark
-    <span class="visually-hidden">supported</span>
+    <span class="visually-hidden">native implementation</span>
   </li>
   <li class="engine engine--supported" data-engine="beam-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
@@ -3223,6 +3223,18 @@ Note: This name has to be unique in a single pipeline.</p></td>
 </tr>
 </tbody>
 </table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_native_spark"><a class="link" href="#_native_spark">Native Spark</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The native Spark engine makes the clones itself, with the rows of the local engine.
+Clone row runs as a Hop transform on every partition when the number of clones comes from a field that isn&#8217;t an Integer, with a fixed number of more than 1 million clones, with an error hop, or when <strong>Native Spark transforms</strong> is cleared in the run configuration.</p>
+</div>
+<div class="paragraph">
+<p>Spark holds the clones of one row in memory while it writes them.</p>
+</div>
 </div>
 </div>
 <div class="sect1">

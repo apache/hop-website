@@ -3126,15 +3126,15 @@
     Single Threaded
     <span class="visually-hidden">supported</span>
   </li>
-  <li class="engine engine--supported" data-engine="native-spark">
+  <li class="engine engine--native" data-engine="native-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+      <path d="M1 6.4 3.4 9 8 3.2M5.2 8.6 6.2 9.8 11 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
       
-      <path d="M2 6.4 4.6 9 10 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
       
       
     </svg>
     Native Spark
-    <span class="visually-hidden">supported</span>
+    <span class="visually-hidden">native implementation</span>
   </li>
   <li class="engine engine--supported" data-engine="beam-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
@@ -3365,6 +3365,18 @@ See <a href="../../concepts.html#data-types" class="xref page">Data types</a>.</
 </div>
 <div class="paragraph">
 <p>To emit several different rows of sample data, use <a href="datagrid.html" class="xref page">Data Grid</a> instead.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_native_spark"><a class="link" href="#_native_spark">Native Spark</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The native Spark engine makes the rows itself, with the values of the local engine.
+<strong>Source partitions</strong> in the run configuration sets how many tasks make them at the same time; without it one task makes them all.</p>
+</div>
+<div class="paragraph">
+<p>With <strong>Never stop generating rows</strong>, or when <strong>Native Spark transforms</strong> is cleared in the run configuration, Generate rows runs as a Hop transform in one task.</p>
 </div>
 </div>
 </div>

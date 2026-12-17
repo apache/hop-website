@@ -3427,7 +3427,7 @@ The checks follow the cluster type and deploy mode; a check whose prerequisite f
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Source partitions</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">A source transform that is not a native Spark input (Data grid, Generate rows, CSV file input, &#8230;&#8203;) runs once and produces one Spark partition, so every transform after it runs in one task. Set a number to spread its rows over that many partitions, for example the number of executor cores. The rows keep their order: the first rows go to the first partition, the next ones to the second, and so on. Spreading costs a shuffle. Writers after it then write one file per partition, with <code><em>&lt;transform id&gt;</em>&lt;partition&gt;</code> added to the file name.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A source transform that is not a native Spark input (Data grid, Generate rows, CSV file input, &#8230;&#8203;) runs once and produces one Spark partition, so every transform after it runs in one task. Set a number to spread its rows over that many partitions, for example the number of executor cores. The rows keep their order: the first rows go to the first partition, the next ones to the second, and so on. Spreading costs a shuffle, except for Generate rows, which Spark runs itself: it makes its rows in that many partitions. Writers after it then write one file per partition, with <code><em>&lt;transform id&gt;</em>&lt;partition&gt;</code> added to the file name.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">empty (one partition)</p></td>
 </tr>
 <tr>
@@ -3967,6 +3967,49 @@ The log tells which: <code>Handled transform '&#8230;&#8203;' natively</code> or
 </table>
 <div class="paragraph">
 <p>A column operation between two transforms that run as Hop transforms runs as a Hop transform too, so that the three run as one chain on the partition (<strong>Fuse generic transforms</strong>): converting the rows from Spark to Hop and back costs more than the Spark expression saves.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="making-rows-and-looking-up-on-native-spark"><a class="link" href="#making-rows-and-looking-up-on-native-spark">Making rows and looking up</a></h4>
+<div class="paragraph">
+<p>These transforms run as Spark operations too, with the rows of the local engine:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Transform</th>
+<th class="tableblock halign-left valign-top">Runs on Spark as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../transforms/rowgenerator.html#_native_spark" class="xref page">Generate rows</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a Spark range, with the number of partitions of <strong>Source partitions</strong></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../transforms/clonerow.html#_native_spark" class="xref page">Clone row</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">every row repeated, in the order of the rows</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../transforms/splitfieldtorows.html#_native_spark" class="xref page">Split fields to rows</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Spark&#8217;s <code>split</code>, with a row per part</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../transforms/rownormaliser.html#_native_spark" class="xref page">Row normaliser</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a row per type</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../transforms/streamlookup.html#_native_spark" class="xref page">Stream lookup</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a left join with the lookup rows, which Spark sends to all executors</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The page of each transform says with which settings it runs as a Hop transform instead.</p>
 </div>
 </div>
 <div class="sect3">

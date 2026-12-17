@@ -4371,7 +4371,7 @@ Argument : Pipeline run configuration         : databricks-native
 <p><strong>Cause</strong></p>
 </div>
 <div class="paragraph">
-<p>Source transforms such as <strong>Generate rows</strong> are wired as <strong>one empty driver row → <code>repartition(1)</code> → one <code>mapPartitions</code> task</strong>. Downstream generic transforms (e.g. Random value, Dummy) stay on that <strong>single partition</strong> unless something shuffles. Each partition runs a <strong>single-threaded Hop mini-pipeline</strong> (not Catalyst <code>range</code>), and the engine materializes with <code>Dataset.count()</code> at the end. Cluster-wide CPU stays low because <strong>most cores never get a task</strong>.</p>
+<p>Without <strong>Source partitions</strong> in the run configuration, source transforms such as <strong>Generate rows</strong> make their rows in <strong>one Spark partition</strong>, so in one task. Downstream generic transforms (e.g. Random value, Dummy) stay on that <strong>single partition</strong> unless something shuffles. Each partition of a generic transform runs a <strong>single-threaded Hop mini-pipeline</strong>, and the engine materializes with <code>Dataset.count()</code> at the end. Cluster-wide CPU stays low because <strong>most cores never get a task</strong>.</p>
 </div>
 <div class="paragraph">
 <p><strong>What to expect</strong></p>
@@ -4379,7 +4379,7 @@ Argument : Pipeline run configuration         : databricks-native
 <div class="ulist">
 <ul>
 <li>
-<p>Spark UI: source transforms such as Generate rows still often start as <strong>1 task</strong> (see engine design).</p>
+<p>Spark UI: source transforms such as Generate rows start as <strong>1 task</strong> unless <strong>Source partitions</strong> is set.</p>
 </li>
 <li>
 <p>Still set <a href="#spark-conf-cores">executor/driver cores and shuffle partitions</a> so DBR uses the CPUs you pay for — under-configured clusters show low CPU and multi-minute runs for millions of rows even after the cluster is “Running”.</p>

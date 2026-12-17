@@ -3126,15 +3126,15 @@
     Single Threaded
     <span class="visually-hidden">supported</span>
   </li>
-  <li class="engine engine--supported" data-engine="native-spark">
+  <li class="engine engine--native" data-engine="native-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+      <path d="M1 6.4 3.4 9 8 3.2M5.2 8.6 6.2 9.8 11 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
       
-      <path d="M2 6.4 4.6 9 10 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
       
       
     </svg>
     Native Spark
-    <span class="visually-hidden">supported</span>
+    <span class="visually-hidden">native implementation</span>
   </li>
   <li class="engine engine--supported" data-engine="beam-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
@@ -3663,6 +3663,18 @@ Before Hop 2.20, a new field took the data type of the first input field filling
 <div class="paragraph">
 <p>A column added to the input, <code>Apr</code> for example, is normalised as well without changing the transform.</p>
 </div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_native_spark"><a class="link" href="#_native_spark">Native Spark</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The native Spark engine normalises the rows itself, with the rows of the local engine.
+Values that are converted to text get the text Hop writes for them.</p>
+</div>
+<div class="paragraph">
+<p>Row Normaliser runs as a Hop transform on every partition when a new field is filled from input fields of different data types and one of those has a trim type or pads its values, with an error hop, or when <strong>Native Spark transforms</strong> is cleared in the run configuration.</p>
 </div>
 </div>
 </div>

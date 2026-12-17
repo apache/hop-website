@@ -4202,7 +4202,7 @@ When a chain of Join / Filter / Calculator transforms exists only to express ana
 <div class="sect2">
 <h3 id="_generic_mappartitions_transforms"><a class="link" href="#_generic_mappartitions_transforms">Generic mapPartitions transforms</a></h3>
 <div class="paragraph">
-<p>Most other transforms — Stream Lookup, classic file transforms, Excel, and many plugins — run inside <code>mapPartitions</code>:</p>
+<p>Most other transforms — classic file transforms, Excel, and many plugins — run inside <code>mapPartitions</code>:</p>
 </div>
 <div class="olist arabic">
 <ol class="arabic">
@@ -4290,7 +4290,7 @@ Examples: Beam-only I/O, barriers (<strong>Blocking until transforms finish</str
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Large Stream Lookup tables</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Fully <strong>broadcast</strong> — size carefully.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fully <strong>broadcast</strong> — size carefully. Up to 5 million rows when it runs as a Hop transform, see <a href="../transforms/streamlookup.html#_native_spark" class="xref page">Stream Lookup</a>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Unique Rows (error stream)</p></td>

@@ -3126,15 +3126,15 @@
     Single Threaded
     <span class="visually-hidden">supported</span>
   </li>
-  <li class="engine engine--supported" data-engine="native-spark">
+  <li class="engine engine--native" data-engine="native-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+      <path d="M1 6.4 3.4 9 8 3.2M5.2 8.6 6.2 9.8 11 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
       
-      <path d="M2 6.4 4.6 9 10 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
       
       
     </svg>
     Native Spark
-    <span class="visually-hidden">supported</span>
+    <span class="visually-hidden">native implementation</span>
   </li>
   <li class="engine engine--supported" data-engine="beam-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
@@ -3257,6 +3257,44 @@ You can then delete the fields you don&#8217;t want to retrieve</p></td>
 <div class="paragraph">
 <p>For guidance on preventing deadlocks when using the Stream Lookup transform, refer to this how-to guide:
 <strong><a href="../../how-to-guides/avoiding-deadlocks.html" class="xref page">Avoiding deadlocks</a></strong></p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_native_spark"><a class="link" href="#_native_spark">Native Spark</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The native Spark engine runs Stream Lookup as a join, with the lookup rows sent to every executor.
+The results are those of the local engine: the last lookup row of a key wins, a null key finds a null key, and a row without a match gets the default values.
+The lookup rows have to fit in the memory of the driver and of every executor.</p>
+</div>
+<div class="paragraph">
+<p>Stream Lookup runs as a Hop transform on every partition in these cases:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A key is a Number, a BigNumber or another type than String, Integer, Boolean or Date, or has another type in the lookup rows than in the main rows.</p>
+</li>
+<li>
+<p>A key compares in its own way: without case, with a collator, or with a trim type.</p>
+</li>
+<li>
+<p><strong>Key and value are exactly one integer field</strong> is checked.</p>
+</li>
+<li>
+<p>A default value has another type than its field, or is a date.</p>
+</li>
+<li>
+<p>More than one transform sends main rows to it.</p>
+</li>
+<li>
+<p>The transform has an error hop, or <strong>Native Spark transforms</strong> is cleared in the run configuration.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The Hop transform takes up to 5 million lookup rows.</p>
 </div>
 </div>
 </div>

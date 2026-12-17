@@ -3126,15 +3126,15 @@
     Single Threaded
     <span class="visually-hidden">supported</span>
   </li>
-  <li class="engine engine--supported" data-engine="native-spark">
+  <li class="engine engine--native" data-engine="native-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+      <path d="M1 6.4 3.4 9 8 3.2M5.2 8.6 6.2 9.8 11 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
       
-      <path d="M2 6.4 4.6 9 10 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
       
       
     </svg>
     Native Spark
-    <span class="visually-hidden">supported</span>
+    <span class="visually-hidden">native implementation</span>
   </li>
   <li class="engine engine--unknown" data-engine="beam-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
@@ -3261,6 +3261,34 @@ This option is ignored when <strong>Delimiter is a Regular Expression</strong> i
 </tr>
 </tbody>
 </table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_native_spark"><a class="link" href="#_native_spark">Native Spark</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The native Spark engine splits the field itself, with the rows of the local engine.
+Split fields to rows runs as a Hop transform on every partition in these cases:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>An enclosure is set and the delimiter isn&#8217;t a regular expression.</p>
+</li>
+<li>
+<p>The row number isn&#8217;t reset at each input row.</p>
+</li>
+<li>
+<p>The delimiter is an empty regular expression.</p>
+</li>
+<li>
+<p>The field to split has a trim type, or pads its values to its length as after a Text file output.</p>
+</li>
+<li>
+<p>The transform has an error hop, or <strong>Native Spark transforms</strong> is cleared in the run configuration.</p>
+</li>
+</ul>
+</div>
 </div>
 </div>
 <div class="sect1">
