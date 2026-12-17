@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Apache Hop</title>
-
+<title>Airflow DAG | Apache Hop</title>
+<meta name="description" content="Airflow DAG metadata: one Apache Airflow DAG of a workflow, with its schedule, limits and parameter values">
 
 
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Apache Hop">
-<meta property="og:title" content="Apache Hop">
-
+<meta property="og:title" content="Airflow DAG">
+<meta property="og:description" content="Airflow DAG metadata: one Apache Airflow DAG of a workflow, with its schedule, limits and parameter values">
 
 <meta property="og:image" content="https://hop.apache.org/img/social-card.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -3105,8 +3105,158 @@
   </ol>
 </nav>
     <article class="doc">
-      
-      
+      <h1>Airflow DAG</h1>
+      <div class="sect1">
+<h2 id="_description"><a class="link" href="#_description">Description</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>An <strong>Airflow DAG</strong> describes one DAG of a workflow in Apache Airflow: when it runs, how many runs and tasks Airflow allows, what Airflow shows, and the parameter values of its runs.</p>
+</div>
+<div class="paragraph">
+<p>Without an Airflow DAG, every workflow of a bundle is one DAG without a schedule (see <a href="../hop-tools/hop-airflow-bundle.html#_what_airflow_gets" class="xref page">What Airflow gets</a>).
+With one or more Airflow DAGs, the workflow becomes exactly those DAGs.
+Give each its own DAG id to run the same workflow on another schedule or with other parameter values, without copying the <code>.hwf</code> file.</p>
+</div>
+<div class="paragraph">
+<p><a href="../hop-tools/hop-airflow-bundle.html" class="xref page">hop airflow-bundle</a> and the <a href="../workflow/workflow-run-configurations/airflow-workflow-engine.html" class="xref page">Apache Airflow run configuration</a> publish the Airflow DAGs with the project.
+For a Git bundle, commit them with the project.
+Airflow lists the DAGs with Hop&#8217;s launcher, which reads the objects from the bundle without starting Hop: the values are used as they are, and variables are not resolved.</p>
+</div>
+<div class="paragraph">
+<p>Airflow DAGs need Hop 2.21 or later on the Airflow DAG processor and workers.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_options"><a class="link" href="#_options">Options</a></h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Option</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The name of the Airflow DAG.
+The Apache Airflow run configuration refers to it.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Workflow</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The workflow the DAG runs, in the project: <code>${PROJECT_HOME}/flows/load.hwf</code>, or a path relative to the project.
+When you rename or move the workflow in Hop GUI, a <code>${PROJECT_HOME}</code> path (as the file dialog fills it in) follows it.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DAG id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The DAG id, after the DAG id prefix of the bundle.
+Leave it empty to keep the DAG id the workflow has without an Airflow DAG: the prefix and the path of the workflow.
+Its runs and history in Airflow then stay with the DAG.
+A second Airflow DAG of the same workflow needs its own DAG id.
+Hop refuses to publish a bundle with two DAGs of the same id (see <a href="#_when_something_is_wrong">When something is wrong</a>).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Display name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The name Airflow shows instead of the DAG id.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tags</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tags, separated by commas.
+The DAG also gets the tags <code>hop</code> and the project name.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tasks</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>The tasks of the bundle</strong> (default): the tasks setting of the run configuration or of <code>hop airflow-bundle --tasks</code>.
+<strong>One task per action</strong> or <strong>One task for the whole workflow</strong> (see <a href="../hop-tools/hop-airflow-bundle.html#_one_task_for_the_whole_workflow" class="xref page">One task for the whole workflow</a>) replace that setting for this DAG.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Documentation</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Markdown that Airflow shows with the DAG, below the name and version of the workflow.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Schedule</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A cron expression of five fields, such as <code>0 6 * * <strong></code>, or an Airflow preset: <code>@hourly</code>, <code>@daily</code>, <code>@weekly</code>, <code>@monthly</code>, <code>@quarterly</code>, <code>@yearly</code>, <code>@once</code>, <code>@continuous</code>, <code>@midnight</code> or <code>@annually</code>.
+<code>@continuous</code> needs *Max active runs</strong> 1, and <strong>Catch up</strong> <strong>Yes</strong> needs a start date.
+Leave it empty to start the DAG only from Airflow, its REST API or Hop.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Start date (UTC), End date (UTC)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The first and last date the schedule runs for, as <code>2026-01-31</code> or <code>2026-01-31 06:00</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Catch up</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Yes</strong>: after a pause, or with a start date in the past, Airflow runs every missed interval.
+<strong>No</strong>: only the latest one.
+<strong>Airflow default</strong>: the <code>catchup_by_default</code> setting of Airflow.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Paused when created</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether a new DAG starts paused.
+<strong>Airflow default</strong>: the <code>dags_are_paused_at_creation</code> setting of Airflow.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Max active runs, Max active tasks</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How many runs of the DAG, and how many of its tasks, can run at the same time.
+Empty: the Airflow default.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Run timeout (seconds)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Airflow fails a run that takes longer.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Max consecutive failed runs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Airflow pauses the DAG after this many failed runs in a row.
+Empty or 0: the Airflow default.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fail fast</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When a task fails, Airflow stops the other running tasks of the run.
+Airflow allows this only when every task waits for all tasks before it to succeed: a workflow with failure hops or joins needs one task for the whole workflow.
+Otherwise the DAG fails, with the reason.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Parameters</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Parameter values that every run of the DAG gets.
+A key in the conf of a run wins, and so does a value you set when you run the workflow with the Apache Airflow run configuration.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_schedules_run_in_utc"><a class="link" href="#_schedules_run_in_utc">Schedules run in UTC</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The Airflow Java SDK cannot give a DAG a time zone, so Airflow reads the schedule, the start date and the end date in UTC.
+<code>0 6 * * *</code> runs at 06:00 UTC, which is 07:00 or 08:00 in Brussels depending on the time of year.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_when_something_is_wrong"><a class="link" href="#_when_something_is_wrong">When something is wrong</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>An Airflow DAG that Hop can&#8217;t use still becomes a DAG, so that you see it in Airflow: a schedule or a date it can&#8217;t read, a number that is not a whole number, a workflow that is not in the project, or fail fast with failure hops.
+Its description says what is wrong, and every run fails with that message.
+The DAG keeps the schedule, start and end date, catch up and paused setting that Hop could read, so its scheduled runs still come, and fail, and Airflow alerts on them as on any failed run.
+A file that is not JSON gives a DAG without a schedule: it fails when it is started.</p>
+</div>
+<div class="paragraph">
+<p>Two DAGs with the same DAG id can&#8217;t both be in Airflow: two Airflow DAGs of one workflow without a DAG id of their own, a DAG id that is also the DAG id of another workflow, or two DAG ids that only differ in characters a DAG id can&#8217;t hold (<code>load daily</code> and <code>load_daily</code>).
+A publish from Hop GUI or <code>hop airflow-bundle</code> fails and names both, and leaves the bundle as it was.
+In a bundle that Hop did not publish, such as a Git bundle, the launcher leaves one of them out and writes why in the log of the DAG processor.
+The DAG a workflow has without an Airflow DAG keeps its id over an Airflow DAG with a DAG id of its own.</p>
+</div>
+<div class="paragraph">
+<p>An Airflow DAG whose workflow is not one of the workflows of the bundle (<code>--workflows</code>) is left out.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../manual/next/metadata-types/airflow-connection.html"><span>Previous</span><strong>Airflow Connection</strong></a>
