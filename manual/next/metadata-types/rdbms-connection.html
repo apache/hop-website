@@ -3349,6 +3349,26 @@ There shouldn&#8217;t be a need to specify if your select a specific database en
 <p>Specify a list of extra JDBC connection options as a parameter/value list.</p>
 </div>
 </div>
+<div class="sect2">
+<h3 id="client-info"><a class="link" href="#client-info">Client Info</a></h3>
+<div class="paragraph">
+<p>Use the <strong>Client Info</strong> tab to set JDBC session properties, such as <code>ApplicationName</code> or <code>ClientUser</code>, if your driver supports them.
+Enter one property per row with its <strong>Name</strong> and <strong>Value</strong>.
+Both columns accept Hop variables; for example, set <code>ApplicationName</code> to <code>${APP_NAME}</code> to supply the application name at run time.
+The table shows only the properties for the selected connection type.</p>
+</div>
+<div class="paragraph">
+<p>In <code>metadata/rdbms/&lt;connection&gt;.json</code>, these entries are stored in the <code>attributes</code> map under <code>rdbms.&lt;pluginId&gt;</code> with keys of the form <code>EXTRA_CLIENTINFO_&lt;pluginId&gt;.&lt;name&gt;</code>.
+For example, <code>EXTRA_CLIENTINFO_POSTGRESQL.ApplicationName</code> with the value <code>${APP_NAME}</code> sets the application name for the PostgreSQL connection type.
+Use the spelling and capitalization required by your JDBC driver.</p>
+</div>
+<div class="paragraph">
+<p>Unlike <strong>Options</strong>, client info is not added to the JDBC URL or passed as a login property.
+Hop applies it to the open JDBC connection before the database plugin&#8217;s connection setup and the SQL configured on the <strong>Advanced</strong> tab.
+If the driver rejects a property, Hop logs a warning naming the property but not its value, then continues with the remaining properties and connection setup.
+A successful connection test does not mean that the driver accepted every property; check the log for warnings.</p>
+</div>
+</div>
 </div>
 </div>
 <div class="sect1">
