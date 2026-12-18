@@ -1931,6 +1931,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/workflow/actions/qlikview.html">QlikView</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/workflow/actions/repeat.html">Repeat</a>
     
   </li>
@@ -2351,6 +2355,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/metadata-types/applied-template.html">Applied Template</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/metadata-types/async-web-service.html">Asynchronous Web Service</a>
     
   </li>
@@ -2481,6 +2489,14 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/metadata-types/mcp-configuration.html">MCP Configuration</a>
+    
+  </li>
+  <li class="doc-nav__item">
+    <a href="../../../../manual/next/metadata-types/mcp-knowledge-store.html">MCP Knowledge Store</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/metadata-types/sharepoint-connection.html">SharePoint Connection</a>
     
   </li>
@@ -2518,6 +2534,10 @@
   </li>
   <li class="doc-nav__item">
     <a href="../../../../manual/next/metadata-types/pipeline-unit-test.html">Pipeline Unit Test</a>
+    
+  </li>
+  <li class="doc-nav__item">
+    <a href="../../../../manual/next/metadata-types/qlikview-connection.html">QlikView Connection</a>
     
   </li>
   <li class="doc-nav__item">
@@ -2837,6 +2857,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/hop-tools/hop-mcp.html">hop mcp</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/hop-tools/hop-python/hop-python.html">hop python</a>
     
   </li>
@@ -2854,6 +2878,10 @@
   </li>
   <li class="doc-nav__item">
     <a href="../../../../manual/next/hop-tools/hop-setup.html">hop setup</a>
+    
+  </li>
+  <li class="doc-nav__item">
+    <a href="../../../../manual/next/hop-tools/hop-template.html">hop template</a>
     
   </li>
   <li class="doc-nav__item">
@@ -4016,6 +4044,14 @@ The log tells which: <code>Handled transform '&#8230;&#8203;' natively</code> or
 </table>
 <div class="paragraph">
 <p>The page of each transform says with which settings it runs as a Hop transform instead.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="reading-parquet-files-on-native-spark"><a class="link" href="#reading-parquet-files-on-native-spark">Reading Parquet files</a></h4>
+<div class="paragraph">
+<p><a href="../transforms/parquet-file-input.html#_native_spark" class="xref page">Parquet file input</a> reads its files with Spark&#8217;s Parquet reader, with the values of Hop&#8217;s own reader.
+The files are opened with Spark&#8217;s Hadoop file systems, so a file name has to be a path or URI that Spark can read, such as <code>s3a://</code> rather than Hop&#8217;s <code>s3://</code>.
+The transform page says which columns and file names run Hop&#8217;s own transform instead.</p>
 </div>
 </div>
 <div class="sect3">

@@ -1931,6 +1931,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/workflow/actions/qlikview.html">QlikView</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/workflow/actions/repeat.html">Repeat</a>
     
   </li>
@@ -2351,6 +2355,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/metadata-types/applied-template.html">Applied Template</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/metadata-types/async-web-service.html">Asynchronous Web Service</a>
     
   </li>
@@ -2481,6 +2489,14 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/metadata-types/mcp-configuration.html">MCP Configuration</a>
+    
+  </li>
+  <li class="doc-nav__item">
+    <a href="../../../../manual/next/metadata-types/mcp-knowledge-store.html">MCP Knowledge Store</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/metadata-types/sharepoint-connection.html">SharePoint Connection</a>
     
   </li>
@@ -2518,6 +2534,10 @@
   </li>
   <li class="doc-nav__item">
     <a href="../../../../manual/next/metadata-types/pipeline-unit-test.html">Pipeline Unit Test</a>
+    
+  </li>
+  <li class="doc-nav__item">
+    <a href="../../../../manual/next/metadata-types/qlikview-connection.html">QlikView Connection</a>
     
   </li>
   <li class="doc-nav__item">
@@ -2837,6 +2857,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/hop-tools/hop-mcp.html">hop mcp</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/hop-tools/hop-python/hop-python.html">hop python</a>
     
   </li>
@@ -2854,6 +2878,10 @@
   </li>
   <li class="doc-nav__item">
     <a href="../../../../manual/next/hop-tools/hop-setup.html">hop setup</a>
+    
+  </li>
+  <li class="doc-nav__item">
+    <a href="../../../../manual/next/hop-tools/hop-template.html">hop template</a>
     
   </li>
   <li class="doc-nav__item">
@@ -3212,6 +3240,11 @@ Spark never calls <code>HopVfs</code> for Dataset <code>load</code> / <code>save
 <td class="tableblock halign-left valign-top"><p class="tableblock">Templates use <code>s3a://</code> and <code><a href="file:///" class="bare">file:///</a></code></p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Parquet file input, when it runs natively</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Spark URI</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A file name Spark can&#8217;t open as Hop does runs Hop&#8217;s transform instead, see <a href="../transforms/parquet-file-input.html#_native_spark" class="xref page">Parquet file input</a></p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Classic transforms via <code>mapPartitions</code> (Text File Input, Excel, …)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Hop VFS URI</strong></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Each partition runs a small Hop pipeline; VFS plugins and named connections work if the <strong>executor</strong> classpath and credentials allow it</p></td>
@@ -3557,7 +3590,7 @@ Spark never calls <code>HopVfs</code> for Dataset <code>load</code> / <code>save
 <div class="sect2">
 <h3 id="_path_scheme_map_run_configuration"><a class="link" href="#_path_scheme_map_run_configuration">Path scheme map (run configuration)</a></h3>
 <div class="paragraph">
-<p>The Native Spark pipeline run configuration has an optional <strong>Path scheme map</strong> table on its <strong>Spark settings</strong> tab: a <strong>From scheme</strong> and a <strong>To scheme</strong> per row, applied <strong>only</strong> to <strong>Spark file input/output</strong> and <strong>Lake Table PATH</strong> URIs (Delta, Iceberg) after variable resolution, not to classic Hop VFS / mapPartitions paths.</p>
+<p>The Native Spark pipeline run configuration has an optional <strong>Path scheme map</strong> table on its <strong>Spark settings</strong> tab: a <strong>From scheme</strong> and a <strong>To scheme</strong> per row, applied <strong>only</strong> to <strong>Spark file input/output</strong>, <strong>Lake Table PATH</strong> URIs (Delta, Iceberg) and the file names of a natively running <strong>Parquet file input</strong> after variable resolution, not to classic Hop VFS / mapPartitions paths.</p>
 </div>
 <div class="paragraph">
 <p>Example, Hop VFS and named schemes to Spark/Hadoop schemes:</p>

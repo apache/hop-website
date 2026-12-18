@@ -1931,6 +1931,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/workflow/actions/qlikview.html">QlikView</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/workflow/actions/repeat.html">Repeat</a>
     
   </li>
@@ -2351,6 +2355,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/metadata-types/applied-template.html">Applied Template</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/metadata-types/async-web-service.html">Asynchronous Web Service</a>
     
   </li>
@@ -2481,6 +2489,14 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/metadata-types/mcp-configuration.html">MCP Configuration</a>
+    
+  </li>
+  <li class="doc-nav__item">
+    <a href="../../../../manual/next/metadata-types/mcp-knowledge-store.html">MCP Knowledge Store</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/metadata-types/sharepoint-connection.html">SharePoint Connection</a>
     
   </li>
@@ -2518,6 +2534,10 @@
   </li>
   <li class="doc-nav__item">
     <a href="../../../../manual/next/metadata-types/pipeline-unit-test.html">Pipeline Unit Test</a>
+    
+  </li>
+  <li class="doc-nav__item">
+    <a href="../../../../manual/next/metadata-types/qlikview-connection.html">QlikView Connection</a>
     
   </li>
   <li class="doc-nav__item">
@@ -2837,6 +2857,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/hop-tools/hop-mcp.html">hop mcp</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/hop-tools/hop-python/hop-python.html">hop python</a>
     
   </li>
@@ -2854,6 +2878,10 @@
   </li>
   <li class="doc-nav__item">
     <a href="../../../../manual/next/hop-tools/hop-setup.html">hop setup</a>
+    
+  </li>
+  <li class="doc-nav__item">
+    <a href="../../../../manual/next/hop-tools/hop-template.html">hop template</a>
     
   </li>
   <li class="doc-nav__item">
@@ -3138,15 +3166,15 @@
     Single Threaded
     <span class="visually-hidden">supported</span>
   </li>
-  <li class="engine engine--supported" data-engine="native-spark">
+  <li class="engine engine--native" data-engine="native-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+      <path d="M1 6.4 3.4 9 8 3.2M5.2 8.6 6.2 9.8 11 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
       
-      <path d="M2 6.4 4.6 9 10 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
       
       
     </svg>
     Native Spark
-    <span class="visually-hidden">supported</span>
+    <span class="visually-hidden">native implementation</span>
   </li>
   <li class="engine engine--supported" data-engine="beam-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
@@ -3363,6 +3391,111 @@ You can pick another Hop type from the last column instead.</p>
 </tr>
 </tbody>
 </table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_native_spark"><a class="link" href="#_native_spark">Native Spark</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The native Spark engine reads the files with Spark&#8217;s Parquet reader, with the rows of the local engine: the input row&#8217;s fields in front of the rows of each file, and every column converted to its field as Hop&#8217;s reader converts it.
+Dates and times are the stored values.
+Files with the same schema are read together, in one Spark read, so a folder of many small files reads quickly.
+Unlike the local engine, the files don&#8217;t come in the order of the input rows.</p>
+</div>
+<div class="paragraph">
+<p>The driver collects the file names and reads the footer of every file.
+The driver and every executor open the files with Spark&#8217;s Hadoop file systems, not with Hop&#8217;s VFS: use a local path, or a <code>file://</code>, <code>hdfs://</code>, <code>s3a://</code>, <code>abfss://</code> or <code>gs://</code> URI.
+The <strong>Path scheme map</strong> of the run configuration turns a Hop scheme into a Spark one, for example <code>s3</code> into <code>s3a</code>, see <a href="../spark/paths-and-filesystems.html" class="xref page">Paths and file systems on native Spark</a>.</p>
+</div>
+<div class="paragraph">
+<p>Spark reads these columns into these field types:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Parquet column</th>
+<th class="tableblock halign-left valign-top">Field types</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BOOLEAN</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Boolean, String, Integer</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">INT32, INT64, INT(8/16/32/64)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Integer, Number, BigNumber, String</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DECIMAL</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BigNumber, Number, String, Integer</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">FLOAT, DOUBLE</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Number, Integer, String</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DATE, TIMESTAMP (MILLIS, MICROS), INT96</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Date, Timestamp</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">STRING, ENUM, JSON</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">String, Binary</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BINARY, FIXED_LEN_BYTE_ARRAY without a logical type</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Binary, String</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The whole transform runs as a Hop transform on every partition in these cases:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A field reads a column into another type than the table above gives, such as a DATE into an Integer.</p>
+</li>
+<li>
+<p>A file has a nested column, or a column Spark has no type for such as a nanosecond timestamp, even when no field reads it.</p>
+</li>
+<li>
+<p>A field reads a repeated column.</p>
+</li>
+<li>
+<p>A field reads a DATE or a TIMESTAMP that is not adjusted to UTC, and the time zone of the Spark session (<code>spark.sql.session.timeZone</code>) has other rules than the time zone of the Java VM.
+Hop&#8217;s reader takes these in the time zone of the Java VM, Spark in the one of the session.</p>
+</li>
+<li>
+<p>A field reads a DECIMAL column of up to 18 digits stored as BINARY, which Spark&#8217;s Parquet reader fails on.
+<a href="parquet-file-output.html" class="xref page">Parquet file output</a> writes a BigNumber with a length of up to 18 that way.</p>
+</li>
+<li>
+<p>A field names a column that a file doesn&#8217;t have in that case: Hop&#8217;s reader stops with an error then.</p>
+</li>
+<li>
+<p>A file name Spark doesn&#8217;t open as Hop does: a name with wildcards that Spark expands (<code>*</code>, <code>?</code>, <code>[</code>), a relative path, a path in your home folder (<code>~</code>), a Windows path, or a scheme without a Hadoop file system such as <code>zip:</code> or a named VFS connection.
+A path without a scheme is a local file for Hop, so it runs as a Hop transform too when the default file system of the cluster isn&#8217;t the local one.</p>
+</li>
+<li>
+<p>The fields are empty, so that the columns come from the metadata file, or <strong>Output null row when empty</strong> is checked.</p>
+</li>
+<li>
+<p>The transform has an error hop, or more than one input.</p>
+</li>
+<li>
+<p><strong>Native Spark transforms</strong> is cleared in the run configuration.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The files are only known when the pipeline runs, so the plan in Hop GUI shows the transform as Spark code, and its tooltip says that a file Spark can&#8217;t read as Hop does makes Hop&#8217;s transform read all files.
+The log says which file that was.</p>
+</div>
 </div>
 </div>
 <div class="sect1">

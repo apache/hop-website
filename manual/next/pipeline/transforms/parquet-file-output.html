@@ -1931,6 +1931,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/workflow/actions/qlikview.html">QlikView</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/workflow/actions/repeat.html">Repeat</a>
     
   </li>
@@ -2351,6 +2355,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/metadata-types/applied-template.html">Applied Template</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/metadata-types/async-web-service.html">Asynchronous Web Service</a>
     
   </li>
@@ -2481,6 +2489,14 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/metadata-types/mcp-configuration.html">MCP Configuration</a>
+    
+  </li>
+  <li class="doc-nav__item">
+    <a href="../../../../manual/next/metadata-types/mcp-knowledge-store.html">MCP Knowledge Store</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/metadata-types/sharepoint-connection.html">SharePoint Connection</a>
     
   </li>
@@ -2518,6 +2534,10 @@
   </li>
   <li class="doc-nav__item">
     <a href="../../../../manual/next/metadata-types/pipeline-unit-test.html">Pipeline Unit Test</a>
+    
+  </li>
+  <li class="doc-nav__item">
+    <a href="../../../../manual/next/metadata-types/qlikview-connection.html">QlikView Connection</a>
     
   </li>
   <li class="doc-nav__item">
@@ -2837,6 +2857,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/hop-tools/hop-mcp.html">hop mcp</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/hop-tools/hop-python/hop-python.html">hop python</a>
     
   </li>
@@ -2854,6 +2878,10 @@
   </li>
   <li class="doc-nav__item">
     <a href="../../../../manual/next/hop-tools/hop-setup.html">hop setup</a>
+    
+  </li>
+  <li class="doc-nav__item">
+    <a href="../../../../manual/next/hop-tools/hop-template.html">hop template</a>
     
   </li>
   <li class="doc-nav__item">
@@ -3240,6 +3268,16 @@ This is composed of where you want to write the Parquet file to as well as the s
 Examples:</p>
 <p class="tableblock">Write to Amazon AWS S3 : <code>s3://my-bucket-name/transactions</code></p>
 <p class="tableblock">Write to a local folder : <code>/my/folder/customer-data</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Accept file name from field</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Check this box if you want to use file names from a field.
+When this box is checked, the use of partitioning is disabled and only one file is open at a time.
+This means the file name field must be sorted beforehand, because Parquet files cannot be reopened once the footer has been written.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Field that contains the file name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Specify the field that contains the file names</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Extension</p></td>

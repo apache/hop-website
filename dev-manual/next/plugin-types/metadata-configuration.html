@@ -832,6 +832,46 @@ A transform dialog with a field table gets the <strong>Get fields from data cata
 </div>
 </div>
 <div class="sect1">
+<h2 id="_mcp_knowledge_store"><a class="link" href="#_mcp_knowledge_store">MCP knowledge store</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>An MCP knowledge store plugin is one kind of store behind the <strong>MCP Knowledge Store</strong> metadata type (<code>mcp-knowledge-store</code>): where <code>hop mcp harvest</code> writes nodes and edges, and where an MCP server reads them.
+The MCP plugin comes with a SQLite store.</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">Annotation</dt>
+<dd>
+<p><code>@McpKnowledgeStorePlugin</code>, together with <code>@GuiPlugin</code> for the options</p>
+</dd>
+<dt class="hdlist1">Implement</dt>
+<dd>
+<p><code>IMcpKnowledgeStore</code>, in practice by extending <code>BaseMcpKnowledgeStore</code>, and <code>IMcpKnowledgeStoreConnection</code></p>
+</dd>
+<dt class="hdlist1">Plugin type</dt>
+<dd>
+<p><code>McpKnowledgeStorePluginType</code>, id <code>MCP_KNOWLEDGE_STORE</code></p>
+</dd>
+<dt class="hdlist1">Examples</dt>
+<dd>
+<p><code>plugins/misc/mcp</code> (<code>SqliteMcpKnowledgeStore</code>)</p>
+</dd>
+</dl>
+</div>
+<div class="paragraph">
+<p>The plugin type lives in the MCP plugin, not in Hop&#8217;s core, so nothing registers it at startup.
+<code>McpKnowledgeStorePluginType.registerWithHop()</code> registers it and searches its plugins the first time a store is asked for.
+Because the interfaces are in the MCP plugin&#8217;s class loader, a store plugin goes in the MCP plugin folder.</p>
+</div>
+<div class="paragraph">
+<p>The plugin class holds the configuration as <code>@HopMetadataProperty</code> fields, with <code>@GuiWidgetElement(parentId = McpKnowledgeStoreMeta.GUI_PLUGIN_ELEMENT_PARENT_ID)</code> for the editor.
+<code>connect(log, variables, metadataProvider)</code> returns an open connection; close it when done.
+<code>replaceSource(&#8230;&#8203;)</code> replaces everything one source (a file, a metadata object, a plugin) contributes, in one transaction.
+The harvest compares <code>getSourceHashes(prefix)</code> with the content hash of each source and only writes what changed, so a store doesn&#8217;t need to detect changes itself.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
 <h2 id="_configuration_options"><a class="link" href="#_configuration_options">Configuration options</a></h2>
 <div class="sectionbody">
 <div class="paragraph">

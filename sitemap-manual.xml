@@ -325,6 +325,9 @@
 <loc>https://hop.apache.org/manual/next/hop-tools/hop-marketplace.html</loc>
 </url>
 <url>
+<loc>https://hop.apache.org/manual/next/hop-tools/hop-mcp.html</loc>
+</url>
+<url>
 <loc>https://hop.apache.org/manual/next/hop-tools/hop-python/hop-python.html</loc>
 </url>
 <url>
@@ -332,6 +335,9 @@
 </url>
 <url>
 <loc>https://hop.apache.org/manual/next/hop-tools/hop-setup.html</loc>
+</url>
+<url>
+<loc>https://hop.apache.org/manual/next/hop-tools/hop-template.html</loc>
 </url>
 <url>
 <loc>https://hop.apache.org/manual/next/hop-tools/hop-test.html</loc>
@@ -454,6 +460,9 @@
 <loc>https://hop.apache.org/manual/next/metadata-types/airflow-dag.html</loc>
 </url>
 <url>
+<loc>https://hop.apache.org/manual/next/metadata-types/applied-template.html</loc>
+</url>
+<url>
 <loc>https://hop.apache.org/manual/next/metadata-types/async-web-service.html</loc>
 </url>
 <url>
@@ -550,6 +559,12 @@
 <loc>https://hop.apache.org/manual/next/metadata-types/masking-pattern.html</loc>
 </url>
 <url>
+<loc>https://hop.apache.org/manual/next/metadata-types/mcp-configuration.html</loc>
+</url>
+<url>
+<loc>https://hop.apache.org/manual/next/metadata-types/mcp-knowledge-store.html</loc>
+</url>
+<url>
 <loc>https://hop.apache.org/manual/next/metadata-types/minio-connection.html</loc>
 </url>
 <url>
@@ -575,6 +590,9 @@
 </url>
 <url>
 <loc>https://hop.apache.org/manual/next/metadata-types/pipeline-unit-test.html</loc>
+</url>
+<url>
+<loc>https://hop.apache.org/manual/next/metadata-types/qlikview-connection.html</loc>
 </url>
 <url>
 <loc>https://hop.apache.org/manual/next/metadata-types/rdbms-connection.html</loc>
@@ -2105,6 +2123,9 @@
 </url>
 <url>
 <loc>https://hop.apache.org/manual/next/workflow/actions/publishtodatahub.html</loc>
+</url>
+<url>
+<loc>https://hop.apache.org/manual/next/workflow/actions/qlikview.html</loc>
 </url>
 <url>
 <loc>https://hop.apache.org/manual/next/workflow/actions/repeat-end.html</loc>
