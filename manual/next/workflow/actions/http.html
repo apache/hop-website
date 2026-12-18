@@ -2497,6 +2497,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/metadata-types/mcp-server-connection.html">MCP Server Connection</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/metadata-types/sharepoint-connection.html">SharePoint Connection</a>
     
   </li>
@@ -3435,6 +3439,15 @@ With <strong>Run for every result row</strong>, the rows are processed one after
 </td>
 </tr>
 </table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>actions/requires-setup/http-get.hwf</code>, which checks with a <a href="webserviceavailable.html" class="xref page">Check Webservice Availability</a> action that <code><a href="https://hop.apache.org" class="bare">https://hop.apache.org</a></code> answers, creates the folder <code>${java.io.tmpdir}/hop-samples/http</code> with a <a href="createfolder.html" class="xref page">Create a folder</a> action, and downloads the home page to <code>hop.html</code> in that folder.
+The folder has to exist first: the action doesn&#8217;t create a missing target folder. The sample needs internet access, or change the URL to a server in your network.</p>
 </div>
 </div>
 </div>

@@ -2497,6 +2497,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/metadata-types/mcp-server-connection.html">MCP Server Connection</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/metadata-types/sharepoint-connection.html">SharePoint Connection</a>
     
   </li>
@@ -3295,7 +3299,7 @@ After every status check the action sets the result variables for the Job ID, th
 <div class="sectionbody">
 <div class="paragraph">
 <p>The samples project has <code>actions/requires-setup/databricks-job-run-and-wait.hwf</code>, which starts a job with a <a href="databricks-job-run.html" class="xref page">Databricks job run</a> action without waiting, and then waits for the run with the variable <code>${DatabricksRunId}</code>, checking its status every 15 seconds.
-When the run succeeds, the workflow writes its status to the log; when it fails, it writes the error message. The sample uses a Databricks connection called <code>databricks</code>, with the host and an access token, which the samples project doesn&#8217;t have: create it first, see <a href="../../metadata-types/databricks-connection.html" class="xref page">Databricks Connection</a>, and change the job ID to one of your jobs.</p>
+When the run succeeds, the workflow writes its status and run page URL to the log; when it fails, it writes the error message. The sample uses a Databricks connection called <code>databricks</code>, with the host and an access token, which the samples project doesn&#8217;t have: create it first, see <a href="../../metadata-types/databricks-connection.html" class="xref page">Databricks Connection</a>, and change the job ID to one of your jobs.</p>
 </div>
 </div>
 </div>

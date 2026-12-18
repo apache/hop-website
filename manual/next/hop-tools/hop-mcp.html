@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>hop mcp | Apache Hop</title>
-<meta name="description" content="hop mcp harvests what a Hop installation and a project contain into a knowledge store, for MCP clients such as AI assistants.">
+<meta name="description" content="hop mcp harvests what a Hop installation and a project contain into a knowledge store, and serves it to MCP clients such as AI assistants.">
 
 
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Apache Hop">
 <meta property="og:title" content="hop mcp">
-<meta property="og:description" content="hop mcp harvests what a Hop installation and a project contain into a knowledge store, for MCP clients such as AI assistants.">
+<meta property="og:description" content="hop mcp harvests what a Hop installation and a project contain into a knowledge store, and serves it to MCP clients such as AI assistants.">
 
 <meta property="og:image" content="https://hop.apache.org/img/social-card.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -2497,6 +2497,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../manual/next/metadata-types/mcp-server-connection.html">MCP Server Connection</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../manual/next/metadata-types/sharepoint-connection.html">SharePoint Connection</a>
     
   </li>
@@ -3150,7 +3154,7 @@
 <div class="sectionbody">
 <div class="paragraph">
 <p><code>hop mcp</code> fills a knowledge store with what an AI assistant needs to know about Hop and about a project: the transform, action and metadata types of the Hop installation, and the pipelines, workflows, metadata and variable names of the project, with how they refer to each other.
-An MCP (Model Context Protocol) server reads that store to answer an assistant&#8217;s questions.</p>
+<code>hop mcp serve</code> is an MCP (Model Context Protocol) server that reads that store to answer an assistant&#8217;s questions.</p>
 </div>
 <div class="paragraph">
 <p>The MCP plugin is not part of the standard Hop client, so <code>hop mcp</code> only exists once the plugin is installed from the <a href="hop-marketplace.html" class="xref page">marketplace</a>.</p>
@@ -3164,7 +3168,8 @@ An MCP (Model Context Protocol) server reads that store to answer an assistant&#
 <div class="content">
 <div class="code-lang" data-pagefind-ignore>bash</div><pre class="highlightjs highlight is-highlighted"><code class="language-bash hljs" data-lang="bash">hop mcp init -n default -j my-project       <span class="hljs-comment"># create the knowledge store</span>
 hop mcp harvest -n default -j my-project    <span class="hljs-comment"># write what changed into it</span>
-hop mcp harvest -n default -e dev           <span class="hljs-comment"># use the project of an environment</span></code></pre>
+hop mcp harvest -n default -e dev           <span class="hljs-comment"># use the project of an environment</span>
+hop mcp serve -n default -j my-project      <span class="hljs-comment"># answer an MCP client over stdin and stdout</span></code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -3259,6 +3264,95 @@ A harvest that runs while another one writes to the same store waits for it.</p>
 <div class="paragraph">
 <p>Hidden folders, such as <code>.git</code>, are skipped.
 To leave more out, set <strong>Excluded files</strong> in the MCP configuration to a regular expression that the path relative to the project home must match, for example <code>archive/.*</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_serving"><a class="link" href="#_serving">Serving</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>hop mcp serve</code> answers one MCP client over stdin and stdout (the STDIO transport).
+The client starts it, so it is configured in the client rather than started by hand.
+For a client that takes a JSON configuration, such as Claude Desktop, Claude Code or Cursor:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>json</div><pre class="highlightjs highlight is-highlighted"><code class="language-json hljs" data-lang="json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;mcpServers&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;hop&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;command&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;/path/to/hop/hop&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;args&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;mcp&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;serve&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;-n&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;default&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;-j&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;my-project&quot;</span><span class="hljs-punctuation">]</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>On Windows, use <code>hop.bat</code>.
+Harvest first: the server reads the store and doesn&#8217;t harvest itself.</p>
+</div>
+<div class="paragraph">
+<p>The server offers the Hop installation and the project chosen with <code>-j</code> or <code>-e</code>.
+Other projects that write to the same store are not served, and without a project only the Hop installation is.
+Stdout carries the protocol only: while serving, Hop logs to stderr.</p>
+</div>
+<div class="sect2">
+<h3 id="_tools"><a class="link" href="#_tools">Tools</a></h3>
+<div class="paragraph">
+<p>What the server offers depends on the scopes the MCP configuration allows.
+So far there is one scope, <strong>Read tools</strong>, on by default.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Tool</th>
+<th class="tableblock halign-left valign-top">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>list_nodes</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Lists the nodes with one label: the <code>pipeline</code>, <code>workflow</code>, <code>transform</code>, <code>action</code>, <code>metadata</code>, <code>variable</code> and <code>project</code> nodes of the project, or the <code>transform-type</code>, <code>action-type</code>, <code>metadata-type</code>, <code>database-type</code>, <code>vfs-type</code> and <code>variable-resolver-type</code> nodes of the Hop installation. Takes <code>offset</code> and <code>limit</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>get_node</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Returns one node by id: its label, name, description and properties, and its edges to and from other nodes.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>search_nodes</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Finds the nodes whose name or description contains a text, ignoring case. Only offered when the store can search; the SQLite store can.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>All tools are read-only.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_redaction"><a class="link" href="#_redaction">Redaction</a></h3>
+<div class="paragraph">
+<p>A harvest stores no values, and the server redacts what it serves on top of that:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A node whose name matches one of the <strong>Redact patterns</strong> of the MCP configuration, such as a variable <code>DB_PASSWORD</code>, keeps its id, label and name, and its description and properties are replaced by <code>[redacted]</code>.</p>
+</li>
+<li>
+<p>A property or description whose name or value matches a pattern is replaced by <code>[redacted]</code>.</p>
+</li>
+<li>
+<p>A password encoded by Hop, such as <code>Encrypted 2be98afc86aa7f2e4cb79ce10df90acde</code>, is replaced wherever it appears, with or without patterns.</p>
+</li>
+<li>
+<p>A search doesn&#8217;t return a node that only matched in redacted text.</p>
+</li>
+</ul>
+</div>
 </div>
 </div>
 </div>

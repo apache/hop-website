@@ -2497,6 +2497,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/metadata-types/mcp-server-connection.html">MCP Server Connection</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/metadata-types/sharepoint-connection.html">SharePoint Connection</a>
     
   </li>
@@ -3402,6 +3406,9 @@ running the pipeline.</p>
 <div class="paragraph">
 <p>The samples project has <code>neo4j/neo4j-output-parallel-load.hpl</code>, which reads the 100 customers of <code>files/customers-100.txt</code> and writes a <code>Customer</code> node per row with the connection <code>demo</code>, with <code>id</code> as the primary property.
 The transform runs in the number of copies of the parameter <code>COPIES</code>, 4 by default. The connection <code>demo</code> takes its server and login from the variables <code>NEO4J_HOSTNAME</code>, <code>NEO4J_PORT</code>, <code>NEO4J_USERNAME</code> and <code>NEO4J_PASSWORD</code>.</p>
+</div>
+<div class="paragraph">
+<p><code>neo4j/neo4j-generate-csvs.hpl</code> needs no database: with <strong>Return graph data?</strong> and no connection, the transform returns a <code>Person</code> node, a <code>Company</code> node and a <code>WORKS_AT</code> relationship per row in the field <code>graph</code>, which a <a href="generate-graph-csvs.html" class="xref page">Generate graph CSVs</a> transform writes to CSV files.</p>
 </div>
 </div>
 </div>

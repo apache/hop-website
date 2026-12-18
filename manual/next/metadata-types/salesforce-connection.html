@@ -2497,6 +2497,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../manual/next/metadata-types/mcp-server-connection.html">MCP Server Connection</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../manual/next/metadata-types/sharepoint-connection.html">SharePoint Connection</a>
     
   </li>
@@ -3188,7 +3192,7 @@
 <h2 id="_authentication_types"><a class="link" href="#_authentication_types">Authentication Types</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Salesforce Connection supports three authentication methods:</p>
+<p>Salesforce Connection supports four authentication methods:</p>
 </div>
 <div class="sect2">
 <h3 id="_usernamepassword_authentication"><a class="link" href="#_usernamepassword_authentication">Username/Password Authentication</a></h3>
@@ -3206,6 +3210,12 @@
 <h3 id="_oauth_jwt_bearer_authentication"><a class="link" href="#_oauth_jwt_bearer_authentication">OAuth JWT Bearer Authentication</a></h3>
 <div class="paragraph">
 <p>Server-to-server authentication using JWT (JSON Web Token) signed with RSA private key. Ideal for automated processes, CI/CD pipelines, and headless integrations where interactive authorization is not possible.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_oauth_client_credentials_authentication"><a class="link" href="#_oauth_client_credentials_authentication">OAuth Client Credentials Authentication</a></h3>
+<div class="paragraph">
+<p>Server-to-server authentication using only a client ID and client secret. There is no user interaction, certificate or refresh token, which makes this the simplest option for unattended pipelines.</p>
 </div>
 </div>
 </div>
@@ -3235,7 +3245,7 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Authentication Type</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Username/Password</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Choose between Username/Password, OAuth, or OAuth JWT Bearer authentication</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Choose between Username/Password, OAuth, OAuth JWT Bearer, or OAuth Client Credentials authentication</p></td>
 </tr>
 </tbody>
 </table>
@@ -3362,6 +3372,45 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">Token Endpoint</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://login.salesforce.com" class="bare" rel="noopener" target="_blank">https://login.salesforce.com</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Salesforce token endpoint (use <a href="https://test.salesforce.com" class="bare" rel="noopener" target="_blank">https://test.salesforce.com</a> for sandbox environments)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_oauth_client_credentials_authentication_options"><a class="link" href="#_oauth_client_credentials_authentication_options">OAuth Client Credentials Authentication Options</a></h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Option</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Client ID</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Consumer Key of your Salesforce External Client App or Connected App</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Client Secret</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Consumer Secret of your Salesforce External Client App or Connected App (can use variables like <code>${SF_CLIENT_SECRET}</code>). The secret is encrypted when saved.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">My Domain URL</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The My Domain URL of your Salesforce org (e.g., <a href="https://yourcompany.my.salesforce.com" class="bare" rel="noopener" target="_blank">https://yourcompany.my.salesforce.com</a>). <code>login.salesforce.com</code> and <code>test.salesforce.com</code> do not work with this authentication type.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">API Version</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">64.0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Salesforce API version for the SOAP endpoint</p></td>
 </tr>
 </tbody>
 </table>
@@ -3631,9 +3680,21 @@ The access token is used for API calls and expires after a period (typically a f
 <p><strong>Token Encryption</strong>: Both tokens are encrypted using Hop&#8217;s password encryption when saved</p>
 </li>
 <li>
-<p><strong>Token Lifetime</strong>: Access tokens typically expire in 1-2 hours, but refresh tokens remain valid until revoked</p>
+<p><strong>Token Lifetime</strong>: Access tokens typically expire in 1-2 hours, but refresh tokens remain valid until revoked, unless refresh token rotation is enabled</p>
 </li>
 </ul>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+Hop does not support refresh token rotation. Salesforce enables rotation for newly created External Client Apps and it can not be turned off there. With rotation, a refresh token works only once, so the saved refresh token is rejected with an <code>invalid_grant</code> error after the first refresh. Use OAuth Client Credentials or OAuth JWT Bearer authentication for these apps.
+</td>
+</tr>
+</table>
 </div>
 </div>
 </div>
@@ -3979,6 +4040,56 @@ Unlike OAuth 2.0 authorization code flow, JWT Bearer authentication generates ne
 </div>
 </div>
 </div>
+<div class="sect2">
+<h3 id="_creating_an_oauth_client_credentials_connection"><a class="link" href="#_creating_an_oauth_client_credentials_connection">Creating an OAuth Client Credentials Connection</a></h3>
+<div class="sect3">
+<h4 id="_configure_the_app_in_salesforce"><a class="link" href="#_configure_the_app_in_salesforce">Configure the app in Salesforce</a></h4>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Create an External Client App (or use an existing Connected App) and enable OAuth for it</p>
+</li>
+<li>
+<p>Select the OAuth scope "Manage user data via APIs (api)"</p>
+</li>
+<li>
+<p>Enable the client credentials flow in the OAuth settings of the app</p>
+</li>
+<li>
+<p>In the policies of the app, enable the client credentials flow and select the "Run As" user. Hop has the permissions of this user, so use an integration user with access to only the objects you need</p>
+</li>
+<li>
+<p>Copy the Consumer Key and Consumer Secret</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_creating_the_connection_in_hop_2"><a class="link" href="#_creating_the_connection_in_hop_2">Creating the Connection in Hop</a></h4>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Create a new Salesforce Connection in the Metadata Perspective</p>
+</li>
+<li>
+<p>Select "OAuth Client Credentials" as the Authentication Type</p>
+</li>
+<li>
+<p>Enter the Client ID, Client Secret and My Domain URL. You can find the My Domain URL in Salesforce under Setup &gt; My Domain</p>
+</li>
+<li>
+<p>Click "Test Connection". Hop requests an access token and uses it for a call to the Salesforce API</p>
+</li>
+<li>
+<p>Save the connection</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>Hop requests a new access token for every connection, and again when the session expires during a run. Pipelines and transform copies that run in parallel do not affect each other.</p>
+</div>
+</div>
+</div>
 </div>
 </div>
 <div class="sect1">
@@ -4126,6 +4237,18 @@ The private key should reference an environment variable or external secret mana
 </table>
 </div>
 </div>
+<div class="sect2">
+<h3 id="_oauth_client_credentials_connection"><a class="link" href="#_oauth_client_credentials_connection">OAuth Client Credentials Connection</a></h3>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>properties</div><pre class="highlightjs highlight is-highlighted"><code class="language-properties hljs" data-lang="properties"><span class="hljs-attr">Name</span>: <span class="hljs-string">Salesforce-Integration</span>
+<span class="hljs-attr">Authentication</span> <span class="hljs-string">Type: OAuth Client Credentials</span>
+<span class="hljs-attr">Client</span> <span class="hljs-string">ID: ${SF_CLIENT_ID}</span>
+<span class="hljs-attr">Client</span> <span class="hljs-string">Secret: ${SF_CLIENT_SECRET}</span>
+<span class="hljs-attr">My</span> <span class="hljs-string">Domain URL: https://yourcompany.my.salesforce.com</span></code></pre>
+</div>
+</div>
+</div>
 </div>
 </div>
 <div class="sect1">
@@ -4192,6 +4315,22 @@ The private key should reference an environment variable or external secret mana
 </li>
 <li>
 <p>Ensure access and refresh tokens are valid and not expired</p>
+</li>
+<li>
+<p><strong>"invalid_grant" when refreshing the token</strong>: The refresh token was revoked, expired or already used. See the note on refresh token rotation under Token Management</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_oauth_client_credentials_issues"><a class="link" href="#_oauth_client_credentials_issues">OAuth Client Credentials Issues</a></h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Verify that the client credentials flow is enabled for the app and that a "Run As" user is selected</p>
+</li>
+<li>
+<p>Verify that the URL is the My Domain URL, not <code>login.salesforce.com</code>, <code>test.salesforce.com</code> or the <code>lightning.force.com</code> address</p>
 </li>
 </ul>
 </div>

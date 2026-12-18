@@ -2497,6 +2497,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/metadata-types/mcp-server-connection.html">MCP Server Connection</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/metadata-types/sharepoint-connection.html">SharePoint Connection</a>
     
   </li>
@@ -3154,15 +3158,15 @@
     Single Threaded
     <span class="visually-hidden">not supported</span>
   </li>
-  <li class="engine engine--unsupported" data-engine="native-spark">
+  <li class="engine engine--supported" data-engine="native-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
       
+      <path d="M2 6.4 4.6 9 10 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
       
-      <path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
       
     </svg>
     Native Spark
-    <span class="visually-hidden">not supported</span>
+    <span class="visually-hidden">supported</span>
   </li>
   <li class="engine engine--unsupported" data-engine="beam-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
@@ -3301,6 +3305,28 @@ Click <strong>Edit</strong> to open it in Hop Gui. When the dialog has unsaved c
 </div>
 <div class="paragraph">
 <p>For the exact rules that decide which value a parameter ends up with, see <a href="../../variables/parameter-passing.html" class="xref page">Passing parameters to a child pipeline or workflow</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_native_spark"><a class="link" href="#_native_spark">Native Spark</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>On the <a href="../pipeline-run-configurations/native-spark-pipeline-engine.html" class="xref page">native Spark engine</a> the child pipeline runs on every partition, with the rows of that partition.
+When the child pipeline needs all rows in one place (a Group by, a Sort rows, &#8230;&#8203;) it runs once, on one partition with all rows.</p>
+</div>
+<div class="paragraph">
+<p>Spark gives a partition one main input and sends its output to every next transform, so on Spark:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The mapping reads one main input. The engine refuses a pipeline that gives it rows from more than one transform on the main path. Info inputs (an input with a transform name that is not the main path) still work.</p>
+</li>
+<li>
+<p>All outputs go to every next transform. The engine refuses a mapping that names the transform of an output when there is more than one next transform (the error hop doesn&#8217;t count). With one next transform the names don&#8217;t matter.</p>
+</li>
+</ul>
 </div>
 </div>
 </div>

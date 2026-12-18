@@ -2497,6 +2497,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../manual/next/metadata-types/mcp-server-connection.html">MCP Server Connection</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../manual/next/metadata-types/sharepoint-connection.html">SharePoint Connection</a>
     
   </li>
@@ -4101,6 +4105,16 @@ Because this setting applies to the whole running process, in Hop Web it belongs
 <td class="tableblock halign-left valign-top"><p class="tableblock">When a window closes during a question</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">What happens to a question that is still waiting for its answer when you close the AI Assistant window or dock. Finish in the background records the answer in the session, so you find it when you open the session again. Cancel stops waiting, as Stop does, and no answer is recorded. Exiting Hop GUI always stops a question that is still waiting.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>Finish in the background</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MCP tool calls per question</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How many tools of MCP server connections the model may call for one question. After that it answers with what it has.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>10</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Characters per MCP tool result</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How many characters of one tool result are sent to the model. The rest is cut.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>20000</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Extra context</p></td>

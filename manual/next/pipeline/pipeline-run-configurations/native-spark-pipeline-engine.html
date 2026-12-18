@@ -2497,6 +2497,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/metadata-types/mcp-server-connection.html">MCP Server Connection</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/metadata-types/sharepoint-connection.html">SharePoint Connection</a>
     
   </li>
@@ -3820,6 +3824,14 @@ spark.kubernetes.executor.volumes.persistentVolumeClaim.data.options.claimName=h
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../../_images/pipeline/spark/spark-plan-driver.svg" alt="Blue disc with a single node" width="24px"></span></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">On the driver: the transform&#8217;s rows are collected on the Spark driver and it runs there once (<strong>Spark Run Mode</strong>).</p></td>
 </tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../../_images/pipeline/spark/spark-plan-once.svg" alt="Blue disc with a 1" width="24px"></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Once: the transform has no main input (Data grid, Text file input &#8230;&#8203;) or reads its inputs itself, so it runs once, in one Spark task. The rows of its other inputs are collected on the driver first.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../../_images/pipeline/spark/spark-plan-refused.svg" alt="Red disc with a cross" width="24px"></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Refused: the engine doesn&#8217;t run the pipeline, see <a href="#refused-pipelines">Refused by the engine</a>. The tooltip gives the reason, the same one a run stops with.</p></td>
+</tr>
 </tbody>
 </table>
 <div class="paragraph">
@@ -3831,7 +3843,7 @@ spark.kubernetes.executor.volumes.persistentVolumeClaim.data.options.claimName=h
 <p>Group by and Unique rows (HashSet): Spark only puts the rows of a group, or of a key, on one partition, and Hop&#8217;s transform works on each partition.</p>
 </li>
 <li>
-<p>Add sequence: it takes its values from a database sequence, or reads its counter settings from a transform.</p>
+<p>Add sequence: it takes its values from a database sequence, or reads its counter settings from a transform (then Hop&#8217;s transform counts all rows on one stream).</p>
 </li>
 <li>
 <p>Table input: it isn&#8217;t a plain partitioned read.</p>
@@ -3851,7 +3863,11 @@ spark.kubernetes.executor.volumes.persistentVolumeClaim.data.options.claimName=h
 <p>The tooltip also names the transforms of a Hop chain, and the <strong>Spark Run Mode</strong> that puts a transform on the driver.</p>
 </div>
 <div class="paragraph">
-<p>The badges follow the engine&#8217;s default run configuration and the row layouts known at design time. The log of a run says how every transform really ran.</p>
+<p>A transform with a Spark version can still turn to Hop&#8217;s transform when the run finds something the plan can&#8217;t see: the tooltip says so. Parquet file input decides per file, Calculator with dates on the time zone of the Spark session.</p>
+</div>
+<div class="paragraph">
+<p>The badges follow the pipeline run configuration marked as default when it runs on the native Spark engine, else the first native Spark run configuration by name; the tooltip names it. Without one they follow the engine&#8217;s defaults.
+They use the row layouts known at design time. The log of a run says how every transform really ran.</p>
 </div>
 </div>
 <div class="sect3">
@@ -3903,7 +3919,7 @@ The transforms that number, sample or compare the rows of the whole stream are h
 <p><strong>Text chunker</strong> without a source document id field: it numbers the documents in their order.</p>
 </li>
 <li>
-<p><strong>Simple mapping</strong> when its child pipeline holds one of these transforms, or a transform that needs all rows when Hop&#8217;s transform runs it (Group by, Memory group by, Sort rows, Unique rows, Sample rows, Merge join &#8230;&#8203;). The child pipeline runs on every partition, with the rows of the partition. A child pipeline that can&#8217;t be loaded when the plan is made runs on one partition too.</p>
+<p><strong>Simple mapping</strong> and <strong>Mapping (multiple inputs/outputs)</strong> when the child pipeline holds one of these transforms, or a transform that needs all rows when Hop&#8217;s transform runs it (Group by, Memory group by, Sort rows, Unique rows, Sample rows, Merge join &#8230;&#8203;). The child pipeline runs on every partition, with the rows of the partition. A child pipeline that can&#8217;t be loaded when the plan is made runs on one partition too.</p>
 </li>
 </ul>
 </div>
@@ -4244,7 +4260,32 @@ Each transform page says in its <strong>Supported Engines</strong> table whether
 </div>
 </div>
 <div class="sect3">
-<h4 id="_refused_by_the_engine"><a class="link" href="#_refused_by_the_engine">Refused by the engine</a></h4>
+<h4 id="refused-pipelines"><a class="link" href="#refused-pipelines">Refused by the engine</a></h4>
+<div class="paragraph">
+<p>The engine checks a pipeline before Spark starts, in Hop GUI and in hop-run, Hop Server or any other place a pipeline runs, and refuses it, naming every transform and the reason, when:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>a transform plugin isn&#8217;t installed in this Hop: Hop loads the pipeline with a placeholder, which can&#8217;t run;</p>
+</li>
+<li>
+<p>a transform distributes its rows over several next transforms (data movement <strong>distribute</strong>, round robin). On the local engine each next transform gets a share of the rows; Spark would give every next transform all rows. Choose <strong>copy</strong> instead, or send the rows with target streams (Filter rows, Switch / case);</p>
+</li>
+<li>
+<p>a transform is partitioned with <strong>Mirror to all partitions</strong>;</p>
+</li>
+<li>
+<p>the child pipeline of a Simple mapping or a Mapping (multiple inputs/outputs) holds a transform that isn&#8217;t installed or that the engine refuses: the child pipeline runs inside the partitions;</p>
+</li>
+<li>
+<p>the pipeline holds one of the transforms below.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The badges show the same refusals.</p>
+</div>
 <div class="paragraph">
 <p>The engine refuses to run a pipeline with one of these transforms, and names the transform and the reason.
 Each of them gives wrong rows or no rows when it runs in Spark partitions.</p>
@@ -4275,9 +4316,6 @@ Each of them gives wrong rows or no rows when it runs in Spark partitions.</p>
 </li>
 <li>
 <p><a href="../transforms/metainject.html" class="xref page">Metadata Injection</a></p>
-</li>
-<li>
-<p><a href="../transforms/multi-mapping.html" class="xref page">Mapping (multiple inputs/outputs)</a></p>
 </li>
 <li>
 <p><a href="../transforms/pipeline-data-probe.html" class="xref page">Pipeline Data Probe</a>: probes attach to Hop&#8217;s own pipeline engine only</p>
@@ -4334,7 +4372,7 @@ Each of them gives wrong rows or no rows when it runs in Spark partitions.</p>
 <p>Values of type JSON, UUID, Graph and Vector can&#8217;t be converted to Spark rows.</p>
 </li>
 <li>
-<p>A transform can only have several outgoing hops when they are target streams (for example the true and false outputs of Filter Rows) or an error hop.</p>
+<p>A transform with several outgoing hops copies its rows to every next transform, sends them with target streams (for example the true and false outputs of Filter Rows), or sends its errors over an error hop. Distributing the rows over the next transforms is refused, see <a href="#refused-pipelines">Refused by the engine</a>.</p>
 </li>
 <li>
 <p>Transforms of separately installed plugins (Kafka, Mail) can fail to load inside Spark&#8217;s generated code.</p>

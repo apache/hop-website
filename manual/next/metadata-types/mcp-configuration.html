@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MCP Configuration | Apache Hop</title>
-<meta name="description" content="An MCP configuration says what hop mcp harvest collects for the active project, and which knowledge store it writes to.">
+<meta name="description" content="An MCP configuration says what hop mcp harvest collects for the active project, which knowledge store it writes to, and what hop mcp serve offers from it.">
 
 
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Apache Hop">
 <meta property="og:title" content="MCP Configuration">
-<meta property="og:description" content="An MCP configuration says what hop mcp harvest collects for the active project, and which knowledge store it writes to.">
+<meta property="og:description" content="An MCP configuration says what hop mcp harvest collects for the active project, which knowledge store it writes to, and what hop mcp serve offers from it.">
 
 <meta property="og:image" content="https://hop.apache.org/img/social-card.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -2497,6 +2497,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../manual/next/metadata-types/mcp-server-connection.html">MCP Server Connection</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../manual/next/metadata-types/sharepoint-connection.html">SharePoint Connection</a>
     
   </li>
@@ -3150,7 +3154,7 @@
 <h2 id="_description"><a class="link" href="#_description">Description</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>An <strong>MCP configuration</strong> says what <a href="../hop-tools/hop-mcp.html" class="xref page">hop mcp harvest</a> collects and which <a href="mcp-knowledge-store.html" class="xref page">MCP knowledge store</a> it writes to.
+<p>An <strong>MCP configuration</strong> says what <a href="../hop-tools/hop-mcp.html" class="xref page">hop mcp harvest</a> collects, which <a href="mcp-knowledge-store.html" class="xref page">MCP knowledge store</a> it writes to, and what <code>hop mcp serve</code> offers MCP clients from that store.
 It lives in the metadata of a project and harvests that project: run <code>hop mcp harvest -n &lt;name&gt; -j &lt;project&gt;</code>, or use the <strong>Harvest</strong> button of the editor in Hop Gui for the active project.</p>
 </div>
 </div>
@@ -3193,6 +3197,14 @@ It lives in the metadata of a project and harvests that project: run <code>hop m
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Excluded files</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A regular expression for the pipelines and workflows to leave out, matched against the path relative to the project home, for example <code>archive/.*</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read tools</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Let MCP clients of <code>hop mcp serve</code> list, read and search what was harvested for the Hop installation and the active project. On by default.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Redact patterns</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Comma-separated patterns, <code><strong>PASSWORD</strong>,<strong>TOKEN</strong>,<strong>SECRET</strong></code> by default. <code>hop mcp serve</code> replaces a property, description or variable whose name or value matches one by <code>[redacted]</code>. <code>*</code> matches any text, <code>?</code> one character, and case is ignored.</p></td>
 </tr>
 </tbody>
 </table>

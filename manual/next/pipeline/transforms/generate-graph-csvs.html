@@ -2497,6 +2497,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/metadata-types/mcp-server-connection.html">MCP Server Connection</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/metadata-types/sharepoint-connection.html">SharePoint Connection</a>
     
   </li>
@@ -3308,6 +3312,9 @@ A Graph output transform with <strong>Return graph data?</strong> builds a graph
 </div>
 <div class="paragraph">
 <p><code>neo4j/neo4j-import.hpl</code> writes the same files with the headers of <code>neo4j-admin import</code> and loads them into Neo4j, see <a href="neo4j-import.html" class="xref page">Neo4j import</a>.</p>
+</div>
+<div class="paragraph">
+<p><code>neo4j/neo4j-generate-csvs.hpl</code> builds the graphs with a <a href="cypher-output.html" class="xref page">Cypher output</a> transform with <strong>Return graph data?</strong>, for people with the companies they work at, where some names and phone numbers are null. It writes them to <code>${java.io.tmpdir}/hop-samples/neo4j-csvs/import</code> with the headers of <code>neo4j-admin import</code>: the null values are written as empty values, and each company is written once.</p>
 </div>
 </div>
 </div>
