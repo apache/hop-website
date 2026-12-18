@@ -3402,6 +3402,15 @@ In a transactional pipeline they wait for the first row, so they stay inside the
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>transforms/pgvector-upsert.hpl</code>, which stores three chunks of two documents, each with a vector of 3 dimensions, in the table <code>public.hop_samples_chunks</code>. The table is created when it doesn&#8217;t exist, and the chunks of a document are deleted before it is written again, so a second run leaves the same three rows.
+Create a relational database connection named <code>pgvector</code>, to PostgreSQL with the pgvector extension, before you run it.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/pgvector-search.html"><span>Previous</span><strong>pgvector search</strong></a>

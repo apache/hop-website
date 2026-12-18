@@ -3539,6 +3539,15 @@ An optional direction indicator can be specified: 1 for ascending or -1 for desc
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>transforms/mongodb-output.hpl</code>, which empties the collection <code>customers</code> and writes two rows to it as documents with the fields <code>id</code> and <code>name</code>.
+Create a MongoDB connection named <code>mongodb</code> before you run it. <code>transforms/mongodb-input.hpl</code> reads the documents back, and <code>transforms/mongodb-delete.hpl</code> deletes one of them.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/mongodbinput.html"><span>Previous</span><strong>MongoDB Input</strong></a>

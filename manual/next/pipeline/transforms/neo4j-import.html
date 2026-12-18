@@ -3362,6 +3362,15 @@ There is a certain amount of minimum threads needed, so for that reason there is
 </table>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>neo4j/neo4j-import.hpl</code>. A Graph output transform with <strong>Return graph data?</strong> builds a graph per row of people and the companies they work at, Generate graph CSVs writes them to <code>${NEO4J_HOME}/import</code> with the headers of <code>neo4j-admin import</code>, and Neo4j import loads the files with <code>neo4j-admin database import full</code> into the database <code>neo4j</code>, which it replaces.
+It needs a local Neo4j 5 installation: set the variable <code>NEO4J_HOME</code> to its folder and stop Neo4j before you run it.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/mysqlbulkloader.html"><span>Previous</span><strong>MySQL bulk loader</strong></a>

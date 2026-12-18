@@ -3195,6 +3195,15 @@
 </table>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>actions/requires-setup/pgp-encrypt-decrypt-verify.hwf</code>, which writes a file to <code>${java.io.tmpdir}/hop-samples/pgp</code>, encrypts it for the key of <code>PGP_USER_ID</code>, decrypts it again, signs it and verifies the signature.
+It needs GnuPG and a key pair in the keyring of the user that runs Hop: set the variables <code>PGP_GPG_LOCATION</code>, <code>PGP_USER_ID</code> and <code>PGP_PASSPHRASE</code> before you run it.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/workflow/actions/unzip.html"><span>Previous</span><strong>Unzip file</strong></a>

@@ -3278,6 +3278,9 @@ Because of this you can consider using a Sort transform to force uniqueness befo
 <p>The samples project has <code>graph-databases/graph-csv-export.hpl</code>, which needs no database.
 A Graph output transform with <strong>Return graph data?</strong> builds a graph per row of people and the companies they work at, and Generate graph CSVs writes them to <code>${java.io.tmpdir}/hop-samples-graph-csv/import</code>: a file for the <code>Person</code> nodes, one for the <code>Company</code> nodes and one for the <code>WORKS_AT</code> relationships, with every node once.</p>
 </div>
+<div class="paragraph">
+<p><code>neo4j/neo4j-import.hpl</code> writes the same files with the headers of <code>neo4j-admin import</code> and loads them into Neo4j, see <a href="neo4j-import.html" class="xref page">Neo4j import</a>.</p>
+</div>
 </div>
 </div>
     </article>

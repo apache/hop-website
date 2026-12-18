@@ -3531,6 +3531,15 @@ This is similar to the SQL statement SELECT DISTINCT state AS _id FROM collectio
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>transforms/mongodb-input.hpl</code>, which reads the documents of the collection <code>customers</code> into the fields <code>_id</code>, <code>id</code> and <code>name</code> and writes them to the log.
+It needs a MongoDB connection named <code>mongodb</code>: run <code>transforms/mongodb-output.hpl</code> first to fill the collection.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/mongodbdelete.html"><span>Previous</span><strong>MongoDB delete</strong></a>

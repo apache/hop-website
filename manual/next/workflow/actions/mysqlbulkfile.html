@@ -3271,6 +3271,15 @@ The MySQL server writes the file (<code>SELECT &#8230;&#8203; INTO OUTFILE</code
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>actions/requires-setup/mysql-bulk-file-and-load.hwf</code>, which exports the table <code>customers</code> to a file in <code>/var/lib/mysql-files</code> on the database server, and loads that file into the table <code>customers_copy</code> with <strong>Local</strong> unchecked, so the database server reads it too.
+Create a connection named <code>mysql</code>, both tables and the FILE privilege for the database user before you run it. MySQL only reads and writes files in the folder of its <code>secure_file_priv</code> setting, <code>/var/lib/mysql-files</code> in the Linux packages and the Docker image: if yours is different, change the file name in both actions.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/workflow/actions/documentation.html"><span>Previous</span><strong>Build documentation</strong></a>
