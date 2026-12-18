@@ -26,13 +26,13 @@
  */
 
 export const userGroups = [
-  { name: "3Hx - Apache Hop Hot Hop Hangouts", href: "https://www.meetup.com/3hx-apache-hop-hot-hop-hangouts/" },
   { name: "Hop User Group Italia", href: "https://www.meetup.com/Hop-Italia-Users-Group/" },
   { name: "Apache Hop em Português no Telegram", href: "https://t.me/apachehop" },
   { name: "日本Apache Hop ユーザーグループ (Apache Hop User Group Japan)", href: "https://www.meetup.com/apache-hop-user-group-japan/" },
 ]
 
 export const events = [
+  { date: "2026-12-18", name: "3H18 – Hot Hop Hangout 18: Apache Hop development update + Q&A", lang: "EN", description: "Friday 18 December 2026, 20:00–21:15 CET (19:00 UTC / 14:00 EST / 11:00 PST). The Hot Hop Hangouts are back as a monthly online community call. A recap of Hop 2.20, a look at what's coming in 2.21 (native Spark engine, Beam, lineage with OpenLineage/DataHub, Airflow, Marketplace plugin management, AI providers and vector stores), community and contributing, and open Q&A. Everyone welcome, no registration needed.", links: [{ label: "Google Meet", href: "https://meet.google.com/utu-ztgj-hyn" }, { label: "Discussion", href: "https://github.com/apache/hop/discussions/9306" }] },
   { date: "2026-11-19", name: "Webinaire Apache Hop en pratique", lang: "FR", description: "Agaric-IG a le plaisir de vous inviter au webinaire « Apache Hop en pratique : présentation de l’outil et retour d’expérience de Territoire d’Énergie Mayenne » jeudi 19 novembre 2026 à 10h. Au programme: Présentation de Apache Hop : l’ETL open source, allié du géomaticien ? Par Cédric Darbon, co-gérant d’Agaric IG, Méthodologie de déploiement, les différentes étapes et usage actuel d’Apache Hop par François-Patrick Marquet, Technicien SIG/PCRS chez Territoire d'énergie Mayenne. Inscription gratuite mais obligatoire.", link: {label: "Inscription", href: "https://partage.agaricig.com/index.php/apps/forms/s/DiEFjkAngBZSeFTsi8RFWGet"}},
   { date: "2026-11-10", name: "Apache Hop User Meetup Vol. 6", lang: "DE", description: "Praxis, Community und ein Blick nach vorn. Beim Apache Hop User Meetup Vol. 6 dreht sich wieder alles um echte Praxiserfahrungen, neue Lösungen und den direkten Austausch innerhalb der Community. ", href: "https://data.it-novum.com/termine/apache-hop-user-meetup/", link: { label: "Info & registration", href: "https://data.it-novum.com/termine/apache-hop-user-meetup/" }},
   { date: "2026-10-27", name: "Webinar Enterprise-Datenintegration mit Apache Hop: Stand und Praxisbericht 2026-09", lang: "DE", description: "Webinar (online, kostenlos, 11:00-12:00 Uhr, Moderation: Stefan Keller, OST) zum Stand der Enterprise-Datenintegration mit Apache Hop: Neues zu den GIS-Plugins, zwei Praxisberichte der Glue Software Engineering AG (Web-Harvesting, Shared Mobility) und ein Ausblick auf Apache Hop und KI-Tools. Wird nicht aufgezeichnet.", link: { label: "Info & registration", href: "https://www.giswiki.ch/Webinar_Apache_Hop_GIS_2026-09" } },
