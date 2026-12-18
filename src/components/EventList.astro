@@ -12,6 +12,12 @@ const fmt = (iso) => {
   const d = new Date(iso + 'T00:00:00Z')
   return isNaN(d) ? iso : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 }
+/* One link is the usual case. `links` is for an event that has a place to
+   join and a separate page for the details. */
+const linksFor = (event) => {
+  const raw = Array.isArray(event.links) && event.links.length ? event.links : (event.link ? [event.link] : [])
+  return raw.filter((l) => l && l.href)
+}
 ---
 {/* The empty message is always rendered, hidden while there are events, so a
     page that filters the list in the browser can show it. */}
@@ -27,9 +33,9 @@ const fmt = (iso) => {
         <div class="event__body">
           <h3>{e.name}</h3>
           {e.description && e.description !== '-' && <p class="event__desc">{e.description}</p>}
-          {e.link && e.link.href && (
-            <p class="event__link"><a href={e.link.href}>{e.link.label || 'More'} &rarr;</a></p>
-          )}
+          {linksFor(e).map((l) => (
+            <p class="event__link"><a href={l.href}>{l.label || 'More'} &rarr;</a></p>
+          ))}
         </div>
       </li>
     ))}
