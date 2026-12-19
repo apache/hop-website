@@ -704,6 +704,10 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>./mvnw apache-rat:check -Drat.skip=false</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Runs the Apache RAT license check explicitly.</p></td>
 </tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>./mvnw clean install -Djacoco.skip=false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Also collects JaCoCo test coverage. Coverage is off by default because the agent makes every test JVM start several seconds slower; the daily Jenkins build turns it on for SonarCloud.</p></td>
+</tr>
 </tbody>
 </table>
 </div>

@@ -655,7 +655,11 @@ This page is about the moments themselves: when each one fires, in which order, 
 </ul>
 </div>
 <div class="paragraph">
-<p>A listener names the moment in <code>extensionPointId</code>; the generic type of <code>IExtensionPoint&lt;T&gt;</code> is the object Hop hands over.
+<p>A listener names the moment in <code>extensionPointId</code>; the generic type of <code>IExtensionPoint&lt;T&gt;</code> is the object Hop hands over.</p>
+</div>
+<div class="paragraph">
+<p><code>hop schema -x</code> prints the extension points of an installation with the plugins that listen for each, and <code>ExtensionPointList.list()</code> gives the same list in code; see <a href="../../../manual/next/hop-tools/hop-schema.html" class="xref page">hop schema</a>.
+It describes the <code>HopExtensionPoint</code> constants. The <code>HopGuiExtensionPoint</code> constants are in the ui module: a plugin that listens for one is listed under its id, without a description.
 Extension points run on the thread that fires them, one listener after the other, so a slow listener slows down the run.</p>
 </div>
 </div>

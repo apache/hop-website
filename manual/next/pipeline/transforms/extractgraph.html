@@ -2881,6 +2881,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/hop-tools/hop-schema.html">hop schema</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/hop-tools/hop-search.html">hop search</a>
     
   </li>
@@ -3460,6 +3464,34 @@ To give every type its own label instead, list a fixed set of types in the trans
 <p>Names are as the text writes them. The same entity can appear as "Ada Lovelace" in one chunk and "Lovelace" in another: merge such duplicates before writing, for example with a <a href="fuzzymatch.html" class="xref page">Fuzzy match</a>.</p>
 </li>
 </ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has these samples in the <code>transforms</code> folder:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>extract-graph-basic.hpl</code> reads the entities and relationships in two short texts, one about Ada Lovelace and one about Apache Hop, with the entity types Person, Organization, Product and Place and the relationship types WORKED_WITH, WORKED_ON, CREATED and LOCATED_IN. It writes no data anywhere: preview <strong>graph elements</strong> to see the rows. What it finds depends on the model.</p>
+</li>
+<li>
+<p><code>extract-graph-to-database.hwf</code> and <code>extract-graph-to-database.hpl</code> write the results to the Neo4j connection <code>demo</code>, see <a href="#_writing_the_results_to_a_graph_database">Writing the results to a graph database</a> above.</p>
+</li>
+<li>
+<p><code>graphrag-index.hwf</code>, <code>graphrag-index.hpl</code> and <code>graphrag-index-hybrid.hpl</code> split three documents into chunks, extract the graph from every chunk and write the documents, chunks and entities to a graph database. <code>graphrag-ask.hpl</code> and <code>graphrag-ask-hybrid.hpl</code> answer a question from that graph. See <a href="../../how-to-guides/graphrag.html" class="xref page">GraphRAG: answer questions from a knowledge graph</a>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>All of them need an <a href="../../metadata-types/ai-provider.html" class="xref page">AI provider</a> called <code>ollama-local</code> with a chat model. The samples project doesn&#8217;t include it: create it before you run them, or select your own provider in the transforms. The GraphRAG samples need more, see <a href="../../how-to-guides/graphrag.html#_what_the_samples_need" class="xref page">What the samples need</a>.</p>
+</div>
+<div class="paragraph">
+<p>The connections <code>demo</code> and <code>demo-neo4j</code> point to the same Neo4j server, set with the variables <code>NEO4J_HOSTNAME</code> and <code>NEO4J_PORT</code>.
+<code>extract-graph-to-database.hwf</code> puts a unique constraint on <code>Entity.name</code>, and the GraphRAG samples write <code>Entity</code> nodes too, merged on another key. On a Neo4j database that still has the constraint and the nodes of <code>extract-graph-to-database</code>, <code>graphrag-index.hpl</code> fails with an error that a node "already exists with label <code>Entity</code> and property <code>name`". Run them on separate databases, or empty the database in between, for example with `neo4j/cleanup-remove-everything.hwf</code>: it removes the constraints, the indexes, the relationships and the nodes.</p>
 </div>
 </div>
 </div>
