@@ -3149,18 +3149,6 @@
     <li><a href="../../../../manual/next/pipeline/transforms/beambigqueryinput.html">Beam BigQuery Input</a></li>
   </ol>
 </nav>
-<aside class="marketplace" aria-labelledby="marketplace-note">
-  <p class="marketplace__label" id="marketplace-note">
-    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
-      <path d="M1.6 4.2h8.8l-.7 5.2a1 1 0 0 1-1 .85H3.3a1 1 0 0 1-1-.85zM4.2 4.2a1.8 1.8 0 0 1 3.6 0" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-    Marketplace plugin
-  </p>
-  <p class="marketplace__body">
-    This is not part of the standard Apache Hop client. Install it via the
-    marketplace or use <code>hop marketplace install hop-engines-beam</code>.
-  </p>
-</aside>
 <ul class="engines" data-pagefind-ignore>
   <li class="engine engine--supported" data-engine="hop-engine">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
@@ -3300,6 +3288,93 @@ Use this when the query is created or changed by an earlier step, and is therefo
 </tr>
 </tbody>
 </table>
+<div class="paragraph">
+<p><strong>Get fields</strong> reads the columns of the table, or of the query result with a dry run that doesn&#8217;t run the query.
+It uses the Project ID, and the query location for a query.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_data_types"><a class="link" href="#_data_types">Data types</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The local engine and the Beam engines give the same Hop value for a BigQuery column.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">BigQuery type</th>
+<th class="tableblock halign-left valign-top">Hop data type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">STRING, GEOGRAPHY, INTERVAL, RANGE</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">String</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">JSON</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">JSON</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">INT64</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Integer</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">FLOAT64</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Number</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">NUMERIC, BIGNUMERIC</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BigNumber</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BOOL</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Boolean</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BYTES</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Binary</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">TIMESTAMP</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Date or Timestamp: the point in time. A Timestamp keeps the microseconds.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DATE, DATETIME, TIME</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Date: these types have no time zone, so they are read as local time. A TIME falls on 1970-01-01.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ARRAY&lt;FLOAT64&gt;, such as an embedding</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Vector, when the Vector value type is installed. A Vector holds 32-bit floats, so the values lose precision beyond about 7 digits.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">RECORD, STRUCT, another REPEATED column</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">String, with the JSON of the value.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Any column can be read as a String. A RECORD, STRUCT or REPEATED column can also be read as JSON, a STRING column with a UUID as a UUID, and a STRING column with the JSON text of an array of numbers as a Vector.</p>
+</div>
+<div class="paragraph">
+<p>Inside a RECORD, STRUCT or REPEATED value, BigQuery gives INT64 and NUMERIC values as text, so they appear quoted in the JSON: <code>{"zip":"9000"}</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_engines"><a class="link" href="#_engines">Engines</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>On the local engine the transform runs the query, or a query that selects the return fields from the table, as a BigQuery job in the Project ID.</p>
+</div>
+<div class="paragraph">
+<p>On a Beam engine the read uses the BigQuery export, which stages files in the temporary location of the run configuration: set it to a Cloud Storage folder (<code>gs://&#8230;&#8203;</code>) in the location of the data set.</p>
+</div>
 </div>
 </div>
 <div class="sect1">

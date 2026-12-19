@@ -3262,13 +3262,18 @@ To get started with this transform you can take a look at workflow <code>neo4j/b
 <p><strong>Create constraints for graph model Belgian Beers</strong>: Create constraints to guarantee uniqueness of primary key properties</p>
 </li>
 <li>
-<p><strong>Read and scrub the data</strong>: Load the raw HTML from wikipedia containing a table with Belgian Beers information.
-This information is scrubbed (cleaned up) and translated to English.</p>
+<p><strong>Read and scrub the data</strong>: Read the Wikipedia page with the list of Belgian beers, with a <code>User-Agent</code> header as Wikipedia asks.
+Every row of its tables is split into the brand, types, alcohol percentage, brewery and period of a beer, and the types and periods are translated to English.
+Rows that don&#8217;t have these five cells are left out.</p>
 </li>
 <li>
 <p><strong>Load data into a graph</strong>: Data is loaded into Neo4j using the <code>Belgian Beers</code> graph model and a field-to-graph mapping.</p>
 </li>
 </ul>
+</div>
+<div class="paragraph">
+<p>The workflow needs internet access. The scrub pipeline follows the layout of the Wikipedia page, so a change to that page can need a change to the pipeline.
+After the workflow, <code>neo4j/beers-wikipedia-query-paths.hpl</code> finds how two beers are related: it returns the shortest path, of at most 5 relationships, between Duvel and Hoegaarden Grand Cru.</p>
 </div>
 <div class="paragraph">
 <p>The way that data is mapped to a graph model is quite simple.
@@ -3363,7 +3368,8 @@ The included example is called <code>neo4j/cleanup-remove-everything.hwf</code><
 </div>
 </div>
 <div class="paragraph">
-<p>The way indexes and constraints are removed is by calling <code>db.indexes()</code> or <code>db.constraints()</code> and by iterating over those values to remove all of them.
+<p>The constraints and indexes are listed with <code>SHOW CONSTRAINTS</code> and <code>SHOW INDEXES</code>, and each of them is removed with <code>DROP CONSTRAINT</code> or <code>DROP INDEX</code>.
+The indexes that belong to a constraint are removed with their constraint, and the lookup indexes Neo4j keeps for labels and relationship types stay.
 Nodes and relationships are deleted in batches to reduce the strain on the Neo4j database transaction handler.
 That handler might have a hard time deleting very large amounts of nodes or relationships because Neo4j is an ACID compliant database.</p>
 </div>

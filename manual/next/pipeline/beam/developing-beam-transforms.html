@@ -3186,7 +3186,7 @@
 <p>An entry in the converter&#8217;s handler map, keyed by the transform plugin id. <code>addDefaultTransformHandlers()</code> installs these. The same ids are listed in <code>EXPLICIT_HANDLER_PLUGIN_IDS</code>, which is what <code>BeamPipelineEngine.supports()</code> reads at design time. Add Sequence is this form: <code>BeamAddSequenceTransformHandler</code> is registered for the <code>Sequence</code> plugin id, and the meta class itself does not implement the handler interface.</p>
 </li>
 <li>
-<p>The metadata object itself, when it implements <code>IBeamPipelineTransformHandler</code>. BigQuery input, MQTT, Debezium, Elasticsearch, Splunk output, and Snowflake input and output use this form. <code>supports()</code> reports the transform supported because the meta class implements the interface.</p>
+<p>The metadata object itself, when it implements <code>IBeamPipelineTransformHandler</code>. MQTT, Debezium, Elasticsearch, Splunk output, and Snowflake input and output use this form. <code>supports()</code> reports the transform supported because the meta class implements the interface.</p>
 </li>
 <li>
 <p>For anything else, <code>handleGenericTransform()</code> tries to run the ordinary Hop transform inside a Beam <code>DoFn</code> (<code>BeamGenericTransformHandler</code>). <code>supports()</code> reports that case as unknown.</p>
@@ -3202,10 +3202,10 @@
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Implement <code>IBeamPipelineTransformHandler</code> on the meta class when the transform exists only for Beam, and build the <code>PTransform</code> in <code>handleTransform</code>. See <code>BeamBQInputMeta</code>.</p>
+<p>Implement <code>IBeamPipelineTransformHandler</code> on the meta class when the transform exists only for Beam, and build the <code>PTransform</code> in <code>handleTransform</code>. See <code>BeamMqttInputMeta</code>.</p>
 </li>
 <li>
-<p>Implement <code>IBeamPipelineTransformHandler</code> on a standalone class in the Beam engine, register it in <code>addDefaultTransformHandlers()</code>, and add the plugin id to <code>EXPLICIT_HANDLER_PLUGIN_IDS</code>. See <code>BeamAddSequenceTransformHandler</code>. Keep those two lists the same. This is the form for a transform whose meta class lives in another plugin.</p>
+<p>Implement <code>IBeamPipelineTransformHandler</code> on a standalone class in the Beam engine, register it in <code>addDefaultTransformHandlers()</code>, and add the plugin id to <code>EXPLICIT_HANDLER_PLUGIN_IDS</code>. See <code>BeamAddSequenceTransformHandler</code>. Keep those two lists the same. This is the form for a transform whose meta class lives in another plugin, such as Parquet, Avro and BigQuery input and output.</p>
 </li>
 <li>
 <p>Do nothing, and accept the generic <code>DoFn</code>, until a file, a counter, or a connection shows that each worker is doing the work on its own.</p>

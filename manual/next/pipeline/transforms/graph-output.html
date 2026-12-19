@@ -3460,6 +3460,9 @@ statements based on your configuration.</p>
 <li>
 <p><code>neo4j/neo4j-import.hpl</code> builds the same graphs without a database and loads them into Neo4j with <code>neo4j-admin</code>, see <a href="neo4j-import.html" class="xref page">Neo4j import</a>.</p>
 </li>
+<li>
+<p><code>neo4j/beers-wikipedia-graph-output.hpl</code> writes the Belgian beers that <code>neo4j/beers-wikipedia-scrub.hpl</code> read from Wikipedia with the graph model <code>Belgian Beers</code> to the connection <code>demo</code>: a <code>Brand</code> node per beer, linked to its brewery, types, period and alcohol strength. <code>neo4j/beers-wikipedia-graph.hwf</code> runs both, see <a href="../../technology/neo4j/working-with-neo4j-data.html" class="xref page">Working with Neo4j data</a>.</p>
+</li>
 </ul>
 </div>
 </div>

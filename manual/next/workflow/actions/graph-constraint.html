@@ -3305,6 +3305,17 @@ On Neo4j the action creates with <code>IF NOT EXISTS</code> and drops with <code
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>neo4j/beers-wikipedia-graph.hwf</code>, which creates UNIQUE constraints on <code>Brand.name</code>, <code>Brewery.name</code>, <code>Evaluation.label</code> and <code>Period.description</code> on the Neo4j connection <code>demo</code>, after <a href="graph-index.html" class="xref page">Graph index</a> created its indexes.
+It then reads the Belgian beers from Wikipedia and loads them into these nodes, see <a href="../../technology/neo4j/working-with-neo4j-data.html" class="xref page">Working with Neo4j data</a>.
+The connection <code>demo</code> takes its server and login from the variables <code>NEO4J_HOSTNAME</code>, <code>NEO4J_PORT</code>, <code>NEO4J_USERNAME</code> and <code>NEO4J_PASSWORD</code>.
+<code>neo4j/cleanup-remove-everything.hwf</code> removes the constraints again, with the indexes, relationships and nodes.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/workflow/actions/getpop.html"><span>Previous</span><strong>Get mails (POP3/IMAP)</strong></a>

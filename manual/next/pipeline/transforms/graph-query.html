@@ -3350,6 +3350,12 @@ With retries configured, a retry runs the whole statement again and applies thos
 <li>
 <p><code>neo4j/cleanup-remove-all-nodes.hpl</code> and <code>neo4j/cleanup-remove-all-relationships.hpl</code> count the nodes or relationships, and delete them in batches of the parameter <code>BATCH_SIZE</code>, 1000 by default.</p>
 </li>
+<li>
+<p><code>neo4j/cleanup-remove-all-constraints.hpl</code> and <code>neo4j/cleanup-remove-all-indexes.hpl</code> list the constraints or indexes with <code>SHOW CONSTRAINTS</code> or <code>SHOW INDEXES</code>, and drop each of them with a second Graph query transform that reads its statement from a field. <code>neo4j/cleanup-remove-everything.hwf</code> runs the four cleanup pipelines.</p>
+</li>
+<li>
+<p><code>neo4j/beers-wikipedia-query-paths.hpl</code> returns the shortest path, of at most 5 relationships, between the beers Duvel and Hoegaarden Grand Cru, and reads its nodes and relationships with JSON input. Run <code>neo4j/beers-wikipedia-graph.hwf</code> first to have the beers, see <a href="graph-output.html" class="xref page">Graph output</a>.</p>
+</li>
 </ul>
 </div>
 </div>
