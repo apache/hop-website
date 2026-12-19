@@ -3332,6 +3332,16 @@ binary stream fields are sent as raw bytes in Vertica&#8217;s native binary prot
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>transforms/vertica-docker.hpl</code>, which generates 10 million rows of book data (<code>author</code>, <code>genre</code>, <code>publisher</code> and <code>title</code>) with four copies of a <a href="fake.html" class="xref page">Fake data</a> transform, and loads them into the table <code>books</code> with <strong>Insert directly to ROS</strong>.
+It uses a Vertica connection called <code>vertica</code>, which the samples project doesn&#8217;t have.
+The note in the sample explains the setup: install the Vertica JDBC driver, start Vertica in Docker, and create the connection and the table.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/vector-store-upsert.html"><span>Previous</span><strong>Vector store upsert</strong></a>

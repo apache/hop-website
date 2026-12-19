@@ -3263,6 +3263,16 @@ This is a dropdown that shows all defined Data Streams in the project.</p></td>
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>transforms/data-stream-output.hpl</code>, which writes three rows with an <code>id</code> and a <code>name</code> (alice, bob and carol) to the data stream <code>sample-data-stream</code>.
+That data stream is an <a href="../../metadata-types/data-stream/arrow-file-stream.html" class="xref page">Apache Arrow File Stream</a> in <code>${java.io.tmpdir}/sample-data-stream.arrow</code>.
+Run <code>transforms/data-stream-input.hpl</code> afterwards to read the rows back, see <a href="data-stream-input.html" class="xref page">Data Stream Input</a>.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/data-stream-input.html"><span>Previous</span><strong>Data stream input</strong></a>

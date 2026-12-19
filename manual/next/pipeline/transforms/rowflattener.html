@@ -3339,6 +3339,16 @@
 </table>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>transforms/row-flattener.hpl</code>, which flattens the field <code>flatten</code> into the target fields <code>direction1</code> and <code>direction2</code>.
+The four rows <code>1, north</code>, <code>1, east</code>, <code>2, south</code> and <code>2, west</code> become <code>1, north, east</code> and <code>2, south, west</code>.
+The transform doesn&#8217;t look at <code>id</code>: it combines every two consecutive rows, one row per target field, and keeps the other fields of the last row of each group.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/rowdenormaliser.html"><span>Previous</span><strong>Row Denormaliser</strong></a>

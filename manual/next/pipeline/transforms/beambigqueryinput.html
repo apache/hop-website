@@ -3302,6 +3302,16 @@ Use this when the query is created or changed by an earlier step, and is therefo
 </table>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>beam/beam-bigquery-input.hpl</code>, which is set up to run a query on the table <code>customers</code> of the data set <code>it</code> in the project <code>apache-hop</code>.
+The query returns the number of rows, the lowest and highest <code>id</code>, and the first and last <code>lastName</code> in alphabetical order, in the fields <code>rowCount</code>, <code>minId</code>, <code>maxId</code>, <code>minName</code> and <code>maxName</code>.
+Change the project, data set and query to your own, and set up Google Cloud application default credentials, before you run it with a Beam run configuration.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/beambigtableoutput.html"><span>Previous</span><strong>Beam Bigtable output</strong></a>
