@@ -1402,6 +1402,12 @@
 <loc>https://hop.apache.org/manual/next/pipeline/transforms/runssh.html</loc>
 </url>
 <url>
+<loc>https://hop.apache.org/manual/next/pipeline/transforms/salesforcebulkinput.html</loc>
+</url>
+<url>
+<loc>https://hop.apache.org/manual/next/pipeline/transforms/salesforcebulkload.html</loc>
+</url>
+<url>
 <loc>https://hop.apache.org/manual/next/pipeline/transforms/salesforcedelete.html</loc>
 </url>
 <url>

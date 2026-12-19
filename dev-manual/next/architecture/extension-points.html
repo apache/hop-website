@@ -1234,6 +1234,10 @@ In between, <code>HopImportTargetMetadataReady</code> fires once the metadata of
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>HopGuiSystemVariablesSaved</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The system variables were saved from the configuration perspective.</p></td>
 </tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>HopGuiEnableProject</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A plugin asks Hop GUI to switch to a registered project, as the templates plugin does after it created one. The projects plugin listens and enables the project the same way the project list does. The payload is a <code>HopGuiEnableProjectExtension</code> with the project name and an optional environment name.</p></td>
+</tr>
 </tbody>
 </table>
 </div>

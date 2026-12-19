@@ -1320,6 +1320,14 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../manual/next/pipeline/transforms/salesforcebulkinput.html">Salesforce bulk input</a>
+    
+  </li>
+  <li class="doc-nav__item">
+    <a href="../../../manual/next/pipeline/transforms/salesforcebulkload.html">Salesforce bulk load</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../manual/next/pipeline/transforms/salesforcedelete.html">Salesforce Delete</a>
     
   </li>
@@ -3141,6 +3149,7 @@
       <div id="toc" class="toc">
 <div id="toctitle">Table of Contents</div>
 <ul class="sectlevel1">
+<li><a href="#_in_hop_gui">In Hop GUI</a></li>
 <li><a href="#_template_types">Template types</a></li>
 <li><a href="#_catalogs">Catalogs</a>
 <ul class="sectlevel2">
@@ -3172,6 +3181,40 @@ Templates are listed in <strong>catalogs</strong>: the samples that ship with Ho
 <div class="paragraph">
 <p>Adding a template only writes files and variable values.
 Nothing in the template runs while it is added.</p>
+</div>
+<div class="paragraph">
+<p>You can work with templates in Hop GUI, or with the <code>hop template</code> command described further down.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_in_hop_gui"><a class="link" href="#_in_hop_gui">In Hop GUI</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>There are three ways to start:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Tools &gt; Templates</strong> lists the templates of every enabled catalog. Select one and click <strong>Use</strong> to add it to the project you have open, or to create a new project from a project template.</p>
+</li>
+<li>
+<p>In the project list, <strong>Add &gt; From a template</strong> lists only project templates.</p>
+</li>
+<li>
+<p>In the file explorer, right-click a folder and choose <strong>Add from a template</strong> to add items to that folder.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The add dialog asks where the template goes (a folder of the project, or the name, home folder and environment of the new project), the values of its variables and what to do with files that already exist.
+<strong>Preview</strong> lists every file and variable it would write, the plugins it needs, and the parts to review before you run anything; nothing is written until you click <strong>Add</strong> or <strong>Create project</strong>.
+A template with an end user licence agreement can only be added once you accept it.
+Afterwards Hop GUI switches to the new project, or refreshes the file explorer, and opens the files the template names.</p>
+</div>
+<div class="paragraph">
+<p>The <strong>Catalogs</strong> tab lists the catalogs and adds, edits and removes them.
+In Hop Web, changing the catalogs needs the <code>config.system</code> permission, adding a template needs <code>file.create</code> (plus <code>explorer.write</code> for its folder, <code>file.edit</code> to replace files and <code>metadata.write</code> for metadata items), and installing missing plugins needs <code>plugin.manage</code>.</p>
 </div>
 </div>
 </div>

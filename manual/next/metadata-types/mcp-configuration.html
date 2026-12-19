@@ -1320,6 +1320,14 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../manual/next/pipeline/transforms/salesforcebulkinput.html">Salesforce bulk input</a>
+    
+  </li>
+  <li class="doc-nav__item">
+    <a href="../../../manual/next/pipeline/transforms/salesforcebulkload.html">Salesforce bulk load</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../manual/next/pipeline/transforms/salesforcedelete.html">Salesforce Delete</a>
     
   </li>
@@ -3203,8 +3211,61 @@ It lives in the metadata of a project and harvests that project: run <code>hop m
 <td class="tableblock halign-left valign-top"><p class="tableblock">Let MCP clients of <code>hop mcp serve</code> list, read and search what was harvested for the Hop installation and the active project. On by default.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Propose tools</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Let MCP clients of <code>hop mcp serve</code> propose changes to the pipelines and workflows of the active project, and new ones. A proposal is validated and kept by the server with a diff; nothing is written to the project. Excluded files can&#8217;t be proposed. Off by default. Over HTTP, access tokens need the <code>hop.propose</code> scope for them. See <a href="../hop-tools/hop-mcp.html#_proposals" class="xref page">Proposals</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Proposal expiry (minutes)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How long <code>hop mcp serve</code> keeps a proposal, 60 minutes by default. Proposals are kept in memory: they are gone once the server stops.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Redact patterns</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Comma-separated patterns, <code><strong>PASSWORD</strong>,<strong>TOKEN</strong>,<strong>SECRET</strong></code> by default. <code>hop mcp serve</code> replaces a property, description or variable whose name or value matches one by <code>[redacted]</code>. <code>*</code> matches any text, <code>?</code> one character, and case is ignored.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Comma-separated patterns, <code><strong>PASSWORD</strong>,<strong>TOKEN</strong>,<strong>SECRET</strong></code> by default. <code>hop mcp serve</code> replaces by <code>[redacted]</code> a property, description or variable whose name or value matches one, and the text of an XML element whose name matches one in a proposed pipeline or workflow. <code>*</code> matches any text, <code>?</code> one character, and case is ignored.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Transport</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How <code>hop mcp serve</code> talks to MCP clients: over standard input and output (STDIO, the default), for the one client that starts Hop, or over Streamable HTTP with OAuth, for clients that each show an access token. See <a href="../hop-tools/hop-mcp.html#_over_http" class="xref page">Over HTTP</a>.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The options below are used over Streamable HTTP only.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Option</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Listen on address</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The address <code>hop mcp serve</code> listens on, <code>127.0.0.1</code> by default: only this machine, for example a reverse proxy that adds TLS. <code>0.0.0.0</code> listens on every address.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Port</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The port <code>hop mcp serve</code> listens on, 8686 by default.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Resource URL</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The URL clients send their requests to, such as <code><a href="https://hop.example.com/mcp" class="bare" rel="noopener" target="_blank">https://hop.example.com/mcp</a></code> behind a reverse proxy. Empty means <code><a href="http://&lt;address&gt;:&lt;port&gt;/mcp" class="bare">http://&lt;address&gt;:&lt;port&gt;/mcp</a></code>; set it when listening on <code>0.0.0.0</code>. Hop tells clients this URL and, unless an audience is set, expects it as the audience of a token.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Authorization server (issuer)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The issuer of the access tokens, exactly as in their <code>iss</code> claim. Hop tells clients to get a token there and refuses tokens from any other issuer. Required.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Audience</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">What the <code>aud</code> claim of a token has to contain. Empty means the resource URL.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">JWKS URL</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Where the issuer publishes the keys it signs tokens with, for example <code><a href="https://login.example.com/.well-known/jwks.json" class="bare" rel="noopener" target="_blank">https://login.example.com/.well-known/jwks.json</a></code>. Required.</p></td>
 </tr>
 </tbody>
 </table>

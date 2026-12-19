@@ -1320,6 +1320,14 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../manual/next/pipeline/transforms/salesforcebulkinput.html">Salesforce bulk input</a>
+    
+  </li>
+  <li class="doc-nav__item">
+    <a href="../../../manual/next/pipeline/transforms/salesforcebulkload.html">Salesforce bulk load</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../manual/next/pipeline/transforms/salesforcedelete.html">Salesforce Delete</a>
     
   </li>
@@ -3154,7 +3162,7 @@
 <div class="sectionbody">
 <div class="paragraph">
 <p><code>hop mcp</code> fills a knowledge store with what an AI assistant needs to know about Hop and about a project: the transform, action and metadata types of the Hop installation, and the pipelines, workflows, metadata and variable names of the project, with how they refer to each other.
-<code>hop mcp serve</code> is an MCP (Model Context Protocol) server that reads that store to answer an assistant&#8217;s questions.</p>
+<code>hop mcp serve</code> is an MCP (Model Context Protocol) server that reads that store to answer an assistant&#8217;s questions, over stdin and stdout or over HTTP with OAuth access tokens, and can let the assistant propose changes to the project&#8217;s pipelines and workflows for a person to review.</p>
 </div>
 <div class="paragraph">
 <p>The MCP plugin is not part of the standard Hop client, so <code>hop mcp</code> only exists once the plugin is installed from the <a href="hop-marketplace.html" class="xref page">marketplace</a>.</p>
@@ -3169,7 +3177,8 @@
 <div class="code-lang" data-pagefind-ignore>bash</div><pre class="highlightjs highlight is-highlighted"><code class="language-bash hljs" data-lang="bash">hop mcp init -n default -j my-project       <span class="hljs-comment"># create the knowledge store</span>
 hop mcp harvest -n default -j my-project    <span class="hljs-comment"># write what changed into it</span>
 hop mcp harvest -n default -e dev           <span class="hljs-comment"># use the project of an environment</span>
-hop mcp serve -n default -j my-project      <span class="hljs-comment"># answer an MCP client over stdin and stdout</span></code></pre>
+hop mcp serve -n default -j my-project      <span class="hljs-comment"># answer an MCP client over stdin and stdout</span>
+hop mcp serve -n remote -j my-project       <span class="hljs-comment"># or over HTTP, when the configuration says so</span></code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -3271,8 +3280,11 @@ To leave more out, set <strong>Excluded files</strong> in the MCP configuration 
 <h2 id="_serving"><a class="link" href="#_serving">Serving</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p><code>hop mcp serve</code> answers one MCP client over stdin and stdout (the STDIO transport).
-The client starts it, so it is configured in the client rather than started by hand.
+<p>By default <code>hop mcp serve</code> answers one MCP client over stdin and stdout (the STDIO transport).
+To serve several clients, or clients on other machines, see <a href="#_over_http">Over HTTP</a>.</p>
+</div>
+<div class="paragraph">
+<p>The client starts it, so it is configured in the client rather than started by hand.
 For a client that takes a JSON configuration, such as Claude Desktop, Claude Code or Cursor:</p>
 </div>
 <div class="listingblock">
@@ -3297,10 +3309,34 @@ Other projects that write to the same store are not served, and without a projec
 Stdout carries the protocol only: while serving, Hop logs to stderr.</p>
 </div>
 <div class="sect2">
-<h3 id="_tools"><a class="link" href="#_tools">Tools</a></h3>
+<h3 id="_over_http"><a class="link" href="#_over_http">Over HTTP</a></h3>
 <div class="paragraph">
-<p>What the server offers depends on the scopes the MCP configuration allows.
-So far there is one scope, <strong>Read tools</strong>, on by default.</p>
+<p>With <strong>Transport</strong> set to <strong>Streamable HTTP with OAuth</strong> in the MCP configuration, <code>hop mcp serve</code> listens on the configured address and port, <code>127.0.0.1:8686</code> by default, answers MCP requests on <code>/mcp</code>, and runs until it is stopped.</p>
+</div>
+<div class="paragraph">
+<p>Every request carries an OAuth 2.1 access token: <code>Authorization: Bearer &lt;token&gt;</code>.
+Hop is a resource server: it checks tokens but doesn&#8217;t issue them.
+An authorization server, such as Keycloak, Microsoft Entra ID, Okta or Auth0, issues them; the MCP configuration names it with <strong>Authorization server (issuer)</strong> and <strong>JWKS URL</strong>.
+A token is accepted when:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>it is a JWT signed by one of the keys at the JWKS URL, with an RS, PS or ES algorithm (a token signed with a shared secret, an unsigned token or an opaque token is refused);</p>
+</li>
+<li>
+<p>its <code>iss</code> claim is the issuer;</p>
+</li>
+<li>
+<p>its <code>aud</code> claim contains the <strong>Audience</strong>, which is the resource URL unless set;</p>
+</li>
+<li>
+<p>it hasn&#8217;t expired, and has an <code>exp</code> claim.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The scopes of the token decide which tools the caller sees and may call, within the scopes the MCP configuration allows:</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -3309,27 +3345,222 @@ So far there is one scope, <strong>Read tools</strong>, on by default.</p>
 </colgroup>
 <thead>
 <tr>
+<th class="tableblock halign-left valign-top">Scope in the MCP configuration</th>
+<th class="tableblock halign-left valign-top">Scope in the access token</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read tools</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>hop.read</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Propose tools</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>hop.propose</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Over HTTP every caller has its own proposals: <code>get_proposal</code> and <code>list_proposals</code> only return the proposals the caller made, by the subject of its access token (<code>sub</code>, or <code>client_id</code> or <code>azp</code> when there is none).
+A token that names neither can&#8217;t propose.
+A caller keeps at most 100 proposals and the server at most 1000; the oldest goes first.</p>
+</div>
+<div class="paragraph">
+<p>Hop reads the scopes from the <code>scope</code> claim, separated by spaces, or from <code>scp</code>, as a text or a list.
+A token without any scope the server offers gets <code>403 Forbidden</code>.</p>
+</div>
+<div class="paragraph">
+<p>A request without a valid token gets <code>401 Unauthorized</code>, with a challenge that tells the client where to find the authorization server:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">WWW-Authenticate: Bearer resource_metadata="http://127.0.0.1:8686/.well-known/oauth-protected-resource/mcp", scope="hop.read"</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The protected resource metadata (RFC 9728) at that URL names the resource, the authorization server and the scopes, and needs no token.
+An MCP client that supports OAuth uses it to sign in and get a token; how a client gets one, for example as a registered client of the authorization server, is set up there.
+A script can send a token it got itself:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>bash</div><pre class="highlightjs highlight is-highlighted"><code class="language-bash hljs" data-lang="bash">curl -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$TOKEN</span>&quot;</span> -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> \
+  -H <span class="hljs-string">&quot;Accept: application/json, text/event-stream&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/list&quot;}&#x27;</span> https://hop.example.com/mcp</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Hop serves plain HTTP, and an access token must not travel in clear text.
+By default it only listens on <code>127.0.0.1</code>, for clients on the same machine.
+To serve other machines, put a reverse proxy with TLS in front of it:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>set <strong>Resource URL</strong> to the URL clients use, for example <code><a href="https://hop.example.com/mcp" class="bare" rel="noopener" target="_blank">https://hop.example.com/mcp</a></code>, and register that URL as the audience of the tokens, or set <strong>Audience</strong>;</p>
+</li>
+<li>
+<p>have the proxy forward the resource URL to <code>/mcp</code> and <code>/.well-known/oauth-protected-resource/&#8230;&#8203;</code> to the same path of Hop;</p>
+</li>
+<li>
+<p>set <strong>Listen on address</strong> to the address the proxy reaches Hop on, such as <code>0.0.0.0</code> in a container. Hop logs a warning when it listens on another address than this machine&#8217;s own.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Requests from web pages, which carry an <code>Origin</code> header, are refused.
+The server keeps no sessions: each request stands alone, with its own token, so several <code>hop mcp serve</code> processes can serve the same store behind one proxy.
+Hop logs each refused token with the reason, and which caller, the subject of the token, calls which tool.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_tools"><a class="link" href="#_tools">Tools</a></h3>
+<div class="paragraph">
+<p>What the server offers depends on the scopes the MCP configuration allows.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Scope</th>
 <th class="tableblock halign-left valign-top">Tool</th>
 <th class="tableblock halign-left valign-top">What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read tools</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>list_nodes</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Lists the nodes with one label: the <code>pipeline</code>, <code>workflow</code>, <code>transform</code>, <code>action</code>, <code>metadata</code>, <code>variable</code> and <code>project</code> nodes of the project, or the <code>transform-type</code>, <code>action-type</code>, <code>metadata-type</code>, <code>database-type</code>, <code>vfs-type</code> and <code>variable-resolver-type</code> nodes of the Hop installation. Takes <code>offset</code> and <code>limit</code>.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read tools</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>get_node</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Returns one node by id: its label, name, description and properties, and its edges to and from other nodes.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read tools</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>search_nodes</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Finds the nodes whose name or description contains a text, ignoring case. Only offered when the store can search; the SQLite store can.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Propose tools</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>propose_pipeline_change</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Proposes a change to a pipeline of the project, or a new one with <code>create</code>, as a list of edit operations. See <a href="#_proposals">Proposals</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Propose tools</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>propose_workflow_change</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The same for a workflow.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Propose tools</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>get_proposal</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Returns a proposal by id, with the whole file as it will be.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Propose tools</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>list_proposals</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Lists the proposals the server keeps.</p></td>
 </tr>
 </tbody>
 </table>
 <div class="paragraph">
-<p>All tools are read-only.</p>
+<p><strong>Read tools</strong> is on by default, <strong>Propose tools</strong> is off.
+The read tools and <code>get_proposal</code> and <code>list_proposals</code> are read-only.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_proposals"><a class="link" href="#_proposals">Proposals</a></h3>
+<div class="paragraph">
+<p>A propose tool takes the path of a pipeline (<code>.hpl</code>) or workflow (<code>.hwf</code>), relative to the project home, and a list of edits.
+The server checks the edits, applies them to a copy of the file, runs the static checks on the copy and keeps the result as a proposal.
+Nothing is written to the project.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Edit (<code>op</code>)</th>
+<th class="tableblock halign-left valign-top">Fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>add_transform</code>, <code>add_action</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>name</code>, <code>pluginId</code>, <code>x</code>, <code>y</code>, optional <code>properties</code>; <code>add_transform</code> optionally takes the settings from a <code>transformXml</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>delete_transform</code>, <code>delete_action</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>name</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>rename_transform</code>, <code>rename_action</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>name</code>, <code>newName</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>configure_transform</code>, <code>configure_action</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>name</code>, <code>properties</code>: keys as in the file, dotted for a nested property, such as <code>file.name</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>replace_transform</code>, <code>replace_action</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>name</code>, <code>transformXml</code> or <code>actionXml</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>move_transform</code>, <code>move_action</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>name</code>, <code>x</code>, <code>y</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>add_hop</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>from</code>, <code>to</code>, optional <code>enabled</code> (true by default); for a workflow also <code>evaluation</code> (true by default) and <code>unconditional</code> (false by default)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>delete_hop</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>from</code>, <code>to</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>change_hop</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>from</code>, <code>to</code>, and what changes: <code>enabled</code>, or for a workflow <code>evaluation</code> and <code>unconditional</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>add_note</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>text</code>, <code>x</code>, <code>y</code>, optional <code>width</code> and <code>height</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>A proposal returns:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>an <code>id</code>, to ask for it again with <code>get_proposal</code>;</p>
+</li>
+<li>
+<p>a unified <code>diff</code> of the file as Hop saves it, before and after the edits, so changes Hop makes to the format of an older file on save don&#8217;t show;</p>
+</li>
+<li>
+<p><code>warnings</code> about edits that could be applied but deserve a look;</p>
+</li>
+<li>
+<p>the <code>findings</code> of the static checks on the changed file, the checks Verify also runs that connect to nothing; <code>isNew</code> marks a finding the file doesn&#8217;t have now.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>When an edit can&#8217;t be applied, such as a hop to a transform that doesn&#8217;t exist, no proposal is made and the error lists every such edit.
+A proposal of a change to a file that the edits don&#8217;t change is refused, and so is a path that leaves the project home, names a hidden file or folder or matches the <strong>Excluded files</strong> of the MCP configuration.</p>
+</div>
+<div class="paragraph">
+<p>The server keeps proposals in memory for the <strong>Proposal expiry</strong> of the MCP configuration, 60 minutes by default, and no more than 100 (for each caller over HTTP): the oldest goes first.
+They are gone once the server stops.</p>
 </div>
 </div>
 <div class="sect2">
@@ -3347,6 +3578,10 @@ So far there is one scope, <strong>Read tools</strong>, on by default.</p>
 </li>
 <li>
 <p>A password encoded by Hop, such as <code>Encrypted 2be98afc86aa7f2e4cb79ce10df90acde</code>, is replaced wherever it appears, with or without patterns.</p>
+</li>
+<li>
+<p>In the diff and file of a proposal, the text of an XML element whose name matches a pattern, such as <code>&lt;password&gt;</code>, is replaced by <code>[redacted]</code>.
+Proposals do serve the other settings of the pipelines and workflows they change, such as SQL; leave <strong>Propose tools</strong> off when an MCP client may not see those.</p>
 </li>
 <li>
 <p>A search doesn&#8217;t return a node that only matched in redacted text.</p>

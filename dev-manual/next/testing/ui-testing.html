@@ -646,8 +646,35 @@ Around sixty test classes use it today, covering dialogs, the canvas, table view
 <div class="listingblock">
 <div class="content">
 <div class="code-lang" data-pagefind-ignore>java</div><pre class="highlightjs highlight is-highlighted"><code class="language-java hljs" data-lang="java"><span class="hljs-meta">@Tag(&quot;uitest&quot;)</span>
-<span class="hljs-keyword">class</span> <span class="hljs-title class_">TableViewClearAllTest</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">SwtBotTestBase</span> { ... }</code></pre>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">TableViewClearAllUiTest</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">SwtBotTestBase</span> { ... }</code></pre>
 </div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_naming_a_ui_test"><a class="link" href="#_naming_a_ui_test">Naming a UI test</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A UI test class needs both:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>the tag <code>@Tag("uitest")</code>, on the class itself;</p>
+</li>
+<li>
+<p>a name that ends in <code>UiTest</code>, for example <code>AbortDialogUiTest</code>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Surefire selects the UI tests by that name as well as by the tag.
+In a module without any <code>*UiTest</code> class it then finds nothing to run, and does not start a JVM for the UI tests at all.</p>
+</div>
+<div class="paragraph">
+<p>Checkstyle fails the build when a class has only one of the two: a tagged class with another name, or a <code>*UiTest</code> class without the tag.
+Either one would otherwise silently stop running.
+An ordinary unit test of a class whose name ends in <code>Ui</code>, such as <code>ConstUi</code>, must not be called <code>ConstUiTest</code>; pick another name, like <code>ConstUiValuesTest</code>.</p>
 </div>
 </div>
 </div>
@@ -736,7 +763,7 @@ A modal box nobody dismissed would otherwise hold the build until CI kills the j
 <div class="sectionbody">
 <div class="paragraph">
 <p>They catch the class of bug that unit tests structurally cannot: a widget that is never created, a listener wired to the wrong control, a dialog that NPEs because a field was disabled, a layout that collapses.
-<code>DisabledGuiWidgetsNpeTest</code> is a good example — it disables GUI elements the way a distribution can and asserts that nothing NPEs as a result.</p>
+<code>DisabledGuiWidgetsNpeUiTest</code> is a good example — it disables GUI elements the way a distribution can and asserts that nothing NPEs as a result.</p>
 </div>
 <div class="admonitionblock note">
 <table>
