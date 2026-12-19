@@ -3249,11 +3249,11 @@
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Cassandra yaml file</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The cassandra.yaml configuration file to use</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The cassandra.yaml of the cluster you load the files into. The transform reads the partitioner from it.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Directory</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the directory to output to</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The local folder to write the SSTables to: a plain path such as <code>/tmp/sstables/hop/customers</code> or a <code>file://</code> URI. The folder is created when it doesn&#8217;t exist. Leave it empty to write to the system temporary folder.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Keyspace</p></td>
@@ -3273,6 +3273,30 @@
 </tr>
 </tbody>
 </table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_loading_the_sstables_into_cassandra"><a class="link" href="#_loading_the_sstables_into_cassandra">Loading the SSTables into Cassandra</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The transform writes SSTables in the BIG format, version <code>nb</code>. Cassandra 4.0, 4.1 and 5.0 can load them.</p>
+</div>
+<div class="paragraph">
+<p>Load the files with <code>sstableloader</code>. It takes the keyspace and table from the last two folders of the path, so end <strong>Directory</strong> with <code>&lt;keyspace&gt;/&lt;table&gt;</code>. The table must exist in the cluster.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>bash</div><pre class="highlightjs highlight is-highlighted"><code class="language-bash hljs" data-lang="bash">sstableloader -d &lt;cassandra-host&gt; /tmp/sstables/hop/customers</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_java_options"><a class="link" href="#_java_options">Java options</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The SSTable writer needs the Java option <code>--add-exports java.base/jdk.internal.ref=ALL-UNNAMED</code>. The Hop scripts (<code>hop-gui</code>, <code>hop-run</code>, <code>hop-server</code> and the others) pass it. Add it yourself when you start Hop another way, for example when you embed Hop in your own application.</p>
+</div>
 </div>
 </div>
     </article>
