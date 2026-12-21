@@ -3170,6 +3170,7 @@
 </li>
 <li><a href="#_writing_templates">Writing templates</a>
 <ul class="sectlevel2">
+<li><a href="#_sample_templates">Sample templates</a></li>
 <li><a href="#_publishing_a_catalog">Publishing a catalog</a></li>
 </ul>
 </li>
@@ -3259,7 +3260,13 @@ In Hop Web, changing the catalogs needs the <code>config.system</code> permissio
 <ul>
 <li>
 <p><code>samples</code>: the templates that ship with Hop and its plugins. Their descriptors are in <code>config/projects/samples/.templates</code>.
-Set <code>HOP_TEMPLATES_SAMPLES_FOLDER</code> to read the samples from another folder.</p>
+Set <code>HOP_TEMPLATES_SAMPLES_FOLDER</code> to read the samples from another folder.
+The samples catalog holds <code>hop-samples</code>: the samples project as a project template, without the samples that hold a password or an API key or need a variable of your own, and the metadata only those use. Samples that need a service, such as a mail server or MongoDB, are part of it and run once that service is set up. To get the samples as a project of your own, which you can change without changing the samples that ship with Hop:</p>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>bash</div><pre class="highlightjs highlight is-highlighted"><code class="language-bash hljs" data-lang="bash">hop template apply hop-samples --new-project my-samples --home /path/to/my-samples</code></pre>
+</div>
+</div>
 </li>
 <li>
 <p>every catalog you add: a <code>catalog.yaml</code> file on a web server (<code>https://</code>), or in a local folder.</p>
@@ -3559,7 +3566,11 @@ Use <code>hop marketplace apply -f hop-env.yaml</code> or <code>--install-plugin
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>files</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The files of the template. Leave it out to take every file of the folder except hidden ones.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The files and folders of the template; a folder means every file in it. Leave it out, or list <code>.</code>, to take every file of the folder. Hidden files and folders in a listed folder are left out: a hidden file is only part of a template when it is listed by name.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>exclude</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Files and folders to leave out of <code>files</code>. A path that does not exist is ignored.</p></td>
 </tr>
 </tbody>
 </table>
@@ -3577,7 +3588,37 @@ hop template <span class="hljs-built_in">test</span> load-files --<span class="h
 </div>
 <div class="paragraph">
 <p>Refer to files relative to the pipeline or workflow (<code>${Internal.Entry.Current.Folder}</code>) rather than <code>${PROJECT_HOME}</code>: an items template goes into a folder of the user&#8217;s choice.
-Use variables for passwords; <code>validate</code> refuses passwords in clear text and Hop-encrypted passwords.</p>
+Use variables for passwords; <code>validate</code> refuses passwords in clear text and Hop-encrypted passwords. An empty password is fine.
+A variable needs no declaration in <code>variables</code> when the template sets it itself: a pipeline or workflow parameter, a variable a <strong>Set variables</strong> transform or action sets, or a variable of a run configuration in the template.</p>
+</div>
+<div class="sect2">
+<h3 id="_sample_templates"><a class="link" href="#_sample_templates">Sample templates</a></h3>
+<div class="paragraph">
+<p>A plugin offers its samples as templates with a descriptor in the <code>.templates</code> folder of its samples, named <code>&lt;id&gt;.template.yaml</code>.
+The descriptor describes the samples folder, the parent of <code>.templates</code>: <code>files</code> and <code>exclude</code> are relative to it, and <code>files</code> is required.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>yaml</div><pre class="highlightjs highlight is-highlighted"><code class="language-yaml hljs" data-lang="yaml"><span class="hljs-attr">schemaVersion:</span> <span class="hljs-string">&quot;1.0&quot;</span>
+<span class="hljs-attr">kind:</span> <span class="hljs-string">hop-template</span>
+<span class="hljs-attr">id:</span> <span class="hljs-string">hop-samples</span>
+<span class="hljs-attr">version:</span> <span class="hljs-string">&quot;1.0.0&quot;</span>
+<span class="hljs-attr">type:</span> <span class="hljs-string">project</span>
+<span class="hljs-attr">title:</span> <span class="hljs-string">Apache</span> <span class="hljs-string">Hop</span> <span class="hljs-string">samples</span>
+<span class="hljs-attr">files:</span> [<span class="hljs-string">.</span>]
+<span class="hljs-attr">exclude:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-string">transforms/splunk-input.hpl</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-string">metadata/splunk/</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>validate</code>, <code>test</code> and <code>package</code> take the descriptor in place of a template folder:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>bash</div><pre class="highlightjs highlight is-highlighted"><code class="language-bash hljs" data-lang="bash">hop template validate config/projects/samples/.templates/hop-samples.template.yaml</code></pre>
+</div>
+</div>
 </div>
 <div class="sect2">
 <h3 id="_publishing_a_catalog"><a class="link" href="#_publishing_a_catalog">Publishing a catalog</a></h3>
