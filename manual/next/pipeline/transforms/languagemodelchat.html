@@ -3265,6 +3265,10 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">The name of the field holding the input text/prompt</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Resolve placeholders in prompt</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Off by default. When enabled, <code>{{field:name}}</code> placeholders in the prompt text are replaced with the value of the row field <code>name</code> before the prompt is sent to the model. See <a href="#prompt-templates">Prompt templates</a>. Not applied to chat JSON input.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Output field name prefix</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A prefix applied to all output field names.</p></td>
 </tr>
@@ -3703,6 +3707,21 @@ in its <code>output</code> field.</p></td>
 <h3 id="_token"><a class="link" href="#_token">Token</a></h3>
 <div class="paragraph">
 <p>A token represents a unit of text, such as a word, subword, or character, depending on the tokenisation method used during model development. The size of a token varies across models, but a common estimate for English is approximately 4 tokens per 3 words. For more precise calculations, it is important to consider the specific tokenisation method employed by the model, such as Byte Pair Encoding (BPE) or WordPiece. There are online tools that provide convenient calculators to determine token counts based on specific tokenisers and input text. Additionally, frameworks like Hugging Face allow users to download tokenisers that can be used locally to calculate token counts.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="prompt-templates"><a class="link" href="#prompt-templates">Prompt templates</a></h3>
+<div class="paragraph">
+<p>When <strong>Resolve placeholders in prompt</strong> is enabled, the prompt text can contain <code>{{field:name}}</code> placeholders that are replaced with the value of the row field <code>name</code> before the prompt is sent to the model. A null field value becomes an empty string; other types use their ValueMeta string conversion. Whitespace around the keyword and the field name is ignored, so <code>{{ field: name }}</code> works too.</p>
+</div>
+<div class="paragraph">
+<p>Resolution is a single pass: inserted values are never re-scanned, so a field value that itself contains <code>{{field:&#8230;&#8203;}}</code> stays literal. <code>\{{</code> escapes a literal <code>{{</code>, and <code>\\{{</code> is a literal backslash followed by a placeholder, so a Windows path like <code>C:\\{{field:dir}}</code> resolves the placeholder after the backslash. Every other <code>{{&#8230;&#8203;}}</code> shape stays literal text.</p>
+</div>
+<div class="paragraph">
+<p>A placeholder naming a field that is not in the row fails the row with an error that names the field; with error handling enabled the row is routed to the error hop instead. A prompt that resolves to an empty string is skipped, like a blank input prompt.</p>
+</div>
+<div class="paragraph">
+<p>Placeholder resolution is off by default because the input field holds row data (tickets, emails, documents, code), and evaluating row data as a template unless the pipeline author opted in would change existing pipelines. Hop variables such as <code>${VAR}</code> are not resolved in the prompt text. Chat JSON input is never templated: the raw JSON passes through untouched.</p>
 </div>
 </div>
 <div class="sect2">

@@ -3546,8 +3546,89 @@ Without that option it runs, see above.</p>
 </ul>
 </div>
 <div class="paragraph">
-<p>The Hop GUI knows about this list: when you set the canvas palette filter to a Beam engine these transforms are hidden, and running a pipeline that still contains one is blocked with the reason shown above.
-Group By and Sort Rows depend on their settings, so the palette shows them: the pipeline stops with the reason when Group By has group fields, or when Sort Rows only passes unique rows.</p>
+<p>Other transforms can&#8217;t work on Beam whatever their settings, and the Beam engines refuse them too:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>They need the Hop engine around them: <a href="../transforms/filesfromresult.html" class="xref page">Get files from result</a>, <a href="../transforms/getrowsfromresult.html" class="xref page">Get rows from result</a> and <a href="../transforms/getrecordsfromstream.html" class="xref page">Get records from stream</a> read what the Hop engine hands to a pipeline, and <a href="../transforms/filestoresult.html" class="xref page">Set files in result</a>, <a href="../transforms/copyrowstoresult.html" class="xref page">Copy rows to result</a> and <a href="../transforms/setvariable.html" class="xref page">Set variables</a> hand it back. Beam workers have no previous result, parent pipeline or workflow.</p>
+</li>
+<li>
+<p>They work with other transforms of the running pipeline by name: <a href="../transforms/metainject.html" class="xref page">Metadata injection</a>, <a href="../transforms/multi-mapping.html" class="xref page">Mapping (multiple inputs and outputs)</a> (use a <a href="../transforms/simple-mapping.html" class="xref page">Simple mapping</a> instead), <a href="../transforms/blockuntiltransformsfinish.html" class="xref page">Blocking until transforms finish</a> and <a href="../transforms/outputtransformmetrics.html" class="xref page">Output transforms metrics</a>.</p>
+</li>
+<li>
+<p>Only the Hop engine feeds them rows: <a href="../transforms/injector.html" class="xref page">Injector</a>, <a href="../transforms/pipeline-data-probe.html" class="xref page">Pipeline data probe</a>, <a href="../transforms/pipeline-logging.html" class="xref page">Pipeline logging</a> and <a href="../transforms/workflow-logging.html" class="xref page">Workflow logging</a>.</p>
+</li>
+<li>
+<p><a href="../transforms/sortedschemamerge.html" class="xref page">Sorted schema merge</a> needs every input sorted, and Beam flattens its inputs into one.</p>
+</li>
+<li>
+<p>They listen on one worker until they are stopped: <a href="../transforms/kafkaconsumer.html" class="xref page">Kafka consumer</a> (use Beam Kafka consume), <a href="../transforms/mqttsubscriber.html" class="xref page">MQTT subscriber</a> (use Beam MQTT input) and <a href="../transforms/azure-event-hubs-listener.html" class="xref page">Azure event hubs listener</a>.</p>
+</li>
+<li>
+<p>They write one file on the local disk, which every worker would write on its own: <a href="../transforms/accessoutput.html" class="xref page">Microsoft Access output</a> and <a href="../transforms/sstable-output.html" class="xref page">SSTable output</a>.</p>
+</li>
+<li>
+<p>Transforms that declare the engines they run on, such as the native Spark transforms and <a href="../transforms/watchfiles.html" class="xref page">Watch files</a> (Local only), are refused on the other engines.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>These bulk loaders load their rows when their input ends, which a transform on Beam never sees, so they would lose rows without an error.
+The Beam engines refuse them until they load per bundle: use <a href="../transforms/tableoutput.html" class="xref page">Table output</a> instead.
+<a href="../transforms/postgresbulkloader.html" class="xref page">PostgreSQL</a>, <a href="../transforms/duckdb-bulkloader.html" class="xref page">DuckDB</a>, <a href="../transforms/snowflakebulkloader.html" class="xref page">Snowflake</a>, <a href="../transforms/redshift-bulkloader.html" class="xref page">Redshift</a>, <a href="../transforms/cratedb-bulkloader.html" class="xref page">CrateDB</a>, <a href="../transforms/terafast.html" class="xref page">Teradata Fastload</a>, <a href="../transforms/orabulkloader.html" class="xref page">Oracle</a>, <a href="../transforms/monetdbbulkloader.html" class="xref page">MonetDB</a>, <a href="../transforms/mssqlbulkloader.html" class="xref page">SQL Server</a>, <a href="../transforms/verticabulkloader.html" class="xref page">Vertica</a> and <a href="../transforms/mysqlbulkloader.html" class="xref page">MySQL</a>.</p>
+</div>
+<div class="paragraph">
+<p>Some transforms run on Beam, but not with every setting.
+On Beam every worker runs a transform on its own share of the rows, so a transform that counts, groups or does something once would do it per worker.
+The Beam engines refuse these settings:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="../transforms/abort.html" class="xref page">Abort</a> with a row threshold: every worker counts its own rows.</p>
+</li>
+<li>
+<p><a href="../transforms/pipeline-executor.html" class="xref page">Pipeline executor</a> and <a href="../transforms/workflow-executor.html" class="xref page">Workflow executor</a> that group rows: set the number of rows to send to 1, without a group field or time.</p>
+</li>
+<li>
+<p><a href="../transforms/dimensionlookup.html" class="xref page">Dimension lookup/update</a> that updates the dimension: only look it up on Beam.</p>
+</li>
+<li>
+<p><a href="../transforms/generaterandomvalue.html" class="xref page">Generate random value</a> with a seed: every worker repeats the same numbers.</p>
+</li>
+<li>
+<p><a href="../transforms/aws-sns-notify.html" class="xref page">Amazon SNS notify</a> that sends once with the first row: send for each row instead.</p>
+</li>
+<li>
+<p><a href="../transforms/tableoutput.html" class="xref page">Table output</a> that truncates only when there are rows. Without that option the table is truncated once, before the rows come.</p>
+</li>
+<li>
+<p><a href="../transforms/mongodboutput.html" class="xref page">MongoDB output</a> that truncates the collection.</p>
+</li>
+<li>
+<p><a href="../transforms/execsql.html" class="xref page">Execute SQL script</a> that runs once, with an input hop, and <a href="../transforms/runssh.html" class="xref page">Run SSH commands</a> with a static command and an input hop.</p>
+</li>
+<li>
+<p><a href="../transforms/pgvector-upsert.html" class="xref page">PGVector upsert</a> and <a href="../transforms/vector-store-upsert.html" class="xref page">Vector store upsert</a> that delete the document before the upsert.</p>
+</li>
+<li>
+<p><a href="../transforms/textchunker.html" class="xref page">Text chunker</a> without a source document id field: document ids would repeat.</p>
+</li>
+<li>
+<p><a href="../transforms/jsonoutput.html" class="xref page">JSON output</a> that passes on blocks of more than one row.</p>
+</li>
+<li>
+<p><a href="../transforms/javascript.html" class="xref page">JavaScript</a> and <a href="../transforms/script.html" class="xref page">Script</a> with an end script: a transform on Beam never sees the end of its input.</p>
+</li>
+<li>
+<p><a href="../transforms/excelwriter.html" class="xref page">Microsoft Excel writer</a> that uses an existing file for writing: every worker writes files of its own, with its own names. Replace it with a new output file instead.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The Hop GUI knows about these lists: when you set the canvas palette filter to a Beam engine these transforms are hidden, and running a pipeline that still contains one is blocked with the reason shown above.
+Transforms that are refused only with some settings, such as Group By and Sort Rows, stay in the palette: the pipeline stops with the reason when one of them has such a setting.</p>
 </div>
 </div>
 <div class="sect2">
