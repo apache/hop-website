@@ -616,10 +616,6 @@
     
   </li>
   <li class="doc-nav__item">
-    <a href="../../../../manual/next/pipeline/transforms/beamhivecataloginput.html">Beam Hive catalog input</a>
-    
-  </li>
-  <li class="doc-nav__item">
     <a href="../../../../manual/next/pipeline/transforms/beamkafkaconsume.html">Beam Kafka consume</a>
     
   </li>
@@ -3254,11 +3250,13 @@
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Subscription name</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Name of the Google Cloud Pub/Sub subscription.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The Google Cloud Pub/Sub subscription to read from: <code>projects/&lt;project&gt;/subscriptions/&lt;subscription&gt;</code>.
+Leave it empty to read from the topic.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Topic to subscribe to</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The Google Cloud Pub/Sub topic.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The Google Cloud Pub/Sub topic: <code>projects/&lt;project&gt;/topics/&lt;topic&gt;</code>.
+It is always required, but only read from when no subscription is set.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The type of message to read</p></td>
@@ -3284,7 +3282,7 @@
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/beamgcppublisher.html"><span>Previous</span><strong>Beam GCP Pub/Sub: publish</strong></a>
-  <a class="pagination__next" href="../../../../manual/next/pipeline/transforms/beamhivecataloginput.html"><span>Next</span><strong>Beam Hive catalog input</strong></a>
+  <a class="pagination__next" href="../../../../manual/next/pipeline/transforms/beamkafkaconsume.html"><span>Next</span><strong>Beam Kafka consume</strong></a>
 </nav>
   </main>
 

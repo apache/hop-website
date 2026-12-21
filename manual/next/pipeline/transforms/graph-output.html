@@ -616,10 +616,6 @@
     
   </li>
   <li class="doc-nav__item">
-    <a href="../../../../manual/next/pipeline/transforms/beamhivecataloginput.html">Beam Hive catalog input</a>
-    
-  </li>
-  <li class="doc-nav__item">
     <a href="../../../../manual/next/pipeline/transforms/beamkafkaconsume.html">Beam Kafka consume</a>
     
   </li>
@@ -3362,7 +3358,9 @@ When the transform writes nodes of one label only, <a href="../partitioning.html
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Return graph data?</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">return the graph data which was written</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">return the graph data which was written.
+Every node has all its mapped properties: a property whose field is null has a null value.
+Before Hop 2.21 a node left such a property out.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Graph output field name</p></td>

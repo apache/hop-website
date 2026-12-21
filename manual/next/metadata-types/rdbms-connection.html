@@ -616,10 +616,6 @@
     
   </li>
   <li class="doc-nav__item">
-    <a href="../../../manual/next/pipeline/transforms/beamhivecataloginput.html">Beam Hive catalog input</a>
-    
-  </li>
-  <li class="doc-nav__item">
     <a href="../../../manual/next/pipeline/transforms/beamkafkaconsume.html">Beam Kafka consume</a>
     
   </li>
@@ -3386,6 +3382,18 @@ There shouldn&#8217;t be a need to specify if your select a specific database en
 </tr>
 </tbody>
 </table>
+</div>
+<div class="sect2">
+<h3 id="_jdbc_binding"><a class="link" href="#_jdbc_binding">JDBC Binding</a></h3>
+<div class="paragraph">
+<p>On dialects that expose this option, <strong>Cache prepared statement parameter types</strong> is enabled by default, including for existing connections that do not specify a value. Clear the checkbox to disable caching.
+It applies to JDBC parameter metadata discovery across dialects and to binders that request JDBC target types, such as Oracle&#8217;s string binder for national character and LOB values.
+With caching enabled, Hop reuses the resolved types for the same prepared statement and binding policy; it does not reuse types between statements with the same SQL.
+When caching is disabled, each type lookup asks the driver, which can be considerably slower. Disabling the cache does not turn off type-aware binding, change direct binders, or change the row layout produced by SQL parameter metadata discovery.
+The setting is stored as the flat boolean <code>cachePreparedStatementParameterTypes</code> under <code>rdbms.&lt;pluginId&gt;</code> in the connection JSON.
+Hop 2.20 can open these connections but drops the setting if it rewrites the connection file.
+Saved changes apply to runs that load the updated connection metadata; saving does not reconfigure a run already using its own copy.</p>
+</div>
 </div>
 <div class="sect2">
 <h3 id="_options_2"><a class="link" href="#_options_2">Options</a></h3>

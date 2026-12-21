@@ -616,10 +616,6 @@
     
   </li>
   <li class="doc-nav__item">
-    <a href="../../../../manual/next/pipeline/transforms/beamhivecataloginput.html">Beam Hive catalog input</a>
-    
-  </li>
-  <li class="doc-nav__item">
     <a href="../../../../manual/next/pipeline/transforms/beamkafkaconsume.html">Beam Kafka consume</a>
     
   </li>
@@ -3451,6 +3447,10 @@ PROJECT_HOME is as good as any variable to use.</p>
 It&#8217;s primarily used for testing locally.
 The number 4 in the example is the desired number of threads to use when executing.
 You can also specify <code>*</code> to automatically figure that out for your system.</p>
+</div>
+<div class="paragraph">
+<p>The Spark web UI is not available when Hop itself starts the Spark driver, embedded or on a cluster: Hop ships a version of Jersey that the UI can&#8217;t use.
+With <code>spark-submit</code> the UI is available as usual.</p>
 </div>
 <div class="paragraph">
 <p>Please note that you can get an error like the following:</p>
