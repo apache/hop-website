@@ -3817,6 +3817,166 @@ Here is an example of how you would start a "long-lived" docker container:</p>
 </div>
 </div>
 <div class="sect2">
+<h3 id="_run_hop_server_as_a_windows_service"><a class="link" href="#_run_hop_server_as_a_windows_service">Run Hop Server as a Windows service</a></h3>
+<div class="paragraph">
+<p>On Windows, you can run <code>hop-server.bat</code> as a background Windows service with <a href="https://nssm.cc/download" rel="noopener" target="_blank">NSSM (the Non-Sucking Service Manager)</a>.
+NSSM starts Hop Server automatically at boot, restarts it if it exits unexpectedly, and redirects its console output to log files.</p>
+</div>
+<div class="sect3">
+<h4 id="_install_with_the_nssm_gui"><a class="link" href="#_install_with_the_nssm_gui">Install with the NSSM GUI</a></h4>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Create a Hop Server configuration file (for example <code>C:\hop-config\hop-server-config.xml</code>) as described in <a href="#_start_hop_server_with_a_configuration_file">Start Hop Server with a configuration file</a>, or decide on the command-line arguments you want to pass (such as <code>-e prod C:\hop-config\hop-server-config.xml</code> or <code>127.0.0.1 8080</code>).
+Test the command once from a regular Command Prompt (<code>hop-server.bat &#8230;&#8203;</code>) to confirm Java and your server configuration work before installing the service.</p>
+</li>
+<li>
+<p>Create the folder where service logs will be written (for example <code>C:\hop\logs</code>).
+NSSM does not create missing parent directories for redirected log files, and the service fails to start if the folder does not exist.</p>
+</li>
+<li>
+<p>Download NSSM from <a href="https://nssm.cc/download" rel="noopener" target="_blank">nssm.cc/download</a> and extract it to a permanent folder (for example <code>C:\nssm\</code>).
+Pick the 2.24-101 pre-release or newer: with the 2.24 release, services fail to start on Windows 10, Windows Server 2016 and newer.
+Use <code>win64\nssm.exe</code> on 64-bit Windows, and keep <code>nssm.exe</code> in place after installing the service because Windows registers <code>nssm.exe</code> itself as the service executable.</p>
+</li>
+<li>
+<p>Open Command Prompt as Administrator, change to the folder containing <code>nssm.exe</code>, and open the service installer:</p>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>shell</div><pre class="highlightjs highlight is-highlighted"><code class="language-shell hljs" data-lang="shell">nssm.exe install ApacheHopServer</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Replace <code>ApacheHopServer</code> with the service name you want (for example <code>ApacheHopServer9090</code> if you run multiple instances on different ports).</p>
+</div>
+</li>
+<li>
+<p>On the <strong>Application</strong> tab:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Path</strong>: full path to <code>hop-server.bat</code> (for example <code>C:\hop\hop-server.bat</code>).</p>
+</li>
+<li>
+<p><strong>Startup directory</strong>: your Hop installation directory (for example <code>C:\hop</code>). NSSM fills this in automatically when you browse to <code>hop-server.bat</code>, and <code>hop-server.bat</code> also switches to its own directory (<code>cd /D %~dp0</code>).</p>
+</li>
+<li>
+<p><strong>Arguments</strong>: arguments passed through to <code>hop-server.bat</code>, for example <code>C:\hop-config\hop-server-config.xml</code>, <code>-e prod C:\hop-config\hop-server-config.xml</code>, or <code>127.0.0.1 8080</code>.
+Pass an absolute path for an XML configuration file unless <code>-e</code> resolves it relative to <code>${PROJECT_HOME}</code>, because <code>hop-server.bat</code> changes the working directory to the Hop installation folder before starting Java.</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>On the <strong>I/O</strong> tab (and optionally <strong>File rotation</strong>):</p>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Output (stdout)</strong>: full path to the standard output log file (for example <code>C:\hop\logs\hop-server-stdout.log</code>).</p>
+</li>
+<li>
+<p><strong>Error (stderr)</strong>: full path to the standard error log file (for example <code>C:\hop\logs\hop-server-stderr.log</code>). Point both fields to the same file if you prefer a single combined log.</p>
+</li>
+<li>
+<p><strong>File rotation</strong> tab (optional): enable <strong>Rotate files</strong> and set size or age limits so log files do not grow without bound. By default NSSM rotates logs when the service restarts; enable <strong>Rotate while service is running</strong> if you want rotation by size without restarting the service.</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>Optionally configure the <strong>Environment</strong> and <strong>Log on</strong> tabs:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Environment</strong> tab: add Hop environment variables one per line in <code>KEY=VALUE</code> format (for example <code>HOP_JAVA_HOME</code>, <code>HOP_CONFIG_FOLDER</code>, <code>HOP_AUDIT_FOLDER</code>, <code>HOP_OPTIONS</code>, or <code>HOP_SERVER_SHUTDOWN_TIMEOUT</code>). Leave <strong>Replace default environment</strong> unchecked so Windows system variables such as <code>PATH</code> remain available.</p>
+</li>
+<li>
+<p><strong>Log on</strong> tab: by default the service runs under the <strong>Local System</strong> account. Select <strong>This account</strong> to run Hop Server under a dedicated Windows service account if it needs access to network shares, specific folders, or a particular user profile.</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>Click <strong>Install service</strong>, then start the service from Windows <strong>Services</strong> (<code>services.msc</code>) or with <code>nssm.exe start ApacheHopServer</code>.</p>
+</li>
+</ol>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p><code>hop-server.bat</code> loads optional user settings from <code>%USERPROFILE%\.hop\hop-env.cmd</code> (written by <a href="../hop-tools/hop-setup.html" class="xref page">hop setup</a>) and selects Java in order from <code>HOP_JAVA_HOME</code>, <code>JAVA_HOME</code>, and <code>java</code> on <code>PATH</code>.
+Under the default <strong>Local System</strong> service account, <code>%USERPROFILE%</code> points to the Windows system profile instead of your interactive user account, so user-level environment variables and your personal <code>hop-env.cmd</code> are not loaded.</p>
+</div>
+<div class="paragraph">
+<p>Make sure Java is on the system <code>PATH</code>, or set <code>HOP_JAVA_HOME</code> or <code>JAVA_HOME</code> as a system environment variable or on NSSM&#8217;s <strong>Environment</strong> tab.
+Pointing <code>HOP_CONFIG_FOLDER</code> and <code>HOP_AUDIT_FOLDER</code> outside the Hop installation directory also keeps project registrations and audit data intact across Hop upgrades (see <a href="../installation-configuration.html#envvars" class="xref page">Hop environment variables</a>).
+If you set <code>HOP_OPTIONS</code>, include a heap size flag such as <code>-Xmx2048m</code>, because <code>HOP_OPTIONS</code> replaces the script&#8217;s default <code>-Xmx2048m</code>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_install_from_the_command_line"><a class="link" href="#_install_from_the_command_line">Install from the command line</a></h4>
+<div class="paragraph">
+<p>You can install and configure the same service without the GUI from an elevated Command Prompt:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>shell</div><pre class="highlightjs highlight is-highlighted"><code class="language-shell hljs" data-lang="shell">mkdir C:\hop\logs
+nssm.exe install ApacheHopServer C:\hop\hop-server.bat C:\hop-config\hop-server-config.xml
+nssm.exe set ApacheHopServer AppDirectory C:\hop
+nssm.exe set ApacheHopServer AppStdout C:\hop\logs\hop-server-stdout.log
+nssm.exe set ApacheHopServer AppStderr C:\hop\logs\hop-server-stderr.log
+nssm.exe set ApacheHopServer AppRotateFiles 1
+nssm.exe set ApacheHopServer AppEnvironmentExtra HOP_CONFIG_FOLDER=C:\hop-config HOP_AUDIT_FOLDER=C:\hop-audit
+nssm.exe start ApacheHopServer</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>If any path contains spaces, quote it as described in the <a href="https://nssm.cc/usage" rel="noopener" target="_blank">NSSM usage documentation</a>.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_manage_edit_and_remove_the_service"><a class="link" href="#_manage_edit_and_remove_the_service">Manage, edit, and remove the service</a></h4>
+<div class="paragraph">
+<p>Run these commands from an elevated Command Prompt (or manage the service through Windows <strong>Services</strong>, <code>services.msc</code>):</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>shell</div><pre class="highlightjs highlight is-highlighted"><code class="language-shell hljs" data-lang="shell">nssm.exe start ApacheHopServer
+nssm.exe status ApacheHopServer
+nssm.exe restart ApacheHopServer
+nssm.exe stop ApacheHopServer
+nssm.exe edit ApacheHopServer
+nssm.exe remove ApacheHopServer</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>edit</code> opens the NSSM dialog to update settings; restart the service for changes to take effect.</p>
+</li>
+<li>
+<p><code>remove</code> opens a confirmation dialog (<code>nssm.exe remove ApacheHopServer confirm</code> skips the prompt). Stop the service before removing it.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>When stopping the service, NSSM sends <code>Ctrl+C</code> to the console and waits <code>AppStopMethodConsole</code> milliseconds (default <code>1500</code>) before escalating to terminate the process tree.
+If you configure <code>--shutdown-timeout</code> or <code>HOP_SERVER_SHUTDOWN_TIMEOUT</code> to let running pipelines and workflows finish (see <a href="#_graceful_shutdown">Graceful shutdown</a>), set the console stop timeout on NSSM&#8217;s <strong>Shutdown</strong> tab (<code>AppStopMethodConsole</code>) higher than that timeout.
+Hop&#8217;s timeout is in seconds, NSSM&#8217;s in milliseconds: for a 120-second timeout, use for example <code>nssm.exe set ApacheHopServer AppStopMethodConsole 130000</code>.
+Keep in mind that NSSM&#8217;s default <strong>Exit actions</strong> setting is <code>Restart</code>, so shutting down the server through the <code>/shutdown</code> servlet causes NSSM to start it again unless you stop the Windows service itself.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
 <h3 id="_stopping_hop_server"><a class="link" href="#_stopping_hop_server">Stopping Hop Server</a></h3>
 <div class="paragraph">
 <p>When Hop Server is started from a terminal, the process can be terminated through <code>CTRL-C</code>.</p>
