@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>hop schema | Apache Hop</title>
-<meta name="description" content="hop schema writes a JSON Schema for each metadata type and the list of extension points, for tools and people that write Hop metadata or plugins.">
+<meta name="description" content="hop schema writes a JSON Schema for each metadata type, XML Schemas for pipelines and workflows and the list of extension points, and checks pipeline and workflow files against those XML Schemas.">
 
 
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Apache Hop">
 <meta property="og:title" content="hop schema">
-<meta property="og:description" content="hop schema writes a JSON Schema for each metadata type and the list of extension points, for tools and people that write Hop metadata or plugins.">
+<meta property="og:description" content="hop schema writes a JSON Schema for each metadata type, XML Schemas for pipelines and workflows and the list of extension points, and checks pipeline and workflow files against those XML Schemas.">
 
 <meta property="og:image" content="https://hop.apache.org/img/social-card.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -3161,13 +3161,16 @@
 <p>a JSON Schema (draft 2020-12) for each metadata type, such as database connections or pipeline run configurations, that describes the JSON files in the <code>metadata</code> folder of a project</p>
 </li>
 <li>
+<p>an XML Schema for pipelines (<code>.hpl</code>), one for workflows (<code>.hwf</code>), and one for each transform and action plugin</p>
+</li>
+<li>
 <p>the list of extension points, with the plugins that hook into each</p>
 </li>
 </ul>
 </div>
 <div class="paragraph">
-<p>Editors, linters and AI assistants can use the schemas to check a metadata file before Hop reads it.
-The schemas describe the metadata types of the Hop installation that writes them: a plugin installed from the <a href="hop-marketplace.html" class="xref page">marketplace</a> adds its own types, and a database connection lists the database types that are installed.</p>
+<p>Editors, linters and AI assistants can use the schemas to check a file before Hop reads it, and <code>hop schema --validate</code> checks pipelines and workflows with the XML Schemas.
+The schemas describe the Hop installation that writes them: a plugin installed from the <a href="hop-marketplace.html" class="xref page">marketplace</a> adds its own metadata types, transforms or actions, and a database connection lists the database types that are installed.</p>
 </div>
 </div>
 </div>
@@ -3178,8 +3181,12 @@ The schemas describe the metadata types of the Hop installation that writes them
 <div class="content">
 <div class="code-lang" data-pagefind-ignore>bash</div><pre class="highlightjs highlight is-highlighted"><code class="language-bash hljs" data-lang="bash">hop schema -o /tmp/hop-schemas          <span class="hljs-comment"># write every schema and the extension point list</span>
 hop schema -o /tmp/hop-schemas -m       <span class="hljs-comment"># only the metadata schemas</span>
+hop schema -o /tmp/hop-schemas --xml    <span class="hljs-comment"># only the XML Schemas</span>
 hop schema -l                           <span class="hljs-comment"># list the keys of the metadata types</span>
 hop schema -t rdbms                     <span class="hljs-comment"># print the schema of database connections</span>
+hop schema --list-xsd                   <span class="hljs-comment"># list the names of the XML Schemas</span>
+hop schema -X transform/TableInput      <span class="hljs-comment"># print the XML Schema of the Table input transform</span>
+hop schema --validate load.hpl main.hwf <span class="hljs-comment"># check pipelines and workflows</span>
 hop schema -x                           <span class="hljs-comment"># print the extension points</span></code></pre>
 </div>
 </div>
@@ -3202,15 +3209,19 @@ hop schema -x                           <span class="hljs-comment"># print the e
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>-o</code>, <code>--output-folder</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Write the metadata schemas and the extension point list to this folder. The folder is created when it doesn&#8217;t exist; files that are there are overwritten.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Write the metadata schemas, the XML Schemas and the extension point list to this folder. The folder is created when it doesn&#8217;t exist; files that are there are overwritten.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>-m</code>, <code>--metadata</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">With <code>-o</code>: write only the metadata schemas.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">With <code>-o</code>: write the metadata schemas.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--xml</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">With <code>-o</code>: write the XML Schemas.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>-x</code>, <code>--extension-points</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Print the extension points as JSON. With <code>-o</code>: write only the extension point list.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Print the extension points as JSON. With <code>-o</code>: write the extension point list.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>-t</code>, <code>--type</code></p></td>
@@ -3220,8 +3231,23 @@ hop schema -x                           <span class="hljs-comment"># print the e
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>-l</code>, <code>--list-types</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">List the keys of the metadata types.</p></td>
 </tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>-X</code>, <code>--xsd</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Print an XML Schema: <code>pipeline</code>, <code>workflow</code>, <code>transform/&lt;plugin id&gt;</code> or <code>action/&lt;plugin id&gt;</code>, such as <code>transform/TableInput</code> or <code>action/SPECIAL</code> (the Start action).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--list-xsd</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List the names of the XML Schemas.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--validate</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Check one or more pipeline or workflow files. See <a href="#Validate">Validate</a>.</p></td>
+</tr>
 </tbody>
 </table>
+<div class="paragraph">
+<p>With <code>-o</code>, <code>-m</code>, <code>--xml</code> and <code>-x</code> choose what is written, and they can be combined. With none of them, everything is written.</p>
+</div>
 <div class="paragraph">
 <p>When <code>hop schema</code> prints a schema or the extension points, standard output holds only the JSON: Hop&#8217;s start-up messages go to standard error.</p>
 </div>
@@ -3231,7 +3257,7 @@ hop schema -x                           <span class="hljs-comment"># print the e
 <h2 id="_in_hop_gui"><a class="link" href="#_in_hop_gui">In Hop GUI</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p><strong>Tools &gt; Export schemas&#8230;&#8203;</strong> writes the same files as <code>hop schema -o</code>: choose the folder and whether to write the metadata schemas, the extension points or both.</p>
+<p><strong>Tools &gt; Export schemas&#8230;&#8203;</strong> writes the same files as <code>hop schema -o</code>: choose the folder and whether to write the metadata schemas, the extension points, the XML Schemas or any of them.</p>
 </div>
 </div>
 </div>
@@ -3253,6 +3279,14 @@ hop schema -x                           <span class="hljs-comment"># print the e
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>metadata/&lt;key&gt;.schema.json</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The JSON Schema of the metadata type with that key, for example <code>metadata/rdbms.schema.json</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>xml/pipeline.xsd</code>, <code>xml/workflow.xsd</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The XML Schema of a pipeline or a workflow file</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>xml/transforms/&lt;plugin id&gt;.xsd</code>, <code>xml/actions/&lt;plugin id&gt;.xsd</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The XML Schema of one transform or action, for example <code>xml/transforms/TableInput.xsd</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>extension-points.json</code></p></td>
@@ -3312,6 +3346,87 @@ hop schema -x                           <span class="hljs-comment"># print the e
 </tr>
 </tbody>
 </table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_xml_schemas"><a class="link" href="#_xml_schemas">XML Schemas</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The XML Schemas follow how Hop writes and reads pipeline and workflow files:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>elements may come in any order, and an element Hop leaves out when a value is empty may be missing</p>
+</li>
+<li>
+<p>an element Hop doesn&#8217;t read is an error: a misspelled setting is ignored when Hop opens the file, so a schema that allowed it would hide the mistake</p>
+</li>
+<li>
+<p>a <code>Y</code>/<code>N</code> setting holds a value Hop reads as true or false: <code>Y</code>, <code>N</code>, <code>yes</code>, <code>no</code>, <code>true</code>, <code>false</code>, <code>T</code> or <code>F</code>, in any case, or nothing. Hop reads any other value, including a variable such as <code>${PARALLEL}</code>, as false, so the schema doesn&#8217;t allow it.</p>
+</li>
+<li>
+<p>a number holds digits: Hop doesn&#8217;t resolve a variable there either</p>
+</li>
+<li>
+<p>a choice from a list, such as a field type or a join type, holds one of the values Hop knows</p>
+</li>
+<li>
+<p>a date is a text like <code>2026/12/19 10:30:00.000</code></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>A transform or action names its plugin in its <code>type</code> element, and its settings depend on that plugin.
+An XML Schema can&#8217;t make the content of an element depend on the text of a child, so <code>pipeline.xsd</code> and <code>workflow.xsd</code> leave the content of transforms and actions open, and each plugin has a schema of its own whose root is <code>transform</code> or <code>action</code>.
+A plugin that writes its own XML, instead of the annotated fields Hop writes for it, has an open schema: it takes any content, and its settings are not checked.</p>
+</div>
+<div class="paragraph">
+<p><code>pipeline.xsd</code> also checks the names: every transform has a unique name, and hops and error handling name transforms that exist.
+<code>workflow.xsd</code> does the same for actions and hops.
+These checks compare names as they are written, while Hop ignores case when it looks a name up: see <a href="#Validate">Validate</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="Validate"><a class="link" href="#Validate">Validate</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>hop schema --validate</code> checks each file with <code>pipeline.xsd</code> or <code>workflow.xsd</code>, told apart by its root element, and then each transform or action with the schema of its plugin:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>bash</div><pre class="highlightjs highlight is-highlighted"><code class="language-bash hljs" data-lang="bash">$ hop schema --validate rejected-rows.hpl main.hwf
+rejected-rows.hpl: error at line 53, column 16 <span class="hljs-keyword">in</span> transform <span class="hljs-string">&#x27;Generate rows&#x27;</span> (RowGenerator): cvc-complex-type.2.4.a: Invalid content was found starting with element <span class="hljs-string">&#x27;nulif&#x27;</span>. One of <span class="hljs-string">&#x27;{name, type, format, length, precision, currency, decimal, group, nullif, set_empty_string}&#x27;</span> is expected.
+main.hwf: error at line 241, column 11: cvc-identity-constraint.4.3: Key <span class="hljs-string">&#x27;hopTo&#x27;</span> with value <span class="hljs-string">&#x27;Nowhere&#x27;</span> not found <span class="hljs-keyword">for</span> identity constraint of element <span class="hljs-string">&#x27;workflow&#x27;</span>.
+2 files validated: 2 errors, 0 warnings</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Each line gives the file, the line and column, the transform or action, and what is wrong.
+<code>hop schema --validate</code> exits with 1 when a file has an error and with 0 otherwise.</p>
+</div>
+<div class="paragraph">
+<p>Some findings are warnings, not errors:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>a transform or action whose plugin isn&#8217;t installed: its settings are not checked</p>
+</li>
+<li>
+<p>a schema error in a plugin that also reads the settings of older versions: Hop may still read the setting, and saving the file in Hop writes it in the current format</p>
+</li>
+<li>
+<p>a hop or error handling that names a transform or action with a name that only differs in case, such as <code>WRITE</code> for <code>Write</code>: Hop finds it, other tools may not, and saving the file in Hop writes the name as it is</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>A file Hop saved has no errors.
+Files written by older versions of Hop, by hand or by other tools may hold elements Hop no longer reads.
+Hop ignores them when it opens the file and leaves them out when it saves it: open the file in Hop and save it to remove them.</p>
+</div>
 </div>
 </div>
     </article>

@@ -3166,7 +3166,7 @@
 <div class="sectionbody">
 <div class="paragraph">
 <p><code>hop mcp</code> fills a knowledge store with what an AI assistant needs to know about Hop and about a project: the transform, action and metadata types of the Hop installation, and the pipelines, workflows, metadata and variable names of the project, with how they refer to each other.
-<code>hop mcp serve</code> is an MCP (Model Context Protocol) server that reads that store to answer an assistant&#8217;s questions, over stdin and stdout or over HTTP with OAuth access tokens, and can let the assistant propose changes to the project&#8217;s pipelines and workflows for a person to review.</p>
+<code>hop mcp serve</code> is an MCP (Model Context Protocol) server that reads that store to answer an assistant&#8217;s questions, over stdin and stdout or over HTTP with OAuth access tokens, and can let the assistant propose changes to the project&#8217;s pipelines and workflows for a person to review, and apply the ones the person agrees to.</p>
 </div>
 <div class="paragraph">
 <p>The MCP plugin is not part of the standard Hop client, so <code>hop mcp</code> only exists once the plugin is installed from the <a href="hop-marketplace.html" class="xref page">marketplace</a>.</p>
@@ -3362,11 +3362,16 @@ A token is accepted when:</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Propose tools</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>hop.propose</code></p></td>
 </tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Apply tools</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>hop.apply</code></p></td>
+</tr>
 </tbody>
 </table>
 <div class="paragraph">
-<p>Over HTTP every caller has its own proposals: <code>get_proposal</code> and <code>list_proposals</code> only return the proposals the caller made, by the subject of its access token (<code>sub</code>, or <code>client_id</code> or <code>azp</code> when there is none).
-A token that names neither can&#8217;t propose.
+<p>Over HTTP every caller has its own proposals: <code>get_proposal</code> and <code>list_proposals</code> only return the proposals the caller made, and <code>apply_proposal</code> and <code>reject_proposal</code> only take those, by the subject of its access token (<code>sub</code>, or <code>client_id</code> or <code>azp</code> when there is none).
+A token that names neither can&#8217;t propose or apply.
+To apply its own proposals, a caller needs both <code>hop.propose</code> and <code>hop.apply</code>.
 A caller keeps at most 100 proposals and the server at most 1000; the oldest goes first.</p>
 </div>
 <div class="paragraph">
@@ -3471,11 +3476,22 @@ Hop logs each refused token with the reason, and which caller, the subject of th
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>list_proposals</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Lists the proposals the server keeps.</p></td>
 </tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Apply tools</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>apply_proposal</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Writes a proposal to the project by id. See <a href="#_applying_a_proposal">Applying a proposal</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Apply tools</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>reject_proposal</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Drops a proposal by id, without writing anything.</p></td>
+</tr>
 </tbody>
 </table>
 <div class="paragraph">
-<p><strong>Read tools</strong> is on by default, <strong>Propose tools</strong> is off.
-The read tools and <code>get_proposal</code> and <code>list_proposals</code> are read-only.</p>
+<p><strong>Read tools</strong> is on by default, <strong>Propose tools</strong> and <strong>Apply tools</strong> are off.
+The apply tools need the propose tools: without them there is nothing to apply, and Hop logs an error.
+The read tools and <code>get_proposal</code> and <code>list_proposals</code> are read-only; <code>apply_proposal</code> is the only tool that writes to the project.</p>
 </div>
 </div>
 <div class="sect2">
@@ -3483,7 +3499,7 @@ The read tools and <code>get_proposal</code> and <code>list_proposals</code> are
 <div class="paragraph">
 <p>A propose tool takes the path of a pipeline (<code>.hpl</code>) or workflow (<code>.hwf</code>), relative to the project home, and a list of edits.
 The server checks the edits, applies them to a copy of the file, runs the static checks on the copy and keeps the result as a proposal.
-Nothing is written to the project.</p>
+Nothing is written to the project until the proposal is applied, see <a href="#_applying_a_proposal">Applying a proposal</a>.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -3568,6 +3584,28 @@ They are gone once the server stops.</p>
 </div>
 </div>
 <div class="sect2">
+<h3 id="_applying_a_proposal"><a class="link" href="#_applying_a_proposal">Applying a proposal</a></h3>
+<div class="paragraph">
+<p>With <strong>Apply tools</strong> on, a client can write a proposal to the project with <code>apply_proposal</code>, or drop it with <code>reject_proposal</code>.
+The server tells clients to apply a proposal only once the person agreed to it.
+Leave <strong>Apply tools</strong> off to keep every change for a person to make, for example in Hop GUI.</p>
+</div>
+<div class="paragraph">
+<p><code>apply_proposal</code> writes the file as Hop GUI saves it: with the XML header and the license header of the project (<code>HOP_LICENSE_HEADER_FILE</code>), and with the time and Hop version of the change recorded in it.
+Apart from those, the file is the one <code>get_proposal</code> returns, without the redaction: a password the proposal doesn&#8217;t change stays as it is in the project.
+The pipeline and workflow save extension points of Hop GUI don&#8217;t run.</p>
+</div>
+<div class="paragraph">
+<p>A proposal is only applied when the file is still the one it was made from: when it changed since, <code>apply_proposal</code> refuses and leaves both the file and the proposal alone.
+Propose the change again to build on the file as it is now.
+For a new file, <code>apply_proposal</code> refuses when the file exists by now, and creates the folders it needs otherwise.
+One proposal is applied at a time, and the file is checked right before it is written.</p>
+</div>
+<div class="paragraph">
+<p>An applied or rejected proposal is forgotten, and Hop logs its id, the caller over HTTP, and the file.</p>
+</div>
+</div>
+<div class="sect2">
 <h3 id="_redaction"><a class="link" href="#_redaction">Redaction</a></h3>
 <div class="paragraph">
 <p>A harvest stores no values, and the server redacts what it serves on top of that:</p>
@@ -3585,7 +3623,16 @@ They are gone once the server stops.</p>
 </li>
 <li>
 <p>In the diff and file of a proposal, the text of an XML element whose name matches a pattern, such as <code>&lt;password&gt;</code>, is replaced by <code>[redacted]</code>.
-Proposals do serve the other settings of the pipelines and workflows they change, such as SQL; leave <strong>Propose tools</strong> off when an MCP client may not see those.</p>
+Proposals do serve the other settings of the pipelines and workflows they change, such as SQL; leave <strong>Propose tools</strong> off when an MCP client may not see those.
+A diff shows <code>[redacted, changed]</code> for a secret the proposal replaces by another one.
+It compares encoded passwords by what they decode to, so an unchanged password doesn&#8217;t show as changed with a password encoder that encodes it differently on each save, such as AES2.</p>
+</li>
+<li>
+<p>What the server shows in place of a secret is never written back over it.
+Edits that hold <code>[redacted]</code>, <code>[redacted, changed]</code> or other text that starts with <code>[redacted</code>, in any case, are refused before they are read.
+A proposal that would still put more of them in the file than it holds now, in encoded passwords too, is refused, and <code>apply_proposal</code> makes the same check.
+To change other settings of a transform or action that has a secret, use <code>configure_transform</code> or <code>configure_action</code> without the secret: they change only the properties they name.
+<code>replace_transform</code> and <code>replace_action</code> write every property.</p>
 </li>
 <li>
 <p>A search doesn&#8217;t return a node that only matched in redacted text.</p>

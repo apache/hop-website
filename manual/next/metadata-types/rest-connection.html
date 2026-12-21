@@ -3501,6 +3501,9 @@ If the provider returns no refresh token, Hop reports it rather than appearing t
 <p>A header with the same name set on the transform or action, or by an input row, wins. A default the transform only adds when nothing else set the header does not: a static <code>Accept</code> replaces the REST client&#8217;s default <code>Accept</code>, and a static <code>Content-Type</code> replaces HTTP POST&#8217;s default <code>text/xml</code> (a content type picked on the transform still wins). So does the header of the authentication type: a static <code>Authorization</code> header is not sent when the connection already authenticates. Like the credentials, the headers are only sent to the host of the base URL when one is set, so a request to another host, for example a URL taken from an input field, goes out without them.</p>
 </div>
 <div class="paragraph">
+<p>Hop 2.20 and older do not know these headers: they open such a connection without them, and saving the connection there removes them.</p>
+</div>
+<div class="paragraph">
 <p>The headers are sent by the REST client, HTTP client and HTTP POST transforms and by the HTTP action when they use the connection.</p>
 </div>
 </div>

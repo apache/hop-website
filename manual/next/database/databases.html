@@ -3664,6 +3664,9 @@ To use a generic connection you have to copy your jdbc driver to the <code>&lt;P
 <div class="paragraph">
 <p>All fields accept variables. The passwords and passphrases are stored encrypted in the connection metadata, like the other passwords of the connection.</p>
 </div>
+<div class="paragraph">
+<p>Hop 2.20 and older do not know jump hosts: they open such a connection without them, and saving the connection there removes them.</p>
+</div>
 </div>
 <div class="sect2">
 <h3 id="_ssh_tunnel_with_a_manual_jdbc_url"><a class="link" href="#_ssh_tunnel_with_a_manual_jdbc_url">SSH tunnel with a manual JDBC URL</a></h3>

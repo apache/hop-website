@@ -3219,6 +3219,10 @@ It lives in the metadata of a project and harvests that project: run <code>hop m
 <td class="tableblock halign-left valign-top"><p class="tableblock">Let MCP clients of <code>hop mcp serve</code> propose changes to the pipelines and workflows of the active project, and new ones. A proposal is validated and kept by the server with a diff; nothing is written to the project. Excluded files can&#8217;t be proposed. Off by default. Over HTTP, access tokens need the <code>hop.propose</code> scope for them. See <a href="../hop-tools/hop-mcp.html#_proposals" class="xref page">Proposals</a>.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Apply tools</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Let MCP clients of <code>hop mcp serve</code> apply or reject the proposals they made with the propose tools, which need to be on as well. Applying writes the file to the project as Hop GUI saves it, unless the file changed since the proposal was made. Every applied or rejected proposal is logged. Off by default. Over HTTP, access tokens need the <code>hop.apply</code> scope for them. See <a href="../hop-tools/hop-mcp.html#_applying_a_proposal" class="xref page">Applying a proposal</a>.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Proposal expiry (minutes)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">How long <code>hop mcp serve</code> keeps a proposal, 60 minutes by default. Proposals are kept in memory: they are gone once the server stops.</p></td>
 </tr>
