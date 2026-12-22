@@ -3165,7 +3165,7 @@
 </ul>
 </div>
 <div class="paragraph">
-<p>Editors, linters and AI assistants can use the schemas to check a file before Hop reads it, and <code>hop schema --validate</code> checks pipelines and workflows with the XML Schemas.
+<p>Editors, linters and AI assistants can use the schemas to check a file before Hop reads it. <code>hop schema --validate</code> checks pipelines and workflows with the XML Schemas, and also finds what the schemas can&#8217;t: what Hop leaves out when it saves a file, and connections that don&#8217;t exist.
 The schemas describe the Hop installation that writes them: a plugin installed from the <a href="hop-marketplace.html" class="xref page">marketplace</a> adds its own metadata types, transforms or actions, and a database connection lists the database types that are installed.</p>
 </div>
 </div>
@@ -3183,6 +3183,7 @@ hop schema -t rdbms                     <span class="hljs-comment"># print the s
 hop schema --list-xsd                   <span class="hljs-comment"># list the names of the XML Schemas</span>
 hop schema -X transform/TableInput      <span class="hljs-comment"># print the XML Schema of the Table input transform</span>
 hop schema --validate load.hpl main.hwf <span class="hljs-comment"># check pipelines and workflows</span>
+hop -j my-project schema --validate --json load.hpl <span class="hljs-comment"># check with the project&#x27;s connections, as JSON</span>
 hop schema -x                           <span class="hljs-comment"># print the extension points</span></code></pre>
 </div>
 </div>
@@ -3238,6 +3239,10 @@ hop schema -x                           <span class="hljs-comment"># print the e
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>--validate</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Check one or more pipeline or workflow files. See <a href="#Validate">Validate</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--json</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">With <code>--validate</code>: write the findings as JSON. See <a href="#Validate">Validate</a>.</p></td>
 </tr>
 </tbody>
 </table>
@@ -3388,19 +3393,39 @@ These checks compare names as they are written, while Hop ignores case when it l
 <h2 id="Validate"><a class="link" href="#Validate">Validate</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p><code>hop schema --validate</code> checks each file with <code>pipeline.xsd</code> or <code>workflow.xsd</code>, told apart by its root element, and then each transform or action with the schema of its plugin:</p>
+<p><code>hop schema --validate</code> checks each pipeline or workflow file in three steps:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Schema</strong>: the file with <code>pipeline.xsd</code> or <code>workflow.xsd</code>, told apart by its root element, and each transform or action with the schema of its plugin.</p>
+</li>
+<li>
+<p><strong>Round trip</strong>: Hop loads the file and writes it again, as it does when you open and save it in Hop GUI. Each element of the file that Hop doesn&#8217;t write back is reported, since saving the file in Hop would lose it. This finds what the schemas let through: a setting given twice (Hop reads one), a list item Hop drops, a setting of a plugin that writes its own XML, or a reference to a metadata object that doesn&#8217;t exist.</p>
+</li>
+<li>
+<p><strong>References</strong>: the database connections and other metadata objects the file names, looked up the way Hop&#8217;s own checks do. Nothing connects to a database.</p>
+</li>
+</ol>
 </div>
 <div class="listingblock">
 <div class="content">
 <div class="code-lang" data-pagefind-ignore>bash</div><pre class="highlightjs highlight is-highlighted"><code class="language-bash hljs" data-lang="bash">$ hop schema --validate rejected-rows.hpl main.hwf
 rejected-rows.hpl: error at line 53, column 16 <span class="hljs-keyword">in</span> transform <span class="hljs-string">&#x27;Generate rows&#x27;</span> (RowGenerator): cvc-complex-type.2.4.a: Invalid content was found starting with element <span class="hljs-string">&#x27;nulif&#x27;</span>. One of <span class="hljs-string">&#x27;{name, type, format, length, precision, currency, decimal, group, nullif, set_empty_string}&#x27;</span> is expected.
-main.hwf: error at line 241, column 11: cvc-identity-constraint.4.3: Key <span class="hljs-string">&#x27;hopTo&#x27;</span> with value <span class="hljs-string">&#x27;Nowhere&#x27;</span> not found <span class="hljs-keyword">for</span> identity constraint of element <span class="hljs-string">&#x27;workflow&#x27;</span>.
-2 files validated: 2 errors, 0 warnings</code></pre>
+rejected-rows.hpl: error at line 79 <span class="hljs-keyword">in</span> transform <span class="hljs-string">&#x27;Convert&#x27;</span> (SelectValues): &lt;<span class="hljs-built_in">type</span>&gt; is given more than once <span class="hljs-keyword">in</span> this transform (fields/meta/type): Hop reads one and leaves this one out when it saves the file
+main.hwf: error at line 267, column 11: cvc-identity-constraint.4.3: Key <span class="hljs-string">&#x27;hopTo&#x27;</span> with value <span class="hljs-string">&#x27;Nowhere&#x27;</span> not found <span class="hljs-keyword">for</span> identity constraint of element <span class="hljs-string">&#x27;workflow&#x27;</span>.
+2 files validated: 3 errors, 0 warnings</code></pre>
 </div>
 </div>
 <div class="paragraph">
 <p>Each line gives the file, the line and column, the transform or action, and what is wrong.
+A relative file name is relative to the folder you run <code>hop</code> from.
+A mistake the schema already reports, such as a misspelled setting, is not reported a second time by the round trip.
 <code>hop schema --validate</code> exits with 1 when a file has an error and with 0 otherwise.</p>
+</div>
+<div class="paragraph">
+<p>The connections and metadata objects a file names are looked up in the metadata <code>hop schema</code> runs with.
+Give the project with <code>hop -j &lt;project&gt; schema --validate &#8230;&#8203;</code> (or an environment with <code>-e</code>) to check them against that project.</p>
 </div>
 <div class="paragraph">
 <p>Some findings are warnings, not errors:</p>
@@ -3411,10 +3436,16 @@ main.hwf: error at line 241, column 11: cvc-identity-constraint.4.3: Key <span c
 <p>a transform or action whose plugin isn&#8217;t installed: its settings are not checked</p>
 </li>
 <li>
-<p>a schema error in a plugin that also reads the settings of older versions: Hop may still read the setting, and saving the file in Hop writes it in the current format</p>
+<p>a schema error, or a setting Hop leaves out, in a plugin that also reads the settings of older versions: Hop may still read the setting, and saving the file in Hop writes it in the current format</p>
+</li>
+<li>
+<p>an element whose name only differs in case from the one Hop writes, such as <code>&lt;xmlfilename&gt;</code> for <code>&lt;xmlFilename&gt;</code>: Hop ignores case and reads it, other tools may not, and saving the file in Hop writes it as Hop names it</p>
 </li>
 <li>
 <p>a hop or error handling that names a transform or action with a name that only differs in case, such as <code>WRITE</code> for <code>Write</code>: Hop finds it, other tools may not, and saving the file in Hop writes the name as it is</p>
+</li>
+<li>
+<p>a connection or metadata object that doesn&#8217;t exist, or a transform without the connection it needs: it may be defined where the file runs</p>
 </li>
 </ul>
 </div>
@@ -3422,6 +3453,42 @@ main.hwf: error at line 241, column 11: cvc-identity-constraint.4.3: Key <span c
 <p>A file Hop saved has no errors.
 Files written by older versions of Hop, by hand or by other tools may hold elements Hop no longer reads.
 Hop ignores them when it opens the file and leaves them out when it saves it: open the file in Hop and save it to remove them.</p>
+</div>
+<div class="sect2">
+<h3 id="_json"><a class="link" href="#_json">JSON</a></h3>
+<div class="paragraph">
+<p>With <code>--json</code>, <code>hop schema --validate</code> writes one JSON document instead, for tools and AI assistants that fix the files:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>json</div><pre class="highlightjs highlight is-highlighted"><code class="language-json hljs" data-lang="json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;files&quot;</span> <span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;file&quot;</span> <span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;rejected-rows.hpl&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;findings&quot;</span> <span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span> <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;severity&quot;</span> <span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;ERROR&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;check&quot;</span> <span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;SCHEMA&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;line&quot;</span> <span class="hljs-punctuation">:</span> <span class="hljs-number">53</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;column&quot;</span> <span class="hljs-punctuation">:</span> <span class="hljs-number">16</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;part&quot;</span> <span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;transform &#x27;Generate rows&#x27; (RowGenerator)&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;message&quot;</span> <span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;cvc-complex-type.2.4.a: Invalid content was found starting with element &#x27;nulif&#x27;. One of &#x27;{name, type, format, length, precision, currency, decimal, group, nullif, set_empty_string}&#x27; is expected.&quot;</span>
+    <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span> <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;severity&quot;</span> <span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;ERROR&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;check&quot;</span> <span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;ROUND_TRIP&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;line&quot;</span> <span class="hljs-punctuation">:</span> <span class="hljs-number">79</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;part&quot;</span> <span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;transform &#x27;Convert&#x27; (SelectValues)&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;message&quot;</span> <span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&lt;type&gt; is given more than once in this transform (fields/meta/type): Hop reads one and leaves this one out when it saves the file&quot;</span>
+    <span class="hljs-punctuation">}</span> <span class="hljs-punctuation">]</span>
+  <span class="hljs-punctuation">}</span> <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;errors&quot;</span> <span class="hljs-punctuation">:</span> <span class="hljs-number">2</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;warnings&quot;</span> <span class="hljs-punctuation">:</span> <span class="hljs-number">0</span>
+<span class="hljs-punctuation">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>severity</code> is <code>ERROR</code> or <code>WARNING</code>, and <code>check</code> is <code>SCHEMA</code>, <code>ROUND_TRIP</code> or <code>REFERENCES</code>.
+<code>line</code>, <code>column</code> and <code>part</code> are left out when they are not known.
+The exit code is the same as without <code>--json</code>.</p>
+</div>
 </div>
 </div>
 </div>
