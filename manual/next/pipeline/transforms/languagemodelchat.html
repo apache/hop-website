@@ -3262,11 +3262,19 @@
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Input field name</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The name of the field holding the input text/prompt</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The name of the field holding the input text/prompt. Not used when a prompt template is set.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Resolve placeholders in prompt</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Off by default. When enabled, <code>{{field:name}}</code> placeholders in the prompt text are replaced with the value of the row field <code>name</code> before the prompt is sent to the model. See <a href="#prompt-templates">Prompt templates</a>. Not applied to chat JSON input.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Off by default. When enabled, <code>{{field:name}}</code> placeholders in the prompt text are replaced with the value of the row field <code>name</code> before the prompt is sent to the model. See <a href="#prompt-templates">Prompt templates</a>. Not applied to chat JSON input. Not used when a prompt template is set: the template is author-written and always resolves.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Prompt template (optional)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When set, this template is the prompt for every row and the input field becomes optional. The text is author-written, so <code>{{field:name}}</code> placeholders and <code>${VAR}</code> variables resolve without the opt-in above. See <a href="#prompt-templates">Prompt templates</a>. Cannot be combined with chat JSON input.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">System prompt (optional)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Static text sent as a system message before the prompt of every row. <code>${VAR}</code> variables are resolved; <code>{{field:&#8230;&#8203;}}</code> placeholders are not.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Output field name prefix</p></td>
@@ -3721,7 +3729,13 @@ in its <code>output</code> field.</p></td>
 <p>A placeholder naming a field that is not in the row fails the row with an error that names the field; with error handling enabled the row is routed to the error hop instead. A prompt that resolves to an empty string is skipped, like a blank input prompt.</p>
 </div>
 <div class="paragraph">
-<p>Placeholder resolution is off by default because the input field holds row data (tickets, emails, documents, code), and evaluating row data as a template unless the pipeline author opted in would change existing pipelines. Hop variables such as <code>${VAR}</code> are not resolved in the prompt text. Chat JSON input is never templated: the raw JSON passes through untouched.</p>
+<p>Placeholder resolution in the input field is off by default because the input field holds row data (tickets, emails, documents, code), and evaluating row data as a template unless the pipeline author opted in would change existing pipelines. Hop variables such as <code>${VAR}</code> are not resolved in row data. Chat JSON input is never templated: the raw JSON passes through untouched.</p>
+</div>
+<div class="paragraph">
+<p>A dialog-level <strong>Prompt template</strong> is different: it is author-written text, so it always resolves. When set, it is the prompt for every row, resolved against that row&#8217;s fields, and the input field becomes optional. <code>${VAR}</code> variables resolve in the template text; inserted values, whether from variables or from fields, are never re-scanned. A template cannot be combined with chat JSON input. The field names it references are validated when the pipeline is verified, and an unknown name still fails the row at runtime.</p>
+</div>
+<div class="paragraph">
+<p>A <strong>System prompt</strong> is static author-written text sent as a system message before the prompt of every row, ahead of a chat JSON conversation too. <code>${VAR}</code> variables resolve in it; <code>{{field:&#8230;&#8203;}}</code> placeholders do not.</p>
 </div>
 </div>
 <div class="sect2">
