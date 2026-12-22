@@ -3277,6 +3277,18 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">Static text sent as a system message before the prompt of every row. <code>${VAR}</code> variables are resolved; <code>{{field:&#8230;&#8203;}}</code> placeholders are not.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum file size (bytes)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum size of a file read for a <code>{{file:&#8230;&#8203;}}</code> or <code>{{image:&#8230;&#8203;}}</code> reference in the prompt template. Larger files fail the row. Leave empty for the default of 10485760 (10 MiB). See <a href="#prompt-templates">Prompt templates</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">File encoding</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Character set used to decode the text of <code>{{file:&#8230;&#8203;}}</code> references, for example <code>UTF-8</code>. Leave empty for <code>UTF-8</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Cache file content</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Cache files read for <code>{{file:&#8230;&#8203;}}</code> and <code>{{image:&#8230;&#8203;}}</code> references by path and last-modified time, up to 100 entries, so repeated rows do not re-read the same file.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Output field name prefix</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A prefix applied to all output field names.</p></td>
 </tr>
@@ -3736,6 +3748,27 @@ in its <code>output</code> field.</p></td>
 </div>
 <div class="paragraph">
 <p>A <strong>System prompt</strong> is static author-written text sent as a system message before the prompt of every row, ahead of a chat JSON conversation too. <code>${VAR}</code> variables resolve in it; <code>{{field:&#8230;&#8203;}}</code> placeholders do not.</p>
+</div>
+<div class="sect3">
+<h4 id="_file_references"><a class="link" href="#_file_references">File references</a></h4>
+<div class="paragraph">
+<p>The author-written <strong>Prompt template</strong> can also contain <code>{{file:ref}}</code> and <code>{{image:ref}}</code> placeholders. <code>{{file:ref}}</code> reads the file through Hop VFS and appends its text to the prompt; <code>{{image:ref}}</code> attaches it as an image content part for vision models. The reference is either the name of a row field holding a VFS path or URL, or a literal VFS path in which <code>${VAR}</code> variables resolve. A reference naming a row field takes that field&#8217;s value as-is: row data is never evaluated for variables. A null or blank field value attaches nothing.</p>
+</div>
+<div class="paragraph">
+<p>Files are read inside the transform&#8217;s async worker, capped at <strong>Maximum file size (bytes)</strong> (larger files fail the row), decoded with <strong>File encoding</strong> for text, and optionally held in a bounded cache (<strong>Cache file content</strong>, keyed by path and last-modified time) so repeated rows do not re-read the same file. For images the MIME type comes from the VFS content info or the file extension (.png, .jpg, .gif, .webp, .bmp, .svg). File references resolve only in the author-written prompt template, never in row data or chat JSON.</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+File references can read any VFS scheme Hop supports — local files, FTP, cloud storage, and so on — the same risk class as the dynamic filename field of the <strong>Load File Input</strong> transform. Only pipeline authors you trust should write prompt templates, and templates must never be built from untrusted input.
+</td>
+</tr>
+</table>
+</div>
 </div>
 </div>
 <div class="sect2">

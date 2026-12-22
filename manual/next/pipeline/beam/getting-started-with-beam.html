@@ -3172,6 +3172,7 @@
 <li><a href="#_universal_transforms">Universal transforms</a></li>
 <li><a href="#_unsupported_transforms">Unsupported transforms</a></li>
 <li><a href="#_whole_stream_transforms">Transforms that need the whole stream</a></li>
+<li><a href="#_readers_fed_by_a_field">Readers fed by a field</a></li>
 <li><a href="#_all_others">All others</a></li>
 </ul>
 </li>
@@ -3673,7 +3674,61 @@ Because the rows are in no particular order, the row Identify last row flags, or
 </div>
 <div class="paragraph">
 <p>Keep in mind that the worker holds all these rows in memory.
+After a <a href="../transforms/beamwindow.html" class="xref page">Beam Window</a> transform, each window is a whole stream: the transform runs once for every window that has rows.
 These transforms are not available in a streaming (unbounded) pipeline: it has no end of input.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_readers_fed_by_a_field"><a class="link" href="#_readers_fed_by_a_field">Readers fed by a field</a></h3>
+<div class="paragraph">
+<p>Some readers take their source from an input field: a file name, a document, a folder, or a query per row.
+They write several rows per input row, or read every file name before they open the first file.
+The Beam engines run such a reader once per bundle of rows: it reads the rows of the bundle one by one, and at the end of the bundle it sees the end of its input and writes every row it still owes.
+The next bundle starts the reader again.
+Text File Input, Microsoft Excel input and Execute unit tests read all their input rows before they start: they get all the rows of a bundle at its end.
+A row a reader writes for an input row keeps the timestamp and window of that row; rows written at the end of a bundle get the timestamp and window of the last row of the bundle.
+This applies to these transforms when they get their source from a field:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="../transforms/getdatafromxml.html" class="xref page">Get Data From XML</a>, <a href="../transforms/xmlinputstream.html" class="xref page">XML Input Stream (StAX)</a></p>
+</li>
+<li>
+<p><a href="../transforms/jsoninput.html" class="xref page">JSON Input</a>, <a href="../transforms/jsonnormalizeinput.html" class="xref page">JSON Normalize Input</a>, <a href="../transforms/yamlinput.html" class="xref page">YAML Input</a></p>
+</li>
+<li>
+<p><a href="../transforms/textfileinput.html" class="xref page">Text File Input</a>, <a href="../transforms/excelinput.html" class="xref page">Microsoft Excel input</a> and <a href="../transforms/vcardinput.html" class="xref page">vCard Input</a> when they accept file names from a previous transform</p>
+</li>
+<li>
+<p><a href="../transforms/loadfileinput.html" class="xref page">Load file content in memory</a>, <a href="../transforms/propertyinput.html" class="xref page">Read data (key, value) from properties files</a>, <a href="../transforms/serialize-de-from-file.html" class="xref page">De-Serialized From File</a>, <a href="../transforms/apache-tika.html" class="xref page">Apache Tika</a></p>
+</li>
+<li>
+<p><a href="../transforms/getfilenames.html" class="xref page">Get filenames</a>, <a href="../transforms/getsubfolders.html" class="xref page">Get SubFolder names</a>, <a href="../transforms/getfilesrowcount.html" class="xref page">Get files Row Count</a></p>
+</li>
+<li>
+<p><a href="../transforms/ldapinput.html" class="xref page">LDAP Input</a> with a dynamic search base or filter, <a href="../transforms/emailinput.html" class="xref page">Email Messages Input</a> with a dynamic folder</p>
+</li>
+<li>
+<p><a href="../transforms/cassandra-input.html" class="xref page">Cassandra Input</a> and <a href="../transforms/mongodbinput.html" class="xref page">MongoDB Input</a> when they run a query for each input row</p>
+</li>
+<li>
+<p><a href="../transforms/exectests.html" class="xref page">Execute unit tests</a> with the test names in an input field</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>A reader that numbers its rows or has a row limit counts all its rows once, as on the Hop engine: the Beam engines then give it all the rows of its input at once, as the transforms above that need the whole stream.
+After a Beam Window transform it counts the rows of each window.
+A streaming (unbounded) input never ends, so there such a reader runs once per bundle and numbers and limits the rows of each bundle.</p>
+</div>
+<div class="paragraph">
+<p>The <code>BATCH</code> flag does not apply to these readers: they run once per bundle with or without it.
+Each run of a reader opens what it reads from again: a reader that connects to a server, such as LDAP Input, Email Messages Input, Cassandra Input or MongoDB Input, connects once per bundle.</p>
+</div>
+<div class="paragraph">
+<p>A transform that asks for its next row before it arrived, and takes that for the end of its input, would lose the rows that come later.
+The Beam engines stop the pipeline with an error instead.</p>
 </div>
 <div class="paragraph">
 <p>The <a href="../transforms/rowdenormaliser.html" class="xref page">Denormaliser</a> transform works technically correct on Apache Beam in release 1.1.0 and later.
