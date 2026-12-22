@@ -3953,8 +3953,52 @@ A check that is simply wrong is fixed in the transform rather than silenced from
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>STRUCT-005</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A workflow nothing in the project calls</p></td>
 </tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SCHEMA-001</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">What <code>hop schema --validate</code> finds in a pipeline or workflow file. See <a href="#schema-rule">Checking files against Hop&#8217;s XML Schemas</a></p></td>
+</tr>
 </tbody>
 </table>
+<div class="sect2">
+<h3 id="schema-rule"><a class="link" href="#schema-rule">Checking files against Hop&#8217;s XML Schemas</a></h3>
+<div class="paragraph">
+<p><code>SCHEMA-001</code> reports what <a href="../hop-tools/hop-schema.html#Validate" class="xref page"><code>hop schema --validate</code></a> finds in each pipeline and workflow file the linter reads:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>what Hop&#8217;s XML Schemas reject, such as a misspelt setting or a value that isn&#8217;t a number;</p>
+</li>
+<li>
+<p>what Hop doesn&#8217;t read or leaves out when it saves the file, such as a setting given twice.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Each finding is reported on its transform or action, so the canvas points at it, and the message starts with the line and column in the file.
+A finding the validator only warns about, such as a transform whose plugin isn&#8217;t installed, stays a warning.
+Missing connections and other metadata objects are left to <code>HOP-CHECK</code>, which reports them already.</p>
+</div>
+<div class="paragraph">
+<p>It reads the file as it is written, so it checks what <code>hop lint</code>, the project lint and the pre-commit check read, and not the unsaved changes in an editor: Hop writes those itself.
+In Hop GUI, an open file shows these findings until you change it, and saving the file checks it again.</p>
+</div>
+<div class="paragraph">
+<p>The rule ships disabled: many older files, the Hop samples among them, still hold settings Hop no longer reads, such as <code>&lt;pipeline_type&gt;</code>, because they were never saved again.
+Saving such a file in Hop GUI writes it without them.
+Switch it on for files that are written by hand, by a script or by an AI assistant:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>yaml</div><pre class="highlightjs highlight is-highlighted"><code class="language-yaml hljs" data-lang="yaml"><span class="hljs-attr">rules:</span>
+  <span class="hljs-attr">SCHEMA-001:</span>
+    <span class="hljs-attr">enabled:</span> <span class="hljs-literal">true</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Like the <code>SYSTEM</code> rules it is of <code>type: system</code>: a project can change its severity, switch it on or off, or suppress it for some files.</p>
+</div>
+</div>
 <div class="sect2">
 <h3 id="project-rules"><a class="link" href="#project-rules">Rules which need the whole project</a></h3>
 <div class="paragraph">

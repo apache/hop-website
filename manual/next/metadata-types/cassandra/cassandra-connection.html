@@ -3206,7 +3206,9 @@ Finally, please note that Cassandra Connections are serialized as JSON in the Ho
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Socket Timeout</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Set an optional connection timeout period, specified in milliseconds.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How long to wait, in milliseconds, to connect and for each query.
+When empty, the driver defaults apply: 5 seconds to connect and 2 seconds for each query.
+Raise it when a query or a schema change, such as Cassandra output creating a table, fails with <code>Query timed out after PT2S</code>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Keyspace</p></td>

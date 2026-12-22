@@ -3263,6 +3263,17 @@ The samples catalog holds <code>hop-samples</code>: the samples project as a pro
 <div class="code-lang" data-pagefind-ignore>bash</div><pre class="highlightjs highlight is-highlighted"><code class="language-bash hljs" data-lang="bash">hop template apply hop-samples --new-project my-samples --home /path/to/my-samples</code></pre>
 </div>
 </div>
+<div class="paragraph">
+<p>Plugins with samples that need a server, credentials or another setting of your own also offer their samples as an items template, one per plugin: <code>kafka-samples</code>, <code>splunk-samples</code>, <code>sftp-samples</code>, <code>ssh-samples</code>, <code>ftp-samples</code>, <code>ldap-samples</code>, <code>pgp-samples</code>, <code>pgp-files-samples</code>, <code>rest-samples</code>, <code>mail-samples</code>, <code>http-samples</code>, <code>telnet-samples</code>, <code>snmp-samples</code>, <code>nagios-samples</code>, <code>webservice-available-samples</code> and <code>xml-samples</code>.
+Each adds all the samples of its plugin to the folder <code>samples/&lt;area&gt;</code> of a project and asks for the values they use, such as the server, the user and the password.
+Values with a default go into the project; the others, and passwords, go into the environment:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>bash</div><pre class="highlightjs highlight is-highlighted"><code class="language-bash hljs" data-lang="bash">hop template apply kafka-samples --project my-project --environment my-project-dev \
+  --<span class="hljs-built_in">set</span> KAFKA_SERVER=localhost:9092</code></pre>
+</div>
+</div>
 </li>
 <li>
 <p>every catalog you add: a <code>catalog.yaml</code> file on a web server (<code>https://</code>), or in a local folder.</p>
@@ -3605,6 +3616,36 @@ The descriptor describes the samples folder, the parent of <code>.templates</cod
 <span class="hljs-attr">exclude:</span>
   <span class="hljs-bullet">-</span> <span class="hljs-string">transforms/splunk-input.hpl</span>
   <span class="hljs-bullet">-</span> <span class="hljs-string">metadata/splunk/</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>An items template of a plugin&#8217;s samples lists the files it adds, relative to the samples folder, and <code>install.folder</code> sets where they go in the project.
+The SFTP samples, for example, are in <code>plugins/tech/sftp/src/main/samples/.templates/sftp-samples.template.yaml</code>, shortened here:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>yaml</div><pre class="highlightjs highlight is-highlighted"><code class="language-yaml hljs" data-lang="yaml"><span class="hljs-attr">schemaVersion:</span> <span class="hljs-string">&quot;1.0&quot;</span>
+<span class="hljs-attr">kind:</span> <span class="hljs-string">hop-template</span>
+<span class="hljs-attr">id:</span> <span class="hljs-string">sftp-samples</span>
+<span class="hljs-attr">version:</span> <span class="hljs-string">&quot;1.0.0&quot;</span>
+<span class="hljs-attr">type:</span> <span class="hljs-string">items</span>
+<span class="hljs-attr">title:</span> <span class="hljs-string">SFTP</span> <span class="hljs-string">samples</span>
+<span class="hljs-attr">requires:</span>
+  <span class="hljs-attr">plugins:</span>
+    <span class="hljs-bullet">-</span> <span class="hljs-attr">artifactId:</span> <span class="hljs-string">hop-tech-sftp</span>
+<span class="hljs-attr">variables:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">SFTP_SERVER</span>
+    <span class="hljs-attr">description:</span> <span class="hljs-string">&quot;The SFTP server&quot;</span>
+    <span class="hljs-attr">example:</span> <span class="hljs-string">&quot;sftp.example.com&quot;</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">SFTP_PASSWORD</span>
+    <span class="hljs-attr">description:</span> <span class="hljs-string">&quot;The password of the SFTP user&quot;</span>
+    <span class="hljs-attr">secret:</span> <span class="hljs-literal">true</span>
+<span class="hljs-attr">install:</span>
+  <span class="hljs-attr">folder:</span> <span class="hljs-string">samples/sftp</span>
+<span class="hljs-attr">files:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-string">actions/requires-setup/sftp-put-get.hwf</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-string">transforms/sftp-put.hpl</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-string">metadata/sftp-connection/samples-sftp.json</span></code></pre>
 </div>
 </div>
 <div class="paragraph">

@@ -3264,6 +3264,16 @@
 </ul>
 </div></div></td>
 </tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Include parameters</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Output the parameters of the logged pipeline and the values it runs with, as a JSON object in field <code>pipelineParameters</code>. These are the parameters the pipeline declares and the ones its caller passes to it without declaring them.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Variables to include (regular expression)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Output the variables of the logged pipeline whose names match this regular expression, as a JSON object in field <code>pipelineVariables</code>. The whole name has to match: <code>PROJECT_.<strong></code> includes <code>PROJECT_HOME</code>, <code>.</strong></code> includes all variables. Leave it empty to leave out the field.</p>
+<p class="tableblock">The expression is resolved against the logged pipeline, so one logging pipeline can include different variables for each pipeline it logs: use a variable such as <code>${LOG_VARIABLES}</code> and set that variable in the pipeline, the project or the environment. For a pipeline that does not set the variable, the field is empty.</p>
+<p class="tableblock">Verify (check) the logging pipeline to find a pattern that is not a valid regular expression. A pattern that uses a variable only the logged pipeline sets can only be checked when that pipeline runs: an invalid one then makes the logging pipeline fail.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -3342,6 +3352,16 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">pipelineStatusDescription</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">String</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">status description for the logged pipeline (e.g. 'Finished')</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pipelineParameters</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">JSON</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">only with 'Include parameters': the parameters of the logged pipeline and their values, e.g. <code>{"DATE_FROM":"2026-01-01","REGION":"EU"}</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pipelineVariables</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">JSON</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">only with 'Variables to include': the variables of the logged pipeline whose names match, and their values</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top" colspan="3"><p class="tableblock"><strong>Transform Logging Fields</strong></p></td>
@@ -3423,6 +3443,52 @@
 </tr>
 </tbody>
 </table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_parameters_and_variables"><a class="link" href="#_parameters_and_variables">Parameters and variables</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The logging pipeline runs with the variables of the pipeline it logs, each time it runs.
+A <a href="getvariable.html" class="xref page">Get variables</a> transform after the Pipeline logging transform therefore returns the values of the logged pipeline at the moment of logging. It sees:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>the parameters of the logged pipeline, with the values it runs with;</p>
+</li>
+<li>
+<p>the variables it gets from the workflow or pipeline that runs it, also the values passed in without a parameter of that name in the pipeline;</p>
+</li>
+<li>
+<p>in the <code>end</code> phase, also the values set while the pipeline ran, for example with a Set variables transform.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Use Get variables when you know the names of the variables you want, for example <code>${PRM_DATE}</code>.
+A variable that the logged pipeline doesn&#8217;t have comes out as its name, such as <code>${PRM_DATE}</code>, and not as an empty value.</p>
+</div>
+<div class="paragraph">
+<p>Use 'Include parameters' and 'Variables to include' when you don&#8217;t know the names in advance, or want all of them: the values come out as one JSON object per field, sorted by name.</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Values are output as they are: passwords, tokens and other secrets in parameters or variables are not masked. Include only the variables you need, and keep the log where its readers may see these values.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Text File Output does not put JSON fields between enclosures. When you write these fields to a CSV file, use a separator that does not appear in the values.</p>
+</div>
 </div>
 </div>
 <div class="sect1">

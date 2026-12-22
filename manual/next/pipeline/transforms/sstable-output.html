@@ -3295,6 +3295,24 @@
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>transforms/cassandra-sstable-output.hpl</code>, which writes one row, <code>id</code> 1 and <code>name</code> alice, as SSTables for the table <code>customers</code> of the keyspace <code>hop</code>.
+It reads the partitioner from <code>files/cassandra.yaml</code> and writes to <code>${java.io.tmpdir}/hop-samples/sstable/hop/customers</code>. Every run adds a new set of files to that folder.
+To load them, create the table in your cluster first, with the types the transform writes:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>sql</div><pre class="highlightjs highlight is-highlighted"><code class="language-sql hljs" data-lang="sql"><span class="hljs-keyword">CREATE TABLE</span> hop.customers (id <span class="hljs-type">bigint</span> <span class="hljs-keyword">PRIMARY KEY</span>, name <span class="hljs-type">varchar</span>);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Then run <code>sstableloader -d &lt;cassandra-host&gt;</code> on the folder.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/cassandra-output.html"><span>Previous</span><strong>Cassandra Output</strong></a>

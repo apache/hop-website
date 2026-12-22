@@ -3183,7 +3183,7 @@ hop schema -t rdbms                     <span class="hljs-comment"># print the s
 hop schema --list-xsd                   <span class="hljs-comment"># list the names of the XML Schemas</span>
 hop schema -X transform/TableInput      <span class="hljs-comment"># print the XML Schema of the Table input transform</span>
 hop schema --validate load.hpl main.hwf <span class="hljs-comment"># check pipelines and workflows</span>
-hop -j my-project schema --validate --json load.hpl <span class="hljs-comment"># check with the project&#x27;s connections, as JSON</span>
+hop -j my-project schema --json --validate load.hpl <span class="hljs-comment"># check with the project&#x27;s connections, as JSON</span>
 hop schema -x                           <span class="hljs-comment"># print the extension points</span></code></pre>
 </div>
 </div>
@@ -3453,6 +3453,9 @@ Give the project with <code>hop -j &lt;project&gt; schema --validate &#8230;&#82
 <p>A file Hop saved has no errors.
 Files written by older versions of Hop, by hand or by other tools may hold elements Hop no longer reads.
 Hop ignores them when it opens the file and leaves them out when it saves it: open the file in Hop and save it to remove them.</p>
+</div>
+<div class="paragraph">
+<p>To get the schema and round trip findings from <code>hop lint</code>, and in the Problems tab and on the canvas of Hop GUI, switch on the lint rule <a href="../linting/lint-rules.html#schema-rule" class="xref page"><code>SCHEMA-001</code></a>.</p>
 </div>
 <div class="sect2">
 <h3 id="_json"><a class="link" href="#_json">JSON</a></h3>
