@@ -3191,8 +3191,10 @@ See <a href="hop-gui-git.html" class="xref page">Working with git</a> for the ot
 <div class="paragraph">
 <p>Add, Unstage, Restore, Delete and Add to .gitignore act on the files whose checkbox is ticked, not on the highlighted row.
 Show text diff and Show visual diff follow the first highlighted file instead.
-Staged and unstaged files are ticked for you, so a commit takes your work in progress along: untick a file (or unstage it) to leave it out.
-Untracked files are listed but never ticked: committing a file for the first time is something you decide, tick it yourself to include it.</p>
+Staged and unstaged files are ticked for you, so a commit takes your work in progress along: untick a file to leave it out.
+The ticks you set are kept when the list is refreshed, also for a file that moves to another group with 'Add' or 'Unstage'. The files left out of a commit stay unticked afterwards.
+Untracked files are listed unticked: committing a file for the first time is something you decide, tick it yourself to include it.
+A new file you unstage keeps its tick under 'Untracked'; a new file you restore comes back unticked.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -3225,7 +3227,7 @@ Untracked files are listed but never ticked: committing a file for the first tim
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../_images/icons/git-unstage.svg" alt="git unstage" width="24px"></span></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Unstage</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Take the checked files out of the next commit. They move back to 'Unstaged' (or to 'Untracked' if they were never committed before), your changes are kept.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Take the checked files out of git&#8217;s index. They move back to 'Unstaged' (or to 'Untracked' if they were never committed before), your changes are kept. They stay checked: untick them to leave them out of the next commit.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">CTRL+ALT+U</p></td>
 </tr>
 <tr>
@@ -3250,7 +3252,7 @@ Untracked files are listed but never ticked: committing a file for the first tim
 </td>
 <td class="content">
 Unstage and Restore do very different things.
-Unstage only takes a file out of the next commit and keeps your work.
+Unstage only takes a file out of git&#8217;s index and keeps your work.
 Restore throws away the changes to a file, both the staged ones and those you didn&#8217;t stage yet.
 A staged new file is only unstaged unless you check 'Delete local copies of added files'.
 That is why Restore asks for confirmation and Unstage does not: nothing is lost by unstaging, you can stage the file again with 'Add'.
