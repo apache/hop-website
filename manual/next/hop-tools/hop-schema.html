@@ -3244,6 +3244,14 @@ hop schema -x                           <span class="hljs-comment"># print the e
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>--json</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">With <code>--validate</code>: write the findings as JSON. See <a href="#Validate">Validate</a>.</p></td>
 </tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>-j</code>, <code>--project</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">With <code>--validate</code>: look up connections and metadata objects in this project. <code>hop -j &lt;project&gt; schema</code> works too.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>-e</code>, <code>--environment</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">With <code>--validate</code>: enable this environment and its project.</p></td>
+</tr>
 </tbody>
 </table>
 <div class="paragraph">
@@ -3425,7 +3433,7 @@ A mistake the schema already reports, such as a misspelled setting, is not repor
 </div>
 <div class="paragraph">
 <p>The connections and metadata objects a file names are looked up in the metadata <code>hop schema</code> runs with.
-Give the project with <code>hop -j &lt;project&gt; schema --validate &#8230;&#8203;</code> (or an environment with <code>-e</code>) to check them against that project.</p>
+Give the project with <code>hop schema -j &lt;project&gt; --validate &#8230;&#8203;</code> (or an environment with <code>-e</code>) to check them against that project.</p>
 </div>
 <div class="paragraph">
 <p>Some findings are warnings, not errors:</p>
