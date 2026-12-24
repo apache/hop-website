@@ -2233,6 +2233,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../manual/next/database/databases/iotdb.html">Apache IoTDB</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../manual/next/database/databases/kingbasees.html">Kingbase ES</a>
     
   </li>
@@ -3264,8 +3268,9 @@ The samples catalog holds <code>hop-samples</code>: the samples project as a pro
 </div>
 </div>
 <div class="paragraph">
-<p>Plugins with samples that need a server, credentials or another setting of your own also offer their samples as an items template, one per plugin: <code>kafka-samples</code>, <code>splunk-samples</code>, <code>sftp-samples</code>, <code>ssh-samples</code>, <code>ftp-samples</code>, <code>ldap-samples</code>, <code>pgp-samples</code>, <code>pgp-files-samples</code>, <code>rest-samples</code>, <code>mail-samples</code>, <code>http-samples</code>, <code>telnet-samples</code>, <code>snmp-samples</code>, <code>nagios-samples</code>, <code>webservice-available-samples</code> and <code>xml-samples</code>.
+<p>Plugins with samples that need a server, credentials or another setting of your own also offer their samples as an items template, one per plugin: <code>kafka-samples</code>, <code>splunk-samples</code>, <code>sftp-samples</code>, <code>ssh-samples</code>, <code>ftp-samples</code>, <code>ldap-samples</code>, <code>pgp-samples</code>, <code>pgp-files-samples</code>, <code>rest-samples</code>, <code>mail-samples</code>, <code>http-samples</code>, <code>telnet-samples</code>, <code>snmp-samples</code>, <code>nagios-samples</code>, <code>webservice-available-samples</code>, <code>xml-samples</code>, <code>cratedb-samples</code>, <code>oracle-samples</code>, <code>snowflake-samples</code>, <code>teradata-samples</code>, <code>as400-samples</code>, <code>mssql-samples</code>, <code>mysql-samples</code> and <code>aws-samples</code>.
 Each adds all the samples of its plugin to the folder <code>samples/&lt;area&gt;</code> of a project and asks for the values they use, such as the server, the user and the password.
+The database samples do not bring a database connection: create the connection that the template&#8217;s description names, such as <code>oracle</code> for <code>oracle-samples</code>, in the project before you run them.
 Values with a default go into the project; the others, and passwords, go into the environment:</p>
 </div>
 <div class="listingblock">

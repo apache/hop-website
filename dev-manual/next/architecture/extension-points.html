@@ -1174,6 +1174,10 @@ In between, <code>HopImportTargetMetadataReady</code> fires once the metadata of
 <td class="tableblock halign-left valign-top"><p class="tableblock">Search collects the places it searches.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>HopGuiFindReferences</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The file explorer collects references to a pipeline or workflow file. The payload is a <code>HopGuiFindReferencesExtension</code> with the file path, the variables to resolve it, and the mutable list of `ISearchResult`s plugins can add to.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>HopGuiGetControlSpaceSortOrderPrefix</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The variable list (<code>CTRL-SPACE</code>) is sorted.</p></td>
 </tr>

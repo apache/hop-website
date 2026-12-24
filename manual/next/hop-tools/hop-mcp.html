@@ -2233,6 +2233,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../manual/next/database/databases/iotdb.html">Apache IoTDB</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../manual/next/database/databases/kingbasees.html">Kingbase ES</a>
     
   </li>
@@ -3523,6 +3527,38 @@ The read tools and <code>get_proposal</code>, <code>list_proposals</code>, <code
 </div>
 </div>
 <div class="sect2">
+<h3 id="_tools_of_other_plugins"><a class="link" href="#_tools_of_other_plugins">Tools of other plugins</a></h3>
+<div class="paragraph">
+<p>A plugin can add tools of the <strong>Read tools</strong> or <strong>Propose tools</strong> scope: agent tools, see the plugin type <code>AgentToolPluginType</code> in the development manual.
+<code>get_metadata_schema</code> and <code>propose_metadata_object</code> are agent tools of the MCP plugin itself.
+The server lists them with the tools of their scope, and keeps its rules for them:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A tool is offered only in its scope, and only with a project when it needs one.</p>
+</li>
+<li>
+<p>Every result and error is redacted, see <a href="#_redaction">Redaction</a>: a text under a key that matches a pattern unless it only refers to variables, the text of an XML element whose name matches one, and passwords encoded by Hop.
+It is marked as project data unless the tool returns Hop&#8217;s own text, see <a href="#_text_of_the_project_is_data">Text of the project is data</a>.</p>
+</li>
+<li>
+<p>A tool reads only the files of the project that the other tools may, and gets the variables without those whose names match a pattern.</p>
+</li>
+<li>
+<p>A tool of the <strong>Propose tools</strong> scope only proposes: its change is checked as the server&#8217;s own are, on its path, <strong>Excluded files</strong> and <code>[redacted]</code>, and kept for the caller who made it.
+The plugin writes it only when that caller applies it with <code>apply_proposal</code>.</p>
+</li>
+<li>
+<p>Each tool is called one call at a time.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>A tool that takes the name of one of the server&#8217;s own tools is left out, and Hop logs an error.</p>
+</div>
+</div>
+<div class="sect2">
 <h3 id="_changes_since_the_harvest"><a class="link" href="#_changes_since_the_harvest">Changes since the harvest</a></h3>
 <div class="paragraph">
 <p>The read tools answer from the knowledge store, which holds the project as the last harvest found it.
@@ -3963,6 +3999,10 @@ Leave <strong>Apply tools</strong> off for an agent that works on a project othe
 </li>
 <li>
 <p>Over HTTP each caller only sees and applies its own proposals.</p>
+</li>
+<li>
+<p>The tools of other plugins run in Hop, with the rights of Hop, as every plugin does: the server limits what they return and propose, not what their code does.
+Install only plugins you trust.</p>
 </li>
 </ul>
 </div>

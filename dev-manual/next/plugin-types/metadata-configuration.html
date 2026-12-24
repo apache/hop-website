@@ -872,6 +872,67 @@ The harvest compares <code>getSourceHashes(prefix)</code> with the content hash 
 </div>
 </div>
 <div class="sect1">
+<h2 id="_agent_tool"><a class="link" href="#_agent_tool">Agent tool</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>An agent tool is a tool that an agent, such as an MCP client of <code>hop mcp serve</code>, can call.
+<code>hop mcp serve</code> serves the tools of this type alongside its own, so a plugin can offer a tool without depending on the MCP plugin.
+The API is experimental.</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">Annotation</dt>
+<dd>
+<p><code>@AgentTool</code>; its <code>id</code> is the name the agent calls the tool by: letters, digits, underscores and hyphens, at most 64</p>
+</dd>
+<dt class="hdlist1">Implement</dt>
+<dd>
+<p><code>IAgentTool</code></p>
+</dd>
+<dt class="hdlist1">Plugin type</dt>
+<dd>
+<p><code>AgentToolPluginType</code>, id <code>AGENT_TOOLS</code></p>
+</dd>
+<dt class="hdlist1">Examples</dt>
+<dd>
+<p><code>plugins/misc/mcp</code> (<code>get_metadata_schema</code>, <code>propose_metadata_object</code>)</p>
+</dd>
+</dl>
+</div>
+<div class="paragraph">
+<p>A tool gives the agent its description, the JSON Schema of its arguments as text, and its scope:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>READ</code>: it reads the project or the Hop installation and keeps nothing, such as a check of a file.</p>
+</li>
+<li>
+<p><code>PROPOSE</code>: it works out a change and hands it to <code>IAgentToolContext.propose(&#8230;&#8203;)</code>, which keeps it as a proposal of the caller. The change is written only when the caller applies the proposal: the host then calls the tool&#8217;s <code>apply(&#8230;&#8203;)</code>, which is the only place the tool writes.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><code>call(arguments, context)</code> returns what the host serializes as JSON: maps, lists, texts, numbers and booleans.
+An <code>IllegalArgumentException</code> or a <code>HopException</code> reaches the agent as a tool error with its message.
+The context gives the active project, its variables without the values of the variables the host keeps secret, the metadata, the caller, a log channel, the project files the tool may read (<code>getProjectFile(&#8230;&#8203;)</code> refuses a path that leaves the project home, names a hidden file or is excluded) and the caller&#8217;s own proposals.</p>
+</div>
+<div class="paragraph">
+<p>The host decides which tools a caller gets by scope, and redacts every result before the agent sees it.
+A tool is offered only when a project is active, unless <code>needsProject()</code> returns false.
+A result holds text from the project unless <code>returnsProjectData()</code> returns false, as for a schema: the host marks such text as data, so that an agent doesn&#8217;t follow instructions written in a file.
+The host makes one instance of each tool and calls it one call at a time.
+<code>AgentTools.load(registry, log)</code> gives the tools that can be served, and logs why it leaves one out.</p>
+</div>
+<div class="paragraph">
+<p><code>hop mcp serve</code> lists the tools of a scope after its own tools of that scope, by name, and leaves out a tool that takes the name of one of its own.
+It redacts every result as it redacts its own: a text under a key that matches the redact patterns, unless it only refers to variables, the text of XML elements whose names match one, and passwords Hop encoded.
+It checks a proposed change as it checks its own: the path is relative to the project home, names no hidden file and isn&#8217;t excluded, and the content doesn&#8217;t put in more <code>[redacted]</code> than the file holds now.
+When the caller applies the proposal, it repeats that last check before it calls <code>apply(&#8230;&#8203;)</code>, with a context of the same caller.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
 <h2 id="_configuration_options"><a class="link" href="#_configuration_options">Configuration options</a></h2>
 <div class="sectionbody">
 <div class="paragraph">

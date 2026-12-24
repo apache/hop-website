@@ -2233,6 +2233,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/database/databases/iotdb.html">Apache IoTDB</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/database/databases/kingbasees.html">Kingbase ES</a>
     
   </li>
@@ -3669,7 +3673,27 @@ They hold rows back until the input ends, or they count or sample the whole stre
 </ul>
 </div>
 <div class="paragraph">
+<p>So do transforms that only write their result when their input ends, that write all rows into one file, or that must run in one place to stay unique:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="../transforms/rulesaccumulator.html" class="xref page">Rules accumulator</a>, <a href="../transforms/closure.html" class="xref page">Closure generator</a>, <a href="../transforms/metastructure.html" class="xref page">Output transform metadata structure</a>, <a href="../transforms/ddl.html" class="xref page">DDL</a> and <a href="../transforms/surefirereport.html" class="xref page">Surefire report output</a></p>
+</li>
+<li>
+<p><a href="../transforms/neo4j-import.html" class="xref page">Neo4j import</a>, <a href="../transforms/generate-graph-csvs.html" class="xref page">Generate graph CSVs</a> and <a href="../transforms/google-sheets-output.html" class="xref page">Google Sheets output</a></p>
+</li>
+<li>
+<p><a href="../transforms/data-stream-output.html" class="xref page">Data stream output</a>, <a href="../transforms/propertyoutput.html" class="xref page">Properties output</a>, Cube output, <a href="../transforms/datasetoutput.html" class="xref page">Data set output</a> and <a href="../transforms/xmloutputadvanced.html" class="xref page">Advanced XML output</a></p>
+</li>
+<li>
+<p><a href="../transforms/snowflakeid.html" class="xref page">Snowflake id</a></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
 <p>The Beam engines give such a transform all the rows of its input at once, on one worker, so it sees the end of its input once, as on the Hop engine.
+When its input ends the transform is disposed right away, so that it closes its files and commits.
 Because the rows are in no particular order, the row Identify last row flags, or the rows Sample Rows picks, can differ from the Hop engine: their number does not.</p>
 </div>
 <div class="paragraph">
@@ -3779,6 +3803,17 @@ This is fully supported as well and handled by the Beam API which handles <a hre
 <td class="tableblock halign-left valign-top"><p class="tableblock">A transform that sends its rows with errors to an error hop does so on Beam too: the error rows leave the transform on an additional output of their own, with the layout of an error row (the fields the transform passed plus the error fields).
 Every worker counts its own errors, so <strong>Max nr errors allowed</strong> and the percentages apply per worker and bundle, as they apply per copy on the local engine.
 The transforms that Beam runs natively (the Beam specific transforms, Memory Group By, Merge Join &#8230;&#8203;) have no error rows: a pipeline that gives one of them an error hop is refused.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Row layouts</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">On Beam a transform reads its rows with the fields the transform before it declares, by position, not with the fields each row was written with.
+A transform that writes its fields in another order, or with extra fields, has its rows put into the declared layout by field name.
+A transform that writes rows without a field it declares fails, and the error names the declared and the written fields.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Several inputs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A transform that gets rows from several transforms reads them all with the fields of its first input.
+Rows from an input with other fields are put into that layout by field name: a field that input lacks is null.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Non-Beam input transforms</p></td>

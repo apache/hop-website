@@ -2233,6 +2233,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/database/databases/iotdb.html">Apache IoTDB</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/database/databases/kingbasees.html">Kingbase ES</a>
     
   </li>
@@ -3277,16 +3281,24 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">Static text sent as a system message before the prompt of every row. <code>${VAR}</code> variables are resolved; <code>{{field:&#8230;&#8203;}}</code> placeholders are not.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">File field (optional)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Row field holding the VFS path or URL of a file to send after the prompt, one file per row. A row with an empty field sends the prompt alone. See <a href="#file-field">File field</a>. Cannot be combined with chat JSON input.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Send the file as</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How the file of the file field is sent: <strong>Auto (by file type)</strong>, <strong>Text</strong>, <strong>Image</strong> or <strong>PDF document</strong>. <strong>Auto</strong> sends images as images, PDF files as PDF documents and any other file as text. See <a href="#file-field">File field</a>.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Maximum file size (bytes)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum size of a file read for a <code>{{file:&#8230;&#8203;}}</code> or <code>{{image:&#8230;&#8203;}}</code> reference in the prompt template. Larger files fail the row. Leave empty for the default of 10485760 (10 MiB). See <a href="#prompt-templates">Prompt templates</a>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum size of a file read for a <code>{{file:&#8230;&#8203;}}</code> or <code>{{image:&#8230;&#8203;}}</code> reference in the prompt template or for the file field. Larger files fail the row. Leave empty for the default of 10485760 (10 MiB). See <a href="#prompt-templates">Prompt templates</a>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">File encoding</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Character set used to decode the text of <code>{{file:&#8230;&#8203;}}</code> references, for example <code>UTF-8</code>. Leave empty for <code>UTF-8</code>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Character set used to decode the text of <code>{{file:&#8230;&#8203;}}</code> references and of a file field file sent as text, for example <code>UTF-8</code>. Leave empty for <code>UTF-8</code>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Cache file content</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Cache files read for <code>{{file:&#8230;&#8203;}}</code> and <code>{{image:&#8230;&#8203;}}</code> references by path and last-modified time, up to 100 entries, so repeated rows do not re-read the same file.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Cache files read for <code>{{file:&#8230;&#8203;}}</code> and <code>{{image:&#8230;&#8203;}}</code> references and for the file field by path and last-modified time, up to 100 entries, so repeated rows do not re-read the same file.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Output field name prefix</p></td>
@@ -3757,6 +3769,87 @@ in its <code>output</code> field.</p></td>
 <div class="paragraph">
 <p>Files are read inside the transform&#8217;s async worker, capped at <strong>Maximum file size (bytes)</strong> (larger files fail the row), decoded with <strong>File encoding</strong> for text, and optionally held in a bounded cache (<strong>Cache file content</strong>, keyed by path and last-modified time) so repeated rows do not re-read the same file. For images the MIME type comes from the VFS content info or the file extension (.png, .jpg, .gif, .webp, .bmp, .svg). File references resolve only in the author-written prompt template, never in row data or chat JSON.</p>
 </div>
+</div>
+<div class="sect3">
+<h4 id="file-field"><a class="link" href="#file-field">File field</a></h4>
+<div class="paragraph">
+<p>Set <strong>File field</strong> to send one file per row without writing a file reference: the field holds the VFS path or URL of the file, and the file goes after the prompt in the same user message. The prompt is the input field or the prompt template, as without a file field, and <code>{{file:&#8230;&#8203;}}</code> and <code>{{image:&#8230;&#8203;}}</code> references in the template come before it. A row whose file field is empty sends the prompt alone, and a row whose prompt is blank is skipped, as without a file field. A file that is missing or too large fails the row.</p>
+</div>
+<div class="paragraph">
+<p><strong>Send the file as</strong> says how the file is sent:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Auto (by file type)</strong>: an image as an image, a PDF file as a PDF document, any other file as text. The type comes from the VFS content info or the file extension.</p>
+</li>
+<li>
+<p><strong>Text</strong>: the file&#8217;s text, decoded with <strong>File encoding</strong>, whatever the file is.</p>
+</li>
+<li>
+<p><strong>Image</strong>: an image for models that read images. A file that is no image fails the row.</p>
+</li>
+<li>
+<p><strong>PDF document</strong>: a PDF document for models that read PDF files.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The file settings above (maximum size, encoding, cache) apply to the file field as well. The file field cannot be combined with chat JSON input.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_images_and_pdf_files_by_model_api"><a class="link" href="#_images_and_pdf_files_by_model_api">Images and PDF files by model API</a></h4>
+<div class="paragraph">
+<p>Which models read images or PDF files depends on the model, not only on its API. When a model cannot read what it gets, the row gets the provider&#8217;s error in the output field and the finish reason <code>ERROR</code>. The model APIs take:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Model API</th>
+<th class="tableblock halign-left valign-top">Images</th>
+<th class="tableblock halign-left valign-top">PDF files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">OpenAI</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Anthropic</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mistral</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ollama</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Hugging Face</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Hugging Face models get text only: a row with an image or a PDF file fails with an error in the output instead of being sent without it. <strong>Verify</strong> (the <code>check</code> of the transform) warns when the chosen model API cannot take what the transform may send it.</p>
+</div>
+<div class="paragraph">
+<p>For a model that reads no PDF files, extract the text first, for example with the <a href="apache-tika.html" class="xref page">Apache Tika</a> transform (a marketplace plugin), and put the extracted text in the prompt with a <code>{{field:&#8230;&#8203;}}</code> placeholder.</p>
+</div>
 <div class="admonitionblock warning">
 <table>
 <tr>
@@ -3764,7 +3857,7 @@ in its <code>output</code> field.</p></td>
 <i class="fa icon-warning" title="Warning"></i>
 </td>
 <td class="content">
-File references can read any VFS scheme Hop supports — local files, FTP, cloud storage, and so on — the same risk class as the dynamic filename field of the <strong>Load File Input</strong> transform. Only pipeline authors you trust should write prompt templates, and templates must never be built from untrusted input.
+File references and the file field can read any VFS scheme Hop supports — local files, FTP, cloud storage, and so on — the same risk class as the dynamic filename field of the <strong>Load File Input</strong> transform. A file field, or a reference naming a row field, reads whatever path the row holds: make sure those paths come from a source you trust. Only pipeline authors you trust should write prompt templates, and templates must never be built from untrusted input.
 </td>
 </tr>
 </table>
