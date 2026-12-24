@@ -3794,6 +3794,15 @@ This is handled by <a href="https://beam.apache.org/documentation/patterns/side-
 <td class="tableblock halign-left valign-top"><p class="tableblock">Transforms that write, such as <code>Table Output</code> or <code>Text File Output</code>, complete their batch at the end of every bundle of rows: they commit and flush there, not after every row.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Writing files</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Text File Output</code>, <code>SQL File Output</code>, <code>XML Output</code>, <code>Enhanced JSON Output</code>, <code>Token Replacement</code> and <code>vCard Output</code> write a file of their own for every worker and every bundle.
+The file name gets the worker&#8217;s log channel id and the bundle number before the extension, for example <code>out_&lt;log channel id&gt;_&lt;bundle nr&gt;.xml</code>.
+The file is opened with the first row of a bundle and closed when the bundle ends, so a bundle without rows writes no file.
+Every file is complete on its own: the XML root element, the JSON array and the JSON block are opened and closed in each of them.
+<code>SQL File Output</code> writes its <code>CREATE TABLE</code> and <code>TRUNCATE</code> statements only in the first file of every worker.
+A file name that comes from a field is used as it is: when several workers write rows to the same name, they overwrite each other&#8217;s file.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Target transforms</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Sometimes you want to target specific transforms like in <code>Switch Case</code> or <code>Filter Rows</code>.
 This is fully supported as well and handled by the Beam API which handles <a href="https://beam.apache.org/documentation/programming-guide/#additional-outputs" rel="noopener" target="_blank">additional outputs</a>.</p></td>
