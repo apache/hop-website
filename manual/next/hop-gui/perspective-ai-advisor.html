@@ -330,6 +330,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../manual/next/pipeline/choosing-an-engine.html">Choosing an Execution Engine</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../manual/next/pipeline/errorhandling.html">Error Handling</a>
     
   </li>
@@ -418,9 +422,18 @@
     </button>
     <a href="../../../manual/next/pipeline/pipeline-run-configurations/pipeline-run-configurations.html">Pipeline Run Configurations</a>
     <ul class="doc-nav__list">
-  <li class="doc-nav__item">
+  <li class="doc-nav__item is-parent">
+    <button type="button" class="doc-nav__expand" aria-expanded="false" aria-label="Toggle Beam Google DataFlow section">
+      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
     <a href="../../../manual/next/pipeline/pipeline-run-configurations/beam-dataflow-pipeline-engine.html">Beam Google DataFlow</a>
+    <ul class="doc-nav__list">
+  <li class="doc-nav__item">
+    <a href="../../../manual/next/pipeline/beam/dataflowPipeline/google-dataflow-pipeline.html">Dataflow Pipeline Template</a>
     
+  </li>
+</ul>
+
   </li>
   <li class="doc-nav__item">
     <a href="../../../manual/next/pipeline/pipeline-run-configurations/beam-direct-pipeline-engine.html">Beam Direct</a>
@@ -3015,6 +3028,10 @@
     <a href="../../../manual/next/how-to-guides/avoiding-deadlocks.html">Avoiding deadlocks</a>
     
   </li>
+  <li class="doc-nav__item">
+    <a href="../../../manual/next/how-to-guides/hop-mcp-server.html">Use Hop with an AI assistant through MCP</a>
+    
+  </li>
 </ul>
 
   </li>
@@ -3369,13 +3386,14 @@ Turn on only what the current question needs, then collapse the panel.</p>
 </div>
 <div class="paragraph">
 <p>Hover a checkbox for a short reminder of cost and risk.
-The collapsed <strong>Sharing</strong> line lists what you chose first and sums up the items that always go along as <strong>the basics</strong>; hover it for the full list with a short explanation of each. <strong>Show what is sent…</strong> shows the exact text.</p>
+The collapsed <strong>Sharing</strong> line lists what you chose first and sums up the items that always go along as <strong>the basics</strong>; hover it for the full list with a short explanation of each. <strong>Show what is sent…</strong> shows the text itself, and names what is only read when the question is sent: the <a href="#data-catalog-context">data catalog</a> and the <a href="#mcp-tools">MCP servers</a>.</p>
 </div>
 <div class="paragraph">
 <p>Before a question is sent, the assistant estimates its size: the instructions, the checked context, the conversation history and room for the answer.
 When that clearly exceeds the <strong>Context size</strong> of the <a href="../metadata-types/ai-provider.html" class="xref page">AI Provider</a>, the question is not sent and the transcript explains what to uncheck.
 This matters most for local Ollama models, which would otherwise drop the start of the prompt without a word.
-For a hosted provider without a <strong>Context size</strong>, the question is checked against 200000 tokens for Anthropic and 128000 for the others.</p>
+For a hosted provider without a <strong>Context size</strong>, the question is checked against 200000 tokens for Anthropic and 128000 for the others.
+What <a href="#mcp-tools">MCP servers</a> add is not in this estimate, as Hop only connects to them when the question is sent: with a small context, leave some room for their instructions and tool definitions.</p>
 </div>
 <div class="paragraph">
 <p>The assistant answers in the language of your question.</p>
@@ -3503,7 +3521,7 @@ The assistant can then answer questions such as who owns the table a pipeline lo
 <p>The datasets are worked out and the catalog is read when the question is sent, in the background, so Hop GUI doesn&#8217;t wait for them. <strong>Show what is sent…</strong> shows where the catalog&#8217;s answers go, not the answers.</p>
 </li>
 <li>
-<p>At most 40 datasets are looked up per question, and the answers are kept within the room the question has left in the model&#8217;s context, with a margin: with no room left, the catalog is not asked. A catalog that can&#8217;t be reached adds a note saying so instead of failing the question.</p>
+<p>At most 40 datasets are looked up per question, and the answers are kept within the room the question has left in the model&#8217;s context, with a margin and after the instructions and tool definitions of <a href="#mcp-tools">MCP servers</a>: with no room left, the catalog is not asked. A catalog that can&#8217;t be reached adds a note saying so instead of failing the question.</p>
 </li>
 <li>
 <p>What the catalog holds goes to the language model: descriptions and names written by the people of your organisation. Use it only with a provider you may send that to.</p>
@@ -3616,6 +3634,9 @@ Read-only is what the server declares about its own tools, and Hop does not chec
 </tr>
 </table>
 </div>
+</li>
+<li>
+<p>A server can send instructions for its tools when Hop connects, such as which tool to start with. They go to the model with your question, up to 4000 characters for each server, marked as text of that server that doesn&#8217;t change the assistant&#8217;s own rules. A server that offers no tools to the model, or that you don&#8217;t allow, is left out. <strong>Show what is sent…</strong> names the servers, but doesn&#8217;t connect to them to show their instructions and tool definitions.</p>
 </li>
 <li>
 <p>The connections stay open for the session: a STDIO server starts with the first question of a session and keeps running until the session is closed, Hop GUI exits, or no question was asked for 10 minutes. When a connection changes, or a server stops, the next question connects again.</p>
@@ -3788,7 +3809,7 @@ Other metadata can decide where prompts, secrets, files, logs or execution go (A
 <p>Passwords, API keys and similar values are masked before send. See <a href="#secrets-and-personal-information">Secrets and personal information</a>.</p>
 </li>
 <li>
-<p><strong>Show what is sent…</strong> under <strong>Sharing</strong> shows the exact text of the next question, with the current options, without sending it.</p>
+<p><strong>Show what is sent…</strong> under <strong>Sharing</strong> shows the text of the next question, with the current options, without sending it. What a data catalog or an MCP server adds when the question is sent is named, not shown.</p>
 </li>
 <li>
 <p>Full XML is included only when both the session checkbox <strong>and</strong> the configuration option are on.</p>

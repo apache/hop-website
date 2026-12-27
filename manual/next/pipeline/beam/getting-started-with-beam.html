@@ -330,6 +330,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/pipeline/choosing-an-engine.html">Choosing an Execution Engine</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/pipeline/errorhandling.html">Error Handling</a>
     
   </li>
@@ -418,9 +422,18 @@
     </button>
     <a href="../../../../manual/next/pipeline/pipeline-run-configurations/pipeline-run-configurations.html">Pipeline Run Configurations</a>
     <ul class="doc-nav__list">
-  <li class="doc-nav__item">
+  <li class="doc-nav__item is-parent">
+    <button type="button" class="doc-nav__expand" aria-expanded="false" aria-label="Toggle Beam Google DataFlow section">
+      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
     <a href="../../../../manual/next/pipeline/pipeline-run-configurations/beam-dataflow-pipeline-engine.html">Beam Google DataFlow</a>
+    <ul class="doc-nav__list">
+  <li class="doc-nav__item">
+    <a href="../../../../manual/next/pipeline/beam/dataflowPipeline/google-dataflow-pipeline.html">Dataflow Pipeline Template</a>
     
+  </li>
+</ul>
+
   </li>
   <li class="doc-nav__item">
     <a href="../../../../manual/next/pipeline/pipeline-run-configurations/beam-direct-pipeline-engine.html">Beam Direct</a>
@@ -3015,6 +3028,10 @@
     <a href="../../../../manual/next/how-to-guides/avoiding-deadlocks.html">Avoiding deadlocks</a>
     
   </li>
+  <li class="doc-nav__item">
+    <a href="../../../../manual/next/how-to-guides/hop-mcp-server.html">Use Hop with an AI assistant through MCP</a>
+    
+  </li>
 </ul>
 
   </li>
@@ -3304,7 +3321,7 @@ A run configuration for an engine whose plugin is not installed does not load un
 <p><strong>Java:</strong> Hop requires <strong>Java 21</strong> for the Hop process (GUI, hop-run, hop-server) and for the fat jar executed on Beam workers. Spark/Flink clusters must run a JVM that can load that bytecode (Java 21).</p>
 </div>
 <div class="paragraph">
-<p><strong>Spark (measured):</strong> With Hop 2.19 / Beam 2.74 on <strong>Java 21</strong>, only <strong>Spark 3.5.x</strong> is supported for client-mode submit (<code>spark://…</code>). Spark 3.4 and earlier fail on Java 21 with <code>NoSuchMethodException: java.nio.DirectByteBuffer.&lt;init&gt;(long,int)</code> ([SPARK-42369](<a href="https://issues.apache.org/jira/browse/SPARK-42369" class="bare" rel="noopener" target="_blank">https://issues.apache.org/jira/browse/SPARK-42369</a>), fixed in Spark 3.5.0). Matching client packs to the cluster does not overcome that JDK limit. See <code>integration-tests/spark/MATRIX-REPORT.md</code>. Beam upstream docs may still mention 3.2.x; that is not Hop’s measured support on Java 21.</p>
+<p><strong>Spark (measured):</strong> With Hop 2.21.0 / Beam 2.78.0 on <strong>Java 21</strong>, only <strong>Spark 3.5.x</strong> is supported for client-mode submit (<code>spark://…</code>). Spark 3.4 and earlier fail on Java 21 with <code>NoSuchMethodException: java.nio.DirectByteBuffer.&lt;init&gt;(long,int)</code> ([SPARK-42369](<a href="https://issues.apache.org/jira/browse/SPARK-42369" class="bare" rel="noopener" target="_blank">https://issues.apache.org/jira/browse/SPARK-42369</a>), fixed in Spark 3.5.0). Matching client packs to the cluster does not overcome that JDK limit. See <code>integration-tests/spark/MATRIX-REPORT.md</code>. Beam upstream docs may still mention 3.2.x; that is not Hop’s measured support on Java 21.</p>
 </div>
 </td>
 </tr>
@@ -3463,7 +3480,7 @@ The copies field carries the <code>SINGLE_BEAM</code> and <code>BATCH</code> fla
 For example: <a href="../transforms/beamfileinput.html" class="xref page">Beam Input</a> which reads text file data from one or more files or <a href="../transforms/beambigqueryoutput.html" class="xref page">Beam BigQuery Output</a> which writes data to BigQuery.</p>
 </div>
 <div class="paragraph">
-<p>You can find these transforms in the <code>Big Data</code> category and their names all start with <code>Beam</code> to make is easy to recognize them.</p>
+<p>You can find these transforms in the <code>Big Data</code> category and their names all start with <code>Beam</code> to make it easy to recognize them.</p>
 </div>
 <div class="paragraph">
 <p>Here is an example of a simple pipeline which read files in a folder (on <code>gs://</code>), filters out data from California, removes and renames a few fields and writes the data back to another set of files:</p>
@@ -3872,7 +3889,7 @@ Apache Hop allows you to create a fat jar in the Hop GUI with the <code>Tools/Ge
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-none hljs">sh hop-conf.sh -fj /path/to/fat.jar</code></pre>
+<div class="code-lang" data-pagefind-ignore>shell</div><pre class="highlightjs highlight is-highlighted"><code class="language-shell hljs" data-lang="shell">sh hop-conf.sh -fj /path/to/fat.jar --fat-jar-engine=beam</code></pre>
 </div>
 </div>
 <div class="paragraph">

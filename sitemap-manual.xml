@@ -403,6 +403,9 @@
 <loc>https://hop.apache.org/manual/next/how-to-guides/high-volume-scd2.html</loc>
 </url>
 <url>
+<loc>https://hop.apache.org/manual/next/how-to-guides/hop-mcp-server.html</loc>
+</url>
+<url>
 <loc>https://hop.apache.org/manual/next/how-to-guides/index.html</loc>
 </url>
 <url>
@@ -704,6 +707,9 @@
 </url>
 <url>
 <loc>https://hop.apache.org/manual/next/pipeline/beam/running-the-beam-samples.html</loc>
+</url>
+<url>
+<loc>https://hop.apache.org/manual/next/pipeline/choosing-an-engine.html</loc>
 </url>
 <url>
 <loc>https://hop.apache.org/manual/next/pipeline/create-pipeline.html</loc>

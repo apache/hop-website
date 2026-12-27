@@ -330,6 +330,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../manual/next/pipeline/choosing-an-engine.html">Choosing an Execution Engine</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../manual/next/pipeline/errorhandling.html">Error Handling</a>
     
   </li>
@@ -418,9 +422,18 @@
     </button>
     <a href="../../../manual/next/pipeline/pipeline-run-configurations/pipeline-run-configurations.html">Pipeline Run Configurations</a>
     <ul class="doc-nav__list">
-  <li class="doc-nav__item">
+  <li class="doc-nav__item is-parent">
+    <button type="button" class="doc-nav__expand" aria-expanded="false" aria-label="Toggle Beam Google DataFlow section">
+      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
     <a href="../../../manual/next/pipeline/pipeline-run-configurations/beam-dataflow-pipeline-engine.html">Beam Google DataFlow</a>
+    <ul class="doc-nav__list">
+  <li class="doc-nav__item">
+    <a href="../../../manual/next/pipeline/beam/dataflowPipeline/google-dataflow-pipeline.html">Dataflow Pipeline Template</a>
     
+  </li>
+</ul>
+
   </li>
   <li class="doc-nav__item">
     <a href="../../../manual/next/pipeline/pipeline-run-configurations/beam-direct-pipeline-engine.html">Beam Direct</a>
@@ -3015,6 +3028,10 @@
     <a href="../../../manual/next/how-to-guides/avoiding-deadlocks.html">Avoiding deadlocks</a>
     
   </li>
+  <li class="doc-nav__item">
+    <a href="../../../manual/next/how-to-guides/hop-mcp-server.html">Use Hop with an AI assistant through MCP</a>
+    
+  </li>
 </ul>
 
   </li>
@@ -3357,23 +3374,93 @@ This last one allows you to browse the logging results in the Graph logging pers
 <h2 id="_performance_basics"><a class="link" href="#_performance_basics">Performance basics</a></h2>
 <div class="sectionbody">
 <div id="PerformanceBasics" class="paragraph">
-<p>Here are a few things to consider when looking at performance in a pipeline:</p>
+<p>Optimizing a Hop pipeline starts with measuring where time and memory actually go, before changing parallelism or JVM settings.</p>
 </div>
+<div class="sect2">
+<h3 id="_1_find_the_bottleneck_first"><a class="link" href="#_1_find_the_bottleneck_first">1. Find the bottleneck first</a></h3>
 <div class="ulist">
 <ul>
 <li>
-<p>Pipelines are networks: the speed of the network is limited by the slowest transform in it.</p>
+<p>Pipelines run as streaming networks: throughput is capped by the slowest transform in the graph.</p>
 </li>
 <li>
-<p>Slow transforms are indicated when running in Hop GUI. You&#8217;ll see a dotted line around the slow transforms.</p>
+<p>While running in Hop GUI, slow transforms are highlighted with a dotted border — check their read/write/input/output counters and row speed in the metrics grid.</p>
 </li>
 <li>
-<p>Adding more copies and increasing parallelism is not always beneficial, but it can be. Definitely don&#8217;t overdo it. Running all of the transforms in your pipeline with multiple copies definitely will <strong>not</strong> help. Test, measure and iterate to improve performance.</p>
+<p>Compare <strong>lines read</strong> vs <strong>lines written</strong> and watch which transform fills its input buffer while downstream transforms sit idle.</p>
 </li>
 <li>
-<p>Optimizing performance requires measuring: take note of execution times and see if you should increase or decrease parallelism to help performance.</p>
+<p>For end-to-end timing across transforms and parent workflows, inspect the <a href="../hop-gui/perspective-execution-information.html" class="xref page">Execution Information</a> perspective or enable <a href="../opentelemetry.html" class="xref page">OpenTelemetry</a> tracing.</p>
 </li>
 </ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_2_cut_unnecessary_io_and_per_row_round_trips"><a class="link" href="#_2_cut_unnecessary_io_and_per_row_round_trips">2. Cut unnecessary I/O and per-row round trips</a></h3>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Databases:</strong> use database bulk loaders where available (instead of row-by-row <code>Table Output</code>) for large loads. When using <code>Table Input</code> / <code>Table Output</code>, tune JDBC fetch size and batch commit size, and keep joins/filters in SQL when the source database can execute them cheaply.</p>
+</li>
+<li>
+<p><strong>Lookups and joins:</strong> <code>Database Lookup</code> and <code>Database Join</code> incur network round trips on cache misses. Size lookup caches intentionally (remember a cache size of <code>0</code> loads the entire table into memory), or switch to a stream-based join (<code>Merge Join</code> on sorted streams, or <code>Stream Lookup</code> when the lookup set fits safely in memory).</p>
+</li>
+<li>
+<p><strong>Files:</strong> use streaming readers for large files (for example <strong>Excel XLSX (Streaming)</strong> in <a href="../pipeline/transforms/excelinput.html" class="xref page">Excel input</a>), read only the columns you need, and avoid parsing huge documents into memory unnecessarily.</p>
+</li>
+<li>
+<p><strong>REST / HTTP:</strong> latency dominates row-by-row calls. Batch requests where APIs allow it, and avoid unnecessary retries or verbose logging per row.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_3_understand_memory_vs_disk_spill"><a class="link" href="#_3_understand_memory_vs_disk_spill">3. Understand memory vs disk spill</a></h3>
+<div class="ulist">
+<ul>
+<li>
+<p>On the local engine, rows stream with a bounded buffer per hop (default <strong>10,000 rows</strong> via <strong>Row set size</strong> in the <a href="../pipeline/pipeline-run-configurations/native-local-pipeline-engine.html" class="xref page">local pipeline engine</a>).</p>
+</li>
+<li>
+<p>Only accumulating transforms grow with dataset size: <code>Memory Group By</code>, <code>Sort Rows</code> (spills to disk once its in-memory batch fills — put the sort directory on fast SSD), <code>Database Lookup</code> cache, <code>Stream Lookup</code>, <code>JSON input</code>, and non-streaming Excel.</p>
+</li>
+<li>
+<p>Do <strong>not</strong> blindly raise <code>-Xmx</code> in <code>HOP_OPTIONS</code> to mask a transform that buffers everything in memory. Stream, spill to disk, push work into SQL, or move to a distributed engine. See <a href="../sizing.html" class="xref page">Sizing Apache Hop</a> for measured memory footprints.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_4_scale_parallelism_carefully"><a class="link" href="#_4_scale_parallelism_carefully">4. Scale parallelism carefully</a></h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Adding <a href="../pipeline/specify-copies.html" class="xref page">transform copies</a> only helps the specific transform that is CPU- or I/O-bound. Setting multiple copies on every transform wastes threads and contention.</p>
+</li>
+<li>
+<p>Use <a href="../pipeline/partitioning.html" class="xref page">partitioning</a> when stateful transforms (such as <code>Sort</code> or <code>Group By</code>) need rows grouped by key across copies.</p>
+</li>
+<li>
+<p>Test, measure, and iterate one change at a time — record execution duration and throughput after each change.</p>
+</li>
+<li>
+<p>Copy counts and partition schemas apply only to the local engine. When a pipeline outgrows one JVM, switch engines instead of forcing it locally: see <a href="../pipeline/choosing-an-engine.html" class="xref page">Choosing an execution engine</a>.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_5_keep_logging_and_profiling_lightweight"><a class="link" href="#_5_keep_logging_and_profiling_lightweight">5. Keep logging and profiling lightweight</a></h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Run production jobs at <code>Basic</code> or <code>Minimal</code> log level. <code>Detailed</code> or <code>Rowlevel</code> logging adds heavy overhead on hot pipelines.</p>
+</li>
+<li>
+<p>When investigating CPU or allocation bottlenecks inside Java transforms or the engine itself, record a Java Flight Recorder (JFR) profile instead of guessing from wall-clock logs.</p>
+</li>
+</ul>
+</div>
 </div>
 </div>
 </div>

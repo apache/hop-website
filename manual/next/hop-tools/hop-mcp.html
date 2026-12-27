@@ -330,6 +330,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../manual/next/pipeline/choosing-an-engine.html">Choosing an Execution Engine</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../manual/next/pipeline/errorhandling.html">Error Handling</a>
     
   </li>
@@ -418,9 +422,18 @@
     </button>
     <a href="../../../manual/next/pipeline/pipeline-run-configurations/pipeline-run-configurations.html">Pipeline Run Configurations</a>
     <ul class="doc-nav__list">
-  <li class="doc-nav__item">
+  <li class="doc-nav__item is-parent">
+    <button type="button" class="doc-nav__expand" aria-expanded="false" aria-label="Toggle Beam Google DataFlow section">
+      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
     <a href="../../../manual/next/pipeline/pipeline-run-configurations/beam-dataflow-pipeline-engine.html">Beam Google DataFlow</a>
+    <ul class="doc-nav__list">
+  <li class="doc-nav__item">
+    <a href="../../../manual/next/pipeline/beam/dataflowPipeline/google-dataflow-pipeline.html">Dataflow Pipeline Template</a>
     
+  </li>
+</ul>
+
   </li>
   <li class="doc-nav__item">
     <a href="../../../manual/next/pipeline/pipeline-run-configurations/beam-direct-pipeline-engine.html">Beam Direct</a>
@@ -3015,6 +3028,10 @@
     <a href="../../../manual/next/how-to-guides/avoiding-deadlocks.html">Avoiding deadlocks</a>
     
   </li>
+  <li class="doc-nav__item">
+    <a href="../../../manual/next/how-to-guides/hop-mcp-server.html">Use Hop with an AI assistant through MCP</a>
+    
+  </li>
 </ul>
 
   </li>
@@ -3170,6 +3187,10 @@
 </div>
 <div class="paragraph">
 <p>The MCP plugin is not part of the standard Hop client, so <code>hop mcp</code> only exists once the plugin is installed from the <a href="hop-marketplace.html" class="xref page">marketplace</a>.</p>
+</div>
+<div class="paragraph">
+<p>To set it up step by step, from installing the plugin to connecting Claude Code, Claude Desktop or Cursor, see <a href="../how-to-guides/hop-mcp-server.html" class="xref page">Use Hop with an AI assistant through MCP</a>.
+To serve these tools from a Java process of your own, see <a href="../../../dev-manual/next/sdk/mcp-tools.html" class="xref page">Embedding the MCP tools</a> in the development manual.</p>
 </div>
 </div>
 </div>
@@ -3456,7 +3477,7 @@ Hop logs each refused token with the reason, and which caller, the subject of th
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Read tools</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>search_nodes</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Finds the nodes whose name or description contains a text, ignoring case. Only offered when the store can search; the SQLite store can.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Finds the nodes whose name or description contains a text, ignoring case. It doesn&#8217;t search what a pipeline or workflow uses: search for the variable, metadata object, pipeline or workflow itself, and <code>get_node</code> shows what refers to it. Search for a pipeline or workflow by its name, without the <code>.hpl</code> or <code>.hwf</code> extension. Data files, such as a CSV file, aren&#8217;t in the store: finding nothing doesn&#8217;t mean that nothing uses the file. When a search with a label finds nothing but nodes with other labels match, <code>otherLabels</code> says how many per label, up to 200 each. Only offered when the store can search; the SQLite store can.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Read tools</p></td>
@@ -3509,6 +3530,11 @@ Hop logs each refused token with the reason, and which caller, the subject of th
 <td class="tableblock halign-left valign-top"><p class="tableblock">The same for an action of a workflow, as <code>replace_action</code> takes it.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Propose tools</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lint_file</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Lints a pipeline, workflow or metadata file of the project, or the file as one of the caller&#8217;s proposals would leave it, with the project&#8217;s lint rules and Hop&#8217;s static checks. Runs nothing the file holds and connects to nothing. Offered when the Lint plugin is installed. See <a href="hop-lint.html#_agents" class="xref page">hop lint</a>.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Apply tools</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>apply_proposal</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Writes a proposal to the project by id. See <a href="#_applying_a_proposal">Applying a proposal</a>.</p></td>
@@ -3523,14 +3549,14 @@ Hop logs each refused token with the reason, and which caller, the subject of th
 <div class="paragraph">
 <p><strong>Read tools</strong> is on by default, <strong>Propose tools</strong> and <strong>Apply tools</strong> are off.
 The apply tools need the propose tools: without them there is nothing to apply, and Hop logs an error.
-The read tools and <code>get_proposal</code>, <code>list_proposals</code>, <code>get_transform</code> and <code>get_action</code> are read-only; <code>apply_proposal</code> is the only tool that writes to the project.</p>
+The read tools and <code>get_proposal</code>, <code>list_proposals</code>, <code>get_transform</code>, <code>get_action</code> and <code>lint_file</code> are read-only; <code>apply_proposal</code> is the only tool that writes to the project.</p>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_tools_of_other_plugins"><a class="link" href="#_tools_of_other_plugins">Tools of other plugins</a></h3>
 <div class="paragraph">
 <p>A plugin can add tools of the <strong>Read tools</strong> or <strong>Propose tools</strong> scope: agent tools, see the plugin type <code>AgentToolPluginType</code> in the development manual.
-<code>get_metadata_schema</code> and <code>propose_metadata_object</code> are agent tools of the MCP plugin itself.
+<code>get_metadata_schema</code> and <code>propose_metadata_object</code> are agent tools of the MCP plugin itself, and the Lint plugin adds <code>lint_file</code>.
 The server lists them with the tools of their scope, and keeps its rules for them:</p>
 </div>
 <div class="ulist">
@@ -3954,7 +3980,7 @@ Over HTTP a caller is who its access token says it is, and the scopes of the tok
 <p><strong>Read tools</strong>: the names, descriptions and types the harvest stored, the schemas of the metadata types, and what <code>validate_file</code> finds in a file of the project. No settings of transforms or actions.</p>
 </li>
 <li>
-<p><strong>Propose tools</strong>: the settings of pipelines and workflows as well, such as SQL and URLs, in diffs, proposals and the XML of <code>get_transform</code> and <code>get_action</code>. Nothing is written.</p>
+<p><strong>Propose tools</strong>: the settings of pipelines and workflows as well, such as SQL and URLs, in diffs, proposals and the XML of <code>get_transform</code> and <code>get_action</code>, and in the findings of <code>lint_file</code>, which can quote a setting. Nothing is written, and nothing a proposal holds is run.</p>
 </li>
 <li>
 <p><strong>Apply tools</strong>: <code>apply_proposal</code> writes a proposal to the project.</p>

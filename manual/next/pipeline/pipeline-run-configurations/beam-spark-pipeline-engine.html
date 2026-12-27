@@ -330,6 +330,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/pipeline/choosing-an-engine.html">Choosing an Execution Engine</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/pipeline/errorhandling.html">Error Handling</a>
     
   </li>
@@ -418,9 +422,18 @@
     </button>
     <a href="../../../../manual/next/pipeline/pipeline-run-configurations/pipeline-run-configurations.html">Pipeline Run Configurations</a>
     <ul class="doc-nav__list">
-  <li class="doc-nav__item">
+  <li class="doc-nav__item is-parent">
+    <button type="button" class="doc-nav__expand" aria-expanded="false" aria-label="Toggle Beam Google DataFlow section">
+      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
     <a href="../../../../manual/next/pipeline/pipeline-run-configurations/beam-dataflow-pipeline-engine.html">Beam Google DataFlow</a>
+    <ul class="doc-nav__list">
+  <li class="doc-nav__item">
+    <a href="../../../../manual/next/pipeline/beam/dataflowPipeline/google-dataflow-pipeline.html">Dataflow Pipeline Template</a>
     
+  </li>
+</ul>
+
   </li>
   <li class="doc-nav__item">
     <a href="../../../../manual/next/pipeline/pipeline-run-configurations/beam-direct-pipeline-engine.html">Beam Direct</a>
@@ -3015,6 +3028,10 @@
     <a href="../../../../manual/next/how-to-guides/avoiding-deadlocks.html">Avoiding deadlocks</a>
     
   </li>
+  <li class="doc-nav__item">
+    <a href="../../../../manual/next/how-to-guides/hop-mcp-server.html">Use Hop with an AI assistant through MCP</a>
+    
+  </li>
 </ul>
 
   </li>
@@ -3182,7 +3199,7 @@ Hop itself always runs on <strong>Java 21</strong> (driver and fat-jar bytecode)
 </table>
 </div>
 <div class="paragraph">
-<p><strong>Measured support (Hop 2.19 / Beam 2.74, client submit):</strong> <strong>Spark 3.5.x</strong> only (validated <strong>3.5.8</strong>). Hop requires <strong>Java 21</strong>; Spark did not handle the JDK 21 <code>DirectByteBuffer</code> constructor change until [SPARK-42369](<a href="https://issues.apache.org/jira/browse/SPARK-42369" class="bare" rel="noopener" target="_blank">https://issues.apache.org/jira/browse/SPARK-42369</a>) (fixed in <strong>Spark 3.5.0</strong>). Therefore <strong>Spark 3.4.x and earlier cannot run</strong> with Hop on Java 21 — even with a matching client pack and fat jar.</p>
+<p><strong>Measured support (client submit, Java 21):</strong> <strong>Spark 3.5.x</strong> only (current pinned version <strong>3.5.8</strong>, Beam <strong>2.78.0</strong>). Hop requires <strong>Java 21</strong>; Spark did not handle the JDK 21 <code>DirectByteBuffer</code> constructor change until [SPARK-42369](<a href="https://issues.apache.org/jira/browse/SPARK-42369" class="bare" rel="noopener" target="_blank">https://issues.apache.org/jira/browse/SPARK-42369</a>) (fixed in <strong>Spark 3.5.0</strong>). Therefore <strong>Spark 3.4.x and earlier cannot run</strong> with Hop on Java 21 — even with a matching client pack and fat jar.</p>
 </div>
 <div class="paragraph">
 <p>For <code>spark://master</code> client mode on 3.5.x, the <strong>Spark client libraries on the Hop driver and in the fat jar should still match the cluster patch/minor</strong> (default pack under <code>lib/spark-client/</code>, currently 3.5.8).</p>

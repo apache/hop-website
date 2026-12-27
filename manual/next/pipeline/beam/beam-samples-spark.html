@@ -330,6 +330,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/pipeline/choosing-an-engine.html">Choosing an Execution Engine</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/pipeline/errorhandling.html">Error Handling</a>
     
   </li>
@@ -418,9 +422,18 @@
     </button>
     <a href="../../../../manual/next/pipeline/pipeline-run-configurations/pipeline-run-configurations.html">Pipeline Run Configurations</a>
     <ul class="doc-nav__list">
-  <li class="doc-nav__item">
+  <li class="doc-nav__item is-parent">
+    <button type="button" class="doc-nav__expand" aria-expanded="false" aria-label="Toggle Beam Google DataFlow section">
+      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
     <a href="../../../../manual/next/pipeline/pipeline-run-configurations/beam-dataflow-pipeline-engine.html">Beam Google DataFlow</a>
+    <ul class="doc-nav__list">
+  <li class="doc-nav__item">
+    <a href="../../../../manual/next/pipeline/beam/dataflowPipeline/google-dataflow-pipeline.html">Dataflow Pipeline Template</a>
     
+  </li>
+</ul>
+
   </li>
   <li class="doc-nav__item">
     <a href="../../../../manual/next/pipeline/pipeline-run-configurations/beam-direct-pipeline-engine.html">Beam Direct</a>
@@ -3015,6 +3028,10 @@
     <a href="../../../../manual/next/how-to-guides/avoiding-deadlocks.html">Avoiding deadlocks</a>
     
   </li>
+  <li class="doc-nav__item">
+    <a href="../../../../manual/next/how-to-guides/hop-mcp-server.html">Use Hop with an AI assistant through MCP</a>
+    
+  </li>
 </ul>
 
   </li>
@@ -3177,7 +3194,7 @@
 <h2 id="_prerequisites"><a class="link" href="#_prerequisites">Prerequisites</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Check the <a href="running-the-beam-samples.html#prerequisites" class="xref page">prerequisites</a> to make sure you have the correct java version, have built your Apache Hop fact jar and have exported your project metadata to a JSON file.</p>
+<p>Check the <a href="running-the-beam-samples.html#prerequisites" class="xref page">prerequisites</a> to make sure you have the correct Java version, have built your Apache Hop fat jar and have exported your project metadata to a JSON file.</p>
 </div>
 </div>
 </div>
@@ -3188,7 +3205,7 @@
 <p>Check the <a href="getting-started-with-beam.html#supportedversions" class="xref page">Supported Versions</a> on the Getting Started With Beam page to find the latest supported Spark version for your Hop version.</p>
 </div>
 <div class="paragraph">
-<p>For example, for Hop 2.7, the latest currently supported version is 3.4.x.</p>
+<p>For example, for Hop 2.21, the supported Spark version is 3.5.8 (3.5.x).</p>
 </div>
 <div class="paragraph">
 <p>Download your selected Spark version and unzip to a convenient location.</p>
@@ -3228,7 +3245,7 @@
 <p><span class="image"><img src="../../_images/beam/beam-spark-master.png" alt="Apache Spark - Master web ui" width="90%"></span></p>
 </div>
 <div class="paragraph">
-<p>With the master in place, we can start a worker (formerly called slave). Similar to the master, this is a single command that takes the master&#8217;s url that yo</p>
+<p>With the master in place, we can start a worker (formerly called slave). Similar to the master, this is a single command that takes the master&#8217;s URL:</p>
 </div>
 <div class="paragraph">
 <p><code>sbin/start-worker.sh spark://&lt;YOUR_HOSTNAME&gt;.localdomain:7077</code>.</p>
@@ -3283,7 +3300,7 @@ Check the <code>variables</code> tab for the <code>Spark</code> pipeline run con
 23/10/08 08:52:35 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
 <span class="hljs-meta prompt_">&gt;</span><span class="language-bash">&gt;&gt;&gt;&gt;&gt; Initializing Hop</span>
 Hop configuration file not found, not serializing: /opt/spark/spark-3.4.1-bin-hadoop3/config/hop-config.json
-Argument 1 : Pipeline filename (.hpl)   : /home/bart/projects/tech/hop/projects/hop-tests/code/beam/input-process-output.hpl
+Argument 1 : Pipeline filename (.hpl)   : &lt;PATH&gt;/hop/config/projects/samples/beam/pipelines/input-process-output.hpl
 Argument 2 : Environment state filename: (.json)  : /tmp/hop-metadata.json
 Argument 3 : Pipeline run configuration : spark
 <span class="hljs-meta prompt_">&gt;</span><span class="language-bash">&gt;&gt;&gt;&gt;&gt; Loading pipeline metadata</span>

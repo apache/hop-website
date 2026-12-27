@@ -330,6 +330,10 @@
     
   </li>
   <li class="doc-nav__item">
+    <a href="../../../../manual/next/pipeline/choosing-an-engine.html">Choosing an Execution Engine</a>
+    
+  </li>
+  <li class="doc-nav__item">
     <a href="../../../../manual/next/pipeline/errorhandling.html">Error Handling</a>
     
   </li>
@@ -418,9 +422,18 @@
     </button>
     <a href="../../../../manual/next/pipeline/pipeline-run-configurations/pipeline-run-configurations.html">Pipeline Run Configurations</a>
     <ul class="doc-nav__list">
-  <li class="doc-nav__item">
+  <li class="doc-nav__item is-parent">
+    <button type="button" class="doc-nav__expand" aria-expanded="false" aria-label="Toggle Beam Google DataFlow section">
+      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
     <a href="../../../../manual/next/pipeline/pipeline-run-configurations/beam-dataflow-pipeline-engine.html">Beam Google DataFlow</a>
+    <ul class="doc-nav__list">
+  <li class="doc-nav__item">
+    <a href="../../../../manual/next/pipeline/beam/dataflowPipeline/google-dataflow-pipeline.html">Dataflow Pipeline Template</a>
     
+  </li>
+</ul>
+
   </li>
   <li class="doc-nav__item">
     <a href="../../../../manual/next/pipeline/pipeline-run-configurations/beam-direct-pipeline-engine.html">Beam Direct</a>
@@ -3015,6 +3028,10 @@
     <a href="../../../../manual/next/how-to-guides/avoiding-deadlocks.html">Avoiding deadlocks</a>
     
   </li>
+  <li class="doc-nav__item">
+    <a href="../../../../manual/next/how-to-guides/hop-mcp-server.html">Use Hop with an AI assistant through MCP</a>
+    
+  </li>
 </ul>
 
   </li>
@@ -3397,12 +3414,14 @@
 </li>
 <li>
 <p>The output of a transform that several transforms read, such as the true and false targets of Filter Rows or the cases of Switch / Case, is cached: that transform runs once, not once per branch.</p>
+<div class="paragraph">
+<p>Each transform&#8217;s reference page says which of the two it gets: a double check on the <strong>Native Spark</strong> tag means the engine has its own implementation (<a href="../transforms/sort.html" class="xref page">Sort rows</a>, <a href="../transforms/mergejoin.html" class="xref page">Merge join</a>, <a href="../transforms/memgroupby.html" class="xref page">Memory group by</a>, <a href="../transforms/groupby.html" class="xref page">Group by</a>, <a href="../transforms/uniquerows.html" class="xref page">Unique rows</a>, the Spark file and lake table transforms and <a href="../transforms/spark-sql.html" class="xref page">Spark SQL</a>); a single check means the Hop transform runs wrapped, one partition at a time. Wrapped transforms work, but anything that needs to see the whole dataset — grouping, deduplicating, sorting — must be done by a native transform or preceded by one.</p>
+</div>
+</li>
+<li>
+<p>Transform metrics are collected via Spark accumulators and shown in Hop like any other engine when Hop is the Spark driver (client mode). Runs in cluster mode and on Databricks show the state of the run, not yet the metrics per transform.</p>
 </li>
 </ol>
-</div>
-<div class="paragraph">
-<p>Each transform&#8217;s reference page says which of the two it gets: a double check on the <strong>Native Spark</strong> tag means the engine has its own implementation (<a href="../transforms/sort.html" class="xref page">Sort rows</a>, <a href="../transforms/mergejoin.html" class="xref page">Merge join</a>, <a href="../transforms/memgroupby.html" class="xref page">Memory group by</a>, <a href="../transforms/groupby.html" class="xref page">Group by</a>, <a href="../transforms/uniquerows.html" class="xref page">Unique rows</a>, the Spark file and lake table transforms and <a href="../transforms/spark-sql.html" class="xref page">Spark SQL</a>); a single check means the Hop transform runs wrapped, one partition at a time. Wrapped transforms work, but anything that needs to see the whole dataset — grouping, deduplicating, sorting — must be done by a native transform or preceded by one.
-. Transform metrics are collected via Spark accumulators and shown in Hop like any other engine when Hop is the Spark driver (client mode). Runs in cluster mode and on Databricks show the state of the run, not yet the metrics per transform.</p>
 </div>
 <div class="paragraph">
 <p>You still design pipelines <strong>visually</strong> in Hop. Spark’s role is the distributed execution engine and the Dataset runtime under the hood.</p>
@@ -4498,7 +4517,7 @@ Examples: Beam-only I/O, barriers (<strong>Blocking until transforms finish</str
 <p><i class="fa fa-square-o"></i> <code>spark-submit</code>: metadata JSON or project package exported; run configuration name matches submit args</p>
 </li>
 <li>
-<p><i class="fa fa-square-o"></i> No sorted Group By; no reliance on Copy/Distribute multi-hop behaviour</p>
+<p><i class="fa fa-square-o"></i> No reliance on Copy/Distribute multi-hop behaviour (sorted Group By is supported natively)</p>
 </li>
 <li>
 <p><i class="fa fa-square-o"></i> Classic writers use <code>${Internal.Transform.ID}</code> (or accept Spark file output for bulk writes)</p>
