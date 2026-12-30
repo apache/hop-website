@@ -3305,26 +3305,25 @@ This transform generates a single row with the fields containing the requested i
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Start date range (Pipeline)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Start of date range, based upon information in ETL log table.
-See, also .08 Pipeline Settings.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Start of the date range: the start date of the previous successful execution of this pipeline, the most recent one with the same name that ended without errors and was not stopped.
+It is looked up in the execution information location of the pipeline run configuration.
+The value is 1900-01-01 when that location has no such execution, and null when the run configuration has no execution information location.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>start date range</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">End date range (Pipeline)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">End of date range, based upon information in ETL log table.
-See, also .08 Pipeline Settings.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">End of the date range: the start date of the current execution of this pipeline.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>end date range</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Start date range (Workflow)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Start of date range based upon information in the ETL log table.
-See also .08 Pipeline Settings.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Start of the date range: the start date of the previous successful execution of the parent workflow, looked up in the execution information location of the workflow run configuration.
+The value is 1900-01-01 when that location has no such execution, and null when there is no parent workflow or no execution information location.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>workflow start date range</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">End date range (Workflow)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">End of date range based upon information in the ETL log table.
-See also .08 Pipeline Settings.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">End of the date range: the start date of the current execution of the parent workflow, null when there is no parent workflow.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>workflow end date range</code></p></td>
 </tr>
 <tr>

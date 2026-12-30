@@ -3197,35 +3197,35 @@
     Native Spark
     <span class="visually-hidden">native implementation</span>
   </li>
-  <li class="engine engine--unsupported" data-engine="beam-spark">
+  <li class="engine engine--supported" data-engine="beam-spark">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
       
+      <path d="M2 6.4 4.6 9 10 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
       
-      <path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
       
     </svg>
     Beam Spark
-    <span class="visually-hidden">not supported</span>
+    <span class="visually-hidden">supported</span>
   </li>
-  <li class="engine engine--unsupported" data-engine="beam-flink">
+  <li class="engine engine--supported" data-engine="beam-flink">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
       
+      <path d="M2 6.4 4.6 9 10 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
       
-      <path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
       
     </svg>
     Beam Flink
-    <span class="visually-hidden">not supported</span>
+    <span class="visually-hidden">supported</span>
   </li>
-  <li class="engine engine--unsupported" data-engine="beam-dataflow">
+  <li class="engine engine--supported" data-engine="beam-dataflow">
     <svg class="engine__mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
       
+      <path d="M2 6.4 4.6 9 10 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
       
-      <path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
       
     </svg>
     Beam Dataflow
-    <span class="visually-hidden">not supported</span>
+    <span class="visually-hidden">supported</span>
   </li>
 </ul>
     <article class="doc">
@@ -3250,6 +3250,11 @@
 <p>On the <a href="../pipeline-run-configurations/native-spark-pipeline-engine.html" class="xref page">native Spark</a> engine, the first row of every set of equal rows is the one kept, in the order the rows came in, and the other rows go to the error hop when the transform redirects duplicates.
 With sorted input, these are the same rows as on the local engine.
 With unsorted input the results differ: the local engine only compares a row with the one before it, while Spark brings all equal rows together first.</p>
+</div>
+<div class="paragraph">
+<p>The Beam engines also bring all equal rows together first: they group the rows on the compare fields, and Unique Rows then reads the rows of each key one after the other.
+Every key gives one row, with the number of rows that had it when the transform counts them.
+Which of the equal rows is kept is not fixed on Beam: the rows of a key come in no particular order.</p>
 </div>
 </td>
 </tr>

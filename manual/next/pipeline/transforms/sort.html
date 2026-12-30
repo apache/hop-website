@@ -3265,7 +3265,8 @@ A Beam pipeline spreads rows over many workers and does not keep their order fro
 </div>
 <div class="paragraph">
 <p>With <strong>Only pass unique rows</strong> Sort Rows is refused on Beam: use <a href="uniquerowsbyhashset.html" class="xref page">Unique Rows (HashSet)</a> or Memory Group By instead.
-A transform that needs its rows in order, such as <a href="groupby.html" class="xref page">Group By</a> with group fields, does not work on Beam either.
+<a href="groupby.html" class="xref page">Group By</a>, <a href="uniquerows.html" class="xref page">Unique Rows</a> and <a href="rowdenormaliser.html" class="xref page">Row Denormaliser</a> need no sorted rows on Beam either: it groups their rows on the key fields first.
+A transform that needs the order of the rows itself, such as <a href="analyticquery.html" class="xref page">Analytic Query</a>, is refused.
 See <a href="../beam/getting-started-with-beam.html#_unsupported_transforms" class="xref page">Getting started with Beam</a>.</p>
 </div>
 <div class="paragraph">

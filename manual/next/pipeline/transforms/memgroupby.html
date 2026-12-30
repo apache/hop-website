@@ -3260,10 +3260,14 @@ When the number of rows is too large to fit into memory, use a combination of <a
 </td>
 <td class="content">
 <div class="paragraph">
-<p>That fallback to <a href="sort.html" class="xref page">Sort Rows</a> and <a href="groupby.html" class="xref page">Group By</a> does not apply to the Beam engines, which run neither of those transforms.</p>
+<p>The Beam engines don&#8217;t need that fallback to <a href="sort.html" class="xref page">Sort Rows</a> and <a href="groupby.html" class="xref page">Group By</a>: they group the rows themselves.</p>
 </div>
 <div class="paragraph">
 <p>On Beam and on the native Spark engine, Memory Group By is translated into the engine&#8217;s own grouping operation (<code>org.apache.beam.sdk.transforms.GroupByKey</code> on Beam, a Spark shuffle on native Spark) rather than run as a Hop transform per worker, so neither the sorting nor the memory limit described above applies.</p>
+</div>
+<div class="paragraph">
+<p>Beam has no version of some aggregations, such as the number of distinct values, a median or a concatenation.
+With one of those, Beam only groups the rows on the group fields, and Memory Group By then aggregates every group as a Hop transform on the workers, in the memory of the worker.</p>
 </div>
 </td>
 </tr>

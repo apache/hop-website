@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Partitioning | Apache Hop</title>
-<meta name="description" content="Partitioning routes rows to threads on the local Hop pipeline engine so related rows stay together. Native Spark keeps them together on Spark partitions; Beam (including Flink) does not apply a Hop partition schema.">
+<meta name="description" content="Partitioning routes rows to threads on the local Hop pipeline engine so related rows stay together. Native Spark keeps them together on Spark partitions; Beam engines (Flink, Dataflow, Spark, Direct) run a partitioned transform once per partition of its schema.">
 
 <link rel="canonical" href="https://hop.apache.org/manual/latest/pipeline/partitioning.html">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Apache Hop">
 <meta property="og:title" content="Partitioning">
-<meta property="og:description" content="Partitioning routes rows to threads on the local Hop pipeline engine so related rows stay together. Native Spark keeps them together on Spark partitions; Beam (including Flink) does not apply a Hop partition schema.">
+<meta property="og:description" content="Partitioning routes rows to threads on the local Hop pipeline engine so related rows stay together. Native Spark keeps them together on Spark partitions; Beam engines (Flink, Dataflow, Spark, Direct) run a partitioned transform once per partition of its schema.">
 <meta property="og:url" content="https://hop.apache.org/manual/latest/pipeline/partitioning.html">
 <meta property="og:image" content="https://hop.apache.org/img/social-card.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -3175,7 +3175,7 @@
 <div class="paragraph">
 <p>Partitioning data scales a pipeline on the local Hop pipeline engine.
 It uses the cores of that one engine: each partition is a thread, and rows that belong together stay on the same thread.
-It does not spread work across a Flink, Spark or Dataflow cluster.</p>
+On a Beam or native Spark cluster the rows that belong together stay together on one worker: see <a href="#supported-engines">Supported engines</a>.</p>
 </div>
 </div>
 </div>
@@ -3188,11 +3188,40 @@ The <a href="pipeline-run-configurations/native-remote-pipeline-engine.html" cla
 The <a href="pipeline-run-configurations/single-threaded-pipeline-engine.html" class="xref page">single-threaded</a> engine uses the same routing, but from one thread.</p>
 </div>
 <div class="paragraph">
-<p>Beam engines do not read the partition schema.
-That includes <a href="pipeline-run-configurations/beam-flink-pipeline-engine.html" class="xref page">Flink</a>, <a href="pipeline-run-configurations/beam-spark-pipeline-engine.html" class="xref page">Spark</a>, <a href="pipeline-run-configurations/beam-dataflow-pipeline-engine.html" class="xref page">Dataflow</a> and the <a href="pipeline-run-configurations/beam-direct-pipeline-engine.html" class="xref page">Direct</a> runner.
-Setting a schema does not group rows onto the same Flink task or Beam worker.
-Parallelism on those engines comes from the runner.
-On the <a href="pipeline-run-configurations/native-spark-pipeline-engine.html" class="xref page">native Spark</a> engine a partitioned transform gets its input shuffled first:</p>
+<p>The Beam engines, <a href="pipeline-run-configurations/beam-flink-pipeline-engine.html" class="xref page">Flink</a>, <a href="pipeline-run-configurations/beam-dataflow-pipeline-engine.html" class="xref page">Dataflow</a>, <a href="pipeline-run-configurations/beam-spark-pipeline-engine.html" class="xref page">Spark</a> and the <a href="pipeline-run-configurations/beam-direct-pipeline-engine.html" class="xref page">Direct</a> runner, run a partitioned transform once per partition of its schema:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Remainder of division</strong> and <strong>Hash on fields</strong> put a row in the partition the local engine puts it in.</p>
+</li>
+<li>
+<p><strong>Rebalance</strong> spreads the rows evenly over the partitions.</p>
+</li>
+<li>
+<p><strong>Mirror to all partitions</strong> and other partitioning plugins are refused.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Each partition gets all its rows at once, in one run of the transform that sees the end of its input once, as a copy does on the local engine.
+Beam does not keep the order of rows.
+With <strong>Remainder of division</strong> and <strong>Hash on fields</strong> the rows of a key still come one after the other, as a sorted input gives them to a copy, so transforms that need grouped rows, such as <a href="transforms/rowdenormaliser.html" class="xref page">Row denormaliser</a>, work on a partition.
+A transform that needs its rows grouped on fields of its own, such as <a href="transforms/groupby.html" class="xref page">Group by</a>, <a href="transforms/uniquerows.html" class="xref page">Unique rows</a> or Row denormaliser, gets the rows of a partition grouped on those fields instead, also with <strong>Rebalance</strong>.
+To do so the rows are shuffled twice: once on the key, once on the partition.
+The order of the keys in a partition, and of the rows of one key, is not kept.
+A partition without rows runs too.
+<code>Internal.Transform.Partition.NR</code> and <code>Internal.Transform.Partition.ID</code> give the number and the id of the partition, as on the local engine.
+The partitions run in parallel on the workers of the runner, so the number of partitions in the schema limits the parallelism of the transform.
+Keep a partition small enough for one worker: all its rows go through one run of the transform.</p>
+</div>
+<div class="paragraph">
+<p>This needs a bounded (batch) pipeline without windows: a streaming pipeline with a partitioned transform is refused, and so is a partitioned transform behind a Beam Window.
+A transform that Beam runs natively, such as <a href="transforms/memgroupby.html" class="xref page">Memory group by</a>, <a href="transforms/mergejoin.html" class="xref page">Merge join</a> or <a href="transforms/sort.html" class="xref page">Sort rows</a>, runs over all its rows and does not use the partition schema; the log says so.
+An input transform runs once, not once per partition.</p>
+</div>
+<div class="paragraph">
+<p>On the <a href="pipeline-run-configurations/native-spark-pipeline-engine.html" class="xref page">native Spark</a> engine a partitioned transform gets its input shuffled first:</p>
 </div>
 <div class="ulist">
 <ul>

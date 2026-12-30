@@ -3190,9 +3190,10 @@
 <p>The Flink runner supports two modes: Local Direct Flink Runner and Flink Runner.</p>
 </div>
 <div class="paragraph">
-<p>Hop <a href="../specify-copies.html" class="xref page">copies</a> and <a href="../partitioning.html" class="xref page">partition schemas</a> are not applied on this runner.
+<p>Hop <a href="../specify-copies.html" class="xref page">copies</a> are not applied on this runner.
 Flink decides how many tasks process each transform.
-Use the parallelism option below, not the copy count or partition schema in the pipeline.</p>
+Use the parallelism option below, not the copy count in the pipeline.
+A transform with a <a href="../partitioning.html#supported-engines" class="xref page">partition schema</a> runs once per partition, on the rows of that partition.</p>
 </div>
 <div class="paragraph">
 <p>The Flink Runner and Flink are suitable for large scale, continuous jobs, and provide:</p>

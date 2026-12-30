@@ -3179,8 +3179,9 @@ A partition schema defines how many ways the row stream will be split.
 The names used for the partitions can be anything you like.</p>
 </div>
 <div class="paragraph">
-<p>The schema is used only by the local Hop pipeline engine, including when a Hop Server runs that engine.
-Beam engines (Flink, Spark, Dataflow and Direct) and the native Spark engine ignore it.
+<p>The local Hop pipeline engine, including when a Hop Server runs that engine, starts a copy per partition.
+Beam engines (Flink, Dataflow, Spark and Direct) run a partitioned transform once per partition.
+The native Spark engine keeps the rows of a partition together, but Spark picks the number of partitions.
 See <a href="../pipeline/partitioning.html#supported-engines" class="xref page">Partitioning</a>.</p>
 </div>
 </div>

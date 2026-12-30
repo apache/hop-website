@@ -3306,13 +3306,13 @@
 <h2 id="_transforms_beam_refuses"><a class="link" href="#_transforms_beam_refuses">Transforms Beam refuses</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p><code>HopPipelineMetaToBeamPipelineConverter</code> keeps two refusal lists, and <code>BeamPipelineEngine.supports()</code> reads both before it looks for a handler.</p>
+<p><code>HopPipelineMetaToBeamPipelineConverter</code> keeps a list of refused transforms, and <code>BeamPipelineEngine.supports()</code> reads it before it looks for a handler.</p>
 </div>
 <div class="paragraph">
-<p><code>HARD_BANNED_META_TYPES</code> maps a meta class to the sentence Hop shows the user. Group By, Unique Rows, Sort Rows, Unique Rows By Hashset, and Join Rows are on it. The class is loaded when the converter class is initialized, so the meta class has to be on the Beam plugin class loader. <code>dependencies.xml</code> is what puts those plugin folders on that loader.</p>
+<p><code>HARD_BANNED_PLUGIN_IDS</code> maps a transform plugin id to the sentence Hop shows the user. Join Rows and Analytic Query are on it.</p>
 </div>
 <div class="paragraph">
-<p><code>HARD_BANNED_PLUGIN_IDS</code> is the same kind of refusal for a transform that is not on that loader. Mask fields is banned by plugin id for that reason. A class literal for its meta class would fail to initialize the converter.</p>
+<p>A transform that only needs the rows of a key next to each other is not refused. <code>BeamKeyedTransforms</code> gives its key fields, and Beam groups the rows on them before the transform reads them.</p>
 </div>
 <div class="paragraph">
 <p>A banned transform does not fall through to the generic <code>DoFn</code>. <code>validateTransformBeamUsage()</code> throws that sentence while the graph is built, and <code>BeamPipelineEngine.supports()</code> returns the same sentence at design time.</p>

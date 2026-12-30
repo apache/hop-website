@@ -3468,9 +3468,9 @@ The transforms are in general split into a different types described below.</p>
 <p>Important to remember is that Beam pipelines try to solve every action in an 'embarrassingly parallel' way. This means that every transform can and usually will run in more than 1 copy.  On large clusters you should expect a lot of copies of the same code to run at any given time.</p>
 </div>
 <div class="paragraph">
-<p>The number from <a href="../specify-copies.html" class="xref page">Specify copies</a> and a <a href="../partitioning.html" class="xref page">partition schema</a> do not set that parallelism.
-Both are applied only by the local Hop pipeline engine.
+<p>The number from <a href="../specify-copies.html" class="xref page">Specify copies</a> does not set that parallelism.
 On Beam, including Flink, a numeric copy count is not a thread count.
+A transform with a <a href="../partitioning.html#supported-engines" class="xref page">partition schema</a> runs once per partition of the schema, on the rows of that partition.
 The copies field carries the <code>SINGLE_BEAM</code> and <code>BATCH</code> flags described below.</p>
 </div>
 <div class="sect2">
@@ -3520,6 +3520,14 @@ A Beam pipeline does not keep the order of rows from one transform to the next, 
 So a pipeline that sorts in front of them for the Hop engine runs unchanged on Beam.
 With <strong>Only pass unique rows</strong> Sort Rows is refused: use <code>Unique Rows (HashSet)</code> or the <code>Memory Group By</code> instead.</p>
 </li>
+<li>
+<p><a href="../transforms/groupby.html" class="xref page">Group By</a> with group fields, <a href="../transforms/uniquerows.html" class="xref page">Unique Rows</a> and <a href="../transforms/rowdenormaliser.html" class="xref page">Row Denormaliser</a>: they need the rows of a key next to each other, as sorted rows arrive on the Hop engine.
+The Beam engines group the rows on the key fields first, with <code>org.apache.beam.sdk.transforms.GroupByKey</code>: the group fields of Group By and Row Denormaliser, the compare fields of Unique Rows.
+The transform then reads the rows of a key one after the other, so every key gives one result, as on the Hop engine with sorted input.
+The rows within a key come in no particular order: a result that depends on that order, such as the first or last value, a cumulative sum or the row Unique Rows keeps, can differ from a run on sorted rows.
+A Row Denormaliser without group fields gets all rows as one group, on one worker.
+After a <a href="../transforms/beamwindow.html" class="xref page">Beam Window</a> transform the rows of a key are grouped per window, and the transform starts again for every group: with many small groups that takes longer.</p>
+</li>
 </ul>
 </div>
 </div>
@@ -3532,13 +3540,6 @@ The Beam engines refuse them with an error instead:</p>
 </div>
 <div class="ulist">
 <ul>
-<li>
-<p><a href="../transforms/groupby.html" class="xref page">Group By</a> with group fields: use the <code>Memory Group By</code> instead.
-Without group fields it runs, see below.</p>
-</li>
-<li>
-<p><a href="../transforms/uniquerows.html" class="xref page">Unique Rows</a>: use <code>Unique Rows (HashSet)</code> or the <code>Memory Group By</code> instead</p>
-</li>
 <li>
 <p><a href="../transforms/sort.html" class="xref page">Sort Rows</a> with <strong>Only pass unique rows</strong>.
 Without that option it runs, see above.</p>
@@ -3771,16 +3772,6 @@ Each run of a reader opens what it reads from again: a reader that connects to a
 <p>A transform that asks for its next row before it arrived, and takes that for the end of its input, would lose the rows that come later.
 The Beam engines stop the pipeline with an error instead.</p>
 </div>
-<div class="paragraph">
-<p>The <a href="../transforms/rowdenormaliser.html" class="xref page">Denormaliser</a> transform works technically correct on Apache Beam in release 1.1.0 and later.
-Even so you need to consider that the aggregation of the key-value pairs in that transform (in the general case) only happens on a sub-set of the rows.
-That is because in a Beam pipeline the order in which rows arrive is lost because they are continuously re-shuffled to maximize parallelism.
-This is different from the behavior of the "Local" Hop pipeline engine.</p>
-</div>
-<div class="paragraph">
-<p>To get around this issue you can apply a <a href="../transforms/memgroupby.html" class="xref page">Memory Group By</a> transform across the whole dataset to grab the first non-null value of every field you de-normalised.
-This will produce the correct result.</p>
-</div>
 </div>
 <div class="sect2">
 <h3 id="_all_others"><a class="link" href="#_all_others">All others</a></h3>
@@ -3852,7 +3843,8 @@ You&#8217;ll see the following in for example your Dataflow pipeline: <code>Crea
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Non-Beam Output transforms</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The insistence of a Beam pipeline to run work in an embarrassingly parallel way can trip you up on the output side.  In general, it is NOT possible to limit the number of copies of a particular transform.  What Hop tries to do is perform a series of operations to try and force a single thread.  However, this does not work on all runners.  Flink for example insists on doing even this in parallel: <code>GroupByKey(Void)</code> &#8594; <code>Values()</code> &#8594; <code>Flatten()</code>.</p>
-<p class="tableblock">You can set the number of copies string of a transform to include <strong><code>SINGLE_BEAM</code></strong> (click on the transform and select <code>Number of copies</code> in the Hop GUI).</p>
+<p class="tableblock">You can set the number of copies string of a transform to include <strong><code>SINGLE_BEAM</code></strong> (click on the transform and select <code>Number of copies</code> in the Hop GUI).
+A transform that gets its rows grouped on a key, such as Group By, Unique Rows or Enhanced JSON Output with key fields, then runs once for all its groups, on every runner.</p>
 <p class="tableblock">A better way to deal with this problem is NOT to insist on creating a single file.  You can include the unique ID of a transform in the filename with variable <code>${Internal.Transform.ID}</code>.  This will allow the various transform copies to write unique files to the same folder.</p></td>
 </tr>
 <tr>
