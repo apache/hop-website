@@ -4360,6 +4360,12 @@ Examples: Beam-only I/O, barriers (<strong>Blocking until transforms finish</str
 <td class="tableblock halign-left valign-top"><p class="tableblock">Reject-to-error style options may not apply; prefer Dataset-oriented dedup semantics.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Row layouts</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A transform reads its rows with the fields the transform before it declares, by position, not with the fields each row was written with as on the local engine.
+A transform that writes its fields in another order, or with extra fields, has its rows put into the declared layout by field name.
+A transform that writes rows without a field it declares fails, and the error names the declared and the written fields.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Transform copies / partitioning GUI</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Ignored. Parallelism comes from <strong>Spark partitions</strong>, not the local-engine copy count or partition schema. See <a href="../specify-copies.html#supported-engines" class="xref page">Specify copies</a> and <a href="../partitioning.html#supported-engines" class="xref page">Partitioning</a>.</p></td>
 </tr>
