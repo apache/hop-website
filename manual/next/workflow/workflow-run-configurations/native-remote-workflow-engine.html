@@ -3243,6 +3243,22 @@ See below for detailed information.</p></td>
 </table>
 </div>
 <div class="sect2">
+<h3 id="_when_the_server_does_not_answer"><a class="link" href="#_when_the_server_does_not_answer">When the server does not answer</a></h3>
+<div class="paragraph">
+<p>Hop asks the server for the status of the workflow at every poll.
+When the server does not answer a poll, for example because the network is down for a moment, Hop writes that to the log and tries again at the next poll.</p>
+</div>
+<div class="paragraph">
+<p>After 5 failed polls in a row the run ends with an error.
+The same happens when the server was restarted and no longer knows the workflow.
+Unless the server went down, the workflow can still be running there.</p>
+</div>
+<div class="paragraph">
+<p>To bridge a longer outage, use a longer <strong>Server poll interval</strong>, or set the variable <code>HOP_SERVER_RETRIES</code> to have Hop repeat every request for the status a number of times.
+See <a href="../../variables.html" class="xref page">Variables</a>.</p>
+</div>
+</div>
+<div class="sect2">
 <h3 id="_export_linked_resources_to_server"><a class="link" href="#_export_linked_resources_to_server">Export linked resources to server</a></h3>
 <div class="paragraph">
 <p>This option sends not just the parent workflow to the server but also all other referenced pipelines and workflows.

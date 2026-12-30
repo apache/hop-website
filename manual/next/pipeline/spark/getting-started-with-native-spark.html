@@ -4089,7 +4089,25 @@ For Iceberg <strong>TABLE</strong> mode, create a <a href="../../metadata-types/
 <p><code>${Internal.Transform.CopyNr}</code> and <code>${Internal.Transform.BundleNr}</code> are set to the Spark partition id as well.</p>
 </div>
 <div class="paragraph">
-<p><strong>Also:</strong> the engine enables Beam-parity parallel-file context so <strong>Text File Output</strong> can auto-append <code><em>&lt;transformId&gt;</em>&lt;partition&gt;</code> to the built filename (same idea as Beam’s <code>beamContext</code> suffix). Relying on <code>${Internal.Transform.ID}</code> in the path remains the clearest approach for operators.</p>
+<p><strong>Also:</strong> a writer that runs on every partition adds <code><em>&lt;transform id&gt;</em>&lt;partition&gt;</code> to the file name it builds, the way it does on the Beam engines, so the partitions do not write one file.
+This holds for Text file output, Microsoft Excel writer, JSON output, Enhanced JSON output, Parquet output, Avro output, XML output, SQL file output and Token replacement.
+Relying on <code>${Internal.Transform.ID}</code> in the path remains the clearest approach for operators.</p>
+</div>
+<div class="paragraph">
+<p>A writer that the engine runs once keeps the file name it was given:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>a writer that needs all rows in one ordered stream, such as vCard output, JSON output that writes blocks, Enhanced JSON output with key fields, Advanced XML output without split, or Cube output without the transform number in its file name;</p>
+</li>
+<li>
+<p>a writer that runs on the driver (run mode <code>DRIVER_ONLY</code>).</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Neither kind closes its file at the end of a batch of rows: it writes one file per partition, or one file in all, and closes it when its rows end.</p>
 </div>
 <div class="admonitionblock note">
 <table>
