@@ -3305,6 +3305,19 @@
 </table>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>beam/beam-bigtable-input.hpl</code>, which reads the table <code>customers</code> of the instance <code>apache-hop-it</code> in the project <code>apache-hop</code>.
+The row key goes to the field <code>key</code>, and the columns <code>lastName</code>, <code>firstName</code>, <code>zipCode</code>, <code>city</code>, <code>birthdate</code>, <code>street</code>, <code>housenr</code>, <code>stateCode</code> and <code>state</code> to String fields with the same names. A column is found by its qualifier, in any column family.
+Change the project, instance and table to your own, set up Google Cloud application default credentials, and run it with a Beam run configuration.</p>
+</div>
+<div class="paragraph">
+<p>To try it without a Google Cloud project, use the <a href="https://cloud.google.com/bigtable/docs/emulator" rel="noopener" target="_blank">Bigtable emulator</a>. Start the emulator, set the environment variable <code>BIGTABLE_EMULATOR_HOST</code> to its host and port, for example <code>localhost:8086</code>, before you start Hop, and create the table in the emulator. With the Direct run configuration the transform then reads from the emulator, without credentials, whatever the project and instance ID.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/azure-event-hubs-writer.html"><span>Previous</span><strong>Azure Event Hubs writer</strong></a>

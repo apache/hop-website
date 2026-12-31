@@ -3308,6 +3308,19 @@
 </table>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_samples"><a class="link" href="#_samples">Samples</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The samples project has <code>beam/pipelines/write-to-bigtable.hpl</code>, which writes two customers to the table <code>customers</code> of the instance <code>hop-bigtable</code> in the project <code>apachehop</code>.
+The row key is <code>id</code>, <code>First name</code> goes to the column <code>firstName</code> in the column family <code>f1</code>, and <code>Last name</code> to <code>lastName</code> in <code>f2</code>.
+Change the project and instance to your own, create the table with the column families <code>f1</code> and <code>f2</code>, set up Google Cloud application default credentials, and run it with a Beam run configuration.</p>
+</div>
+<div class="paragraph">
+<p>To try it without a Google Cloud project, use the <a href="https://cloud.google.com/bigtable/docs/emulator" rel="noopener" target="_blank">Bigtable emulator</a>. Start the emulator, set the environment variable <code>BIGTABLE_EMULATOR_HOST</code> to its host and port, for example <code>localhost:8086</code>, before you start Hop, and create the table in the emulator. With the Direct run configuration the transform then writes to the emulator, without credentials, whatever the project and instance ID.</p>
+</div>
+</div>
+</div>
     </article>
 <nav class="pagination" data-pagefind-ignore aria-label="Page">
   <a class="pagination__prev" href="../../../../manual/next/pipeline/transforms/beambigtableinput.html"><span>Previous</span><strong>Beam Bigtable input</strong></a>
