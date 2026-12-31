@@ -3322,7 +3322,8 @@ integration tests.
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Truncate only when there are rows</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Leave the target table alone when the incoming stream turns out to be empty. Without this, an empty stream still truncates.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Leave the target table alone when the incoming stream turns out to be empty. Without this, an empty stream still truncates.
+A pipeline that is stopped or fails before the first row arrives does not.</p></td>
 </tr>
 </tbody>
 </table>

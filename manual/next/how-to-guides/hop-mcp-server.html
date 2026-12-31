@@ -3222,6 +3222,7 @@ Values are never harvested: no passwords, no connection settings, no variable va
 </div>
 <div class="paragraph">
 <p><code>hop mcp serve</code> answers the assistant from that store, and reads the files of the project to check them or to propose a change.
+To tell how the pipelines and workflows ran, it reads what Hop recorded of their executions.
 The MCP client starts <code>hop mcp serve</code> itself and talks to it over standard input and output: there is no server to start by hand and no port to open.</p>
 </div>
 </div>
@@ -3424,6 +3425,19 @@ For example:</p>
 <p>To answer the first question, the assistant searches the transforms for <code>Table input</code>, then reads each one it finds to get its pipeline: a handful of tool calls, each listed by the client.
 To check a file, it uses <code>validate_file</code>, which reports what <code>hop schema --validate</code> reports: elements Hop doesn&#8217;t read, and connections or other metadata that don&#8217;t exist.</p>
 </div>
+<div class="paragraph">
+<p>The assistant can also tell how pipelines and workflows ran, when their run configurations record executions in an <a href="../metadata-types/execution-information-location.html" class="xref page">execution information location</a> of the project:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>"Which pipelines failed last night, and in which transform?"</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>See <a href="../hop-tools/hop-mcp.html#_executions" class="xref page">Executions</a>.</p>
+</div>
 </div>
 </div>
 <div class="sect1">
@@ -3486,9 +3500,9 @@ See <a href="../hop-tools/hop-mcp.html#_proposals" class="xref page">Proposals</
 </ul>
 </div>
 <div class="paragraph">
-<p>With the <strong>Propose tools</strong> on, the assistant does see the settings of pipelines and workflows, such as SQL and URLs.
+<p>With the <strong>Propose tools</strong> on, the assistant does see the settings of pipelines and workflows, such as SQL and URLs, and the logs of their executions, which can hold data.
 Redaction goes by name and by Hop&#8217;s encoded passwords: a secret anywhere else, such as a password in a SQL statement, a URL or a description, is served.
-Keep secrets in variables whose names match a pattern, and leave the <strong>Propose tools</strong> off when the assistant may not see the settings.</p>
+Keep secrets in variables whose names match a pattern, and leave the <strong>Propose tools</strong> off when the assistant may not see the settings or the logs.</p>
 </div>
 <div class="paragraph">
 <p>What the server returns goes to the AI provider of your client, with the rest of the conversation.

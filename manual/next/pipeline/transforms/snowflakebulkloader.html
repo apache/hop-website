@@ -3289,7 +3289,7 @@ With <strong>Schema</strong> empty, a table or stage name typed as <code>schema.
 <p><strong>Truncate table</strong>: (Y/N) Empty the target table before loading. This is the master switch for truncate.</p>
 </li>
 <li>
-<p><strong>Only when rows are received</strong>: (Y/N) Only used when <strong>Truncate table</strong> is checked. If checked, truncate only when at least one input row arrives. If unchecked, always truncate (including when the input is empty).</p>
+<p><strong>Only when rows are received</strong>: (Y/N) Only used when <strong>Truncate table</strong> is checked. If checked, truncate only when at least one input row arrives. If unchecked, always truncate (including when the input is empty, but not when the pipeline is stopped or fails before the first row arrives).</p>
 </li>
 <li>
 <p><strong>Staging location type</strong>: The type of Snowflake stage to use to store the files.</p>

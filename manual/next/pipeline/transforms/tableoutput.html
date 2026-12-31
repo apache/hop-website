@@ -3290,7 +3290,8 @@ Commit the connection every N rows if N is larger than zero (0); otherwise, don&
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Truncate table</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Select if you want the table to be truncated before the first row is inserted into the table</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Select if you want the table to be truncated before the first row is inserted into the table.
+Without any rows it is truncated too, but not when the pipeline is stopped or fails before the first row arrives.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Truncate on first row</p></td>

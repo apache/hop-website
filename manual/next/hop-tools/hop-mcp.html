@@ -3495,6 +3495,16 @@ Hop logs each refused token with the reason, and which caller, the subject of th
 <td class="tableblock halign-left valign-top"><p class="tableblock">Validates a pipeline or workflow of the project as it is now, as <code>hop schema --validate</code> does. Only offered with a project. See <a href="#_validating_a_file">Validating a file</a>.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read tools</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>list_executions</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Lists the newest executions of the pipelines and workflows of the project, with their status and times. Takes <code>type</code>, <code>status</code>, <code>text</code>, <code>children</code> and <code>limit</code>. Only offered with a project. See <a href="#_executions">Executions</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read tools</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>get_execution</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Returns one execution by id: the row counts of its transforms, what kind of failure it had and where that started, and with <code>children</code> what it started. Only offered with a project.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Propose tools</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>propose_pipeline_change</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Proposes a change to a pipeline of the project, or a new one with <code>create</code>, as a list of edit operations. See <a href="#_proposals">Proposals</a>.</p></td>
@@ -3531,6 +3541,11 @@ Hop logs each refused token with the reason, and which caller, the subject of th
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Propose tools</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>get_execution_log</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Returns the log of an execution, and its failure with the message. See <a href="#_the_log_of_an_execution">The log of an execution</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Propose tools</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>lint_file</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Lints a pipeline, workflow or metadata file of the project, or the file as one of the caller&#8217;s proposals would leave it, with the project&#8217;s lint rules and Hop&#8217;s static checks. Runs nothing the file holds and connects to nothing. Offered when the Lint plugin is installed. See <a href="hop-lint.html#_agents" class="xref page">hop lint</a>.</p></td>
 </tr>
@@ -3549,7 +3564,7 @@ Hop logs each refused token with the reason, and which caller, the subject of th
 <div class="paragraph">
 <p><strong>Read tools</strong> is on by default, <strong>Propose tools</strong> and <strong>Apply tools</strong> are off.
 The apply tools need the propose tools: without them there is nothing to apply, and Hop logs an error.
-The read tools and <code>get_proposal</code>, <code>list_proposals</code>, <code>get_transform</code>, <code>get_action</code> and <code>lint_file</code> are read-only; <code>apply_proposal</code> is the only tool that writes to the project.</p>
+The read tools and <code>get_proposal</code>, <code>list_proposals</code>, <code>get_transform</code>, <code>get_action</code>, <code>get_execution_log</code> and <code>lint_file</code> are read-only; <code>apply_proposal</code> is the only tool that writes to the project.</p>
 </div>
 </div>
 <div class="sect2">
@@ -3672,6 +3687,133 @@ Messages are redacted as the XML of a proposal is, see <a href="#_redaction">Red
 </div>
 </div>
 <div class="sect2">
+<h3 id="_executions"><a class="link" href="#_executions">Executions</a></h3>
+<div class="paragraph">
+<p><code>list_executions</code> and <code>get_execution</code> tell how the pipelines and workflows of the project ran, so an assistant can answer "why did the load fail last night?".
+They read what Hop recorded in an <a href="../metadata-types/execution-information-location.html" class="xref page">execution information location</a> of the project, wherever the pipeline or workflow ran, and run nothing themselves.
+Hop only records the executions of a <a href="../pipeline/pipeline-run-configurations/pipeline-run-configurations.html" class="xref page">pipeline</a> or <a href="../workflow/workflow-run-configurations/workflow-run-configurations.html" class="xref page">workflow run configuration</a> that names a location.
+Both tools take the name of the <code>location</code>, which can be left out when the project has only one.</p>
+</div>
+<div class="paragraph">
+<p><code>list_executions</code> returns the newest executions first, 50 of them unless <code>limit</code> says otherwise, and <code>more</code> when there can be older ones.
+<code>type</code> is <code>pipeline</code> or <code>workflow</code>, <code>status</code> is <code>failed</code>, <code>running</code> or <code>finished</code>, and <code>text</code> is part of the name, the id or the start date, such as <code>2026/12/31</code>.
+It leaves out what another execution started, such as the pipelines of a workflow: <code>get_execution</code> gives what a listed execution started, and with <code>children</code> true they are listed as well, each with the <code>parentId</code> of the execution that started it.</p>
+</div>
+<div class="paragraph">
+<p>Ask for the children to find every failure.
+When the run configuration of a workflow names no location, or its file is one of the <strong>Excluded files</strong>, the workflow isn&#8217;t listed, but a pipeline it started can still be recorded, and nothing else leads to it.
+A File location lists no children, and neither does a Remote location when the location on the server is a File location: the result has a <code>note</code> that says so, and such a pipeline can only be read by its id.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>json</div><pre class="highlightjs highlight is-highlighted"><code class="language-json hljs" data-lang="json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;location&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;local-audit&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;executions&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;e39ded1f-408a-494d-bda1-b10d6271341e&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;load-orders&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;pipeline&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;path&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;subject/load-orders.hpl&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Finished (with errors)&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;failed&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;startedAt&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2026-12-26T02:00:04.751Z&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;endedAt&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2026-12-26T02:00:14.850Z&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;durationMs&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">10099</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;more&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">false</span></span>
+<span class="hljs-punctuation">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The times are in UTC.
+<code>path</code> is relative to the project home; it is left out when the file isn&#8217;t in there, such as the copy a Hop Server was sent.
+A database location lists executions without it, and <code>get_execution</code> does give it.
+An execution that hasn&#8217;t ended has <code>secondsSinceUpdate</code> instead of <code>endedAt</code>: Hop updates a running execution every few seconds, so one that wasn&#8217;t updated for minutes was most likely killed.</p>
+</div>
+<div class="paragraph">
+<p><code>get_execution</code> takes the <code>id</code> and adds the run configuration, the log level and, for a pipeline, the metrics of each transform copy as Hop recorded them, without those that are 0.
+A failed execution has its <code>failure</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>json</div><pre class="highlightjs highlight is-highlighted"><code class="language-json hljs" data-lang="json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;category&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;CONNECTIVITY&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;phase&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;RUN&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;component&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;kind&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;transform&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;pluginId&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;TableInput&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Read orders&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;exception&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;java.net.ConnectException&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;sqlState&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;08001&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;executionId&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;25919e44-c83d-49d6-8da8-eed20fca941e&quot;</span>
+<span class="hljs-punctuation">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>category</code> and <code>phase</code> are those of the <a href="../hop-run/index.html#_result_file" class="xref page">result file</a> of Hop Run.
+The failure is the one it all started with: for a workflow that can be a transform of a pipeline it started, and <code>executionId</code> is the execution that transform ran in.
+When an action couldn&#8217;t start its pipeline or workflow, the failure is that of the action, and the pipeline or workflow has one of its own: <code>children</code> leads to it.
+It has no message, which can quote settings and data; see <a href="#_the_log_of_an_execution">The log of an execution</a>.
+Hop 2.20 and earlier recorded no failures, and neither do runs with a remote, Beam or Spark run configuration.</p>
+</div>
+<div class="paragraph">
+<p>With <code>children</code> true, the result also has the <code>actions</code> of a workflow that ran, in the order they started, and the pipelines and workflows the execution <code>started</code>, each with the action or transform it was <code>startedBy</code>.
+The location is searched for them, which can take long when it holds many executions.
+The newest 500 actions and 100 started executions are returned; <code>actionsTotal</code> and <code>startedTotal</code> tell how many there are when that is more.</p>
+</div>
+<div class="paragraph">
+<p>Only executions of the project are served:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>When the project has an id (<strong>Project id</strong> in the <a href="../projects/projects-environments.html" class="xref page">project settings</a>), the executions with the id of another project are left out.
+Without one, the executions of projects that share a location can&#8217;t be told apart, here or in Hop GUI.</p>
+</li>
+<li>
+<p>The executions of a file that matches the <strong>Excluded files</strong> of the MCP configuration are left out, also when the project was in another folder where it ran, such as in a container.
+While there are excluded files, so are the executions that don&#8217;t tell which file of the project they ran: of a package sent to a Hop Server, and of a pipeline or workflow without a file.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Opening a location prepares it as Hop GUI does: a file location creates its root folder when <strong>Create folder?</strong> is on.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_the_log_of_an_execution"><a class="link" href="#_the_log_of_an_execution">The log of an execution</a></h3>
+<div class="paragraph">
+<p><code>get_execution_log</code> takes the <code>id</code> of an execution, and returns its <code>failure</code> with the <code>message</code>, and its log.
+Without an <code>offset</code> it returns the last lines of the log, 200 of them unless <code>limit</code> says otherwise:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>json</div><pre class="highlightjs highlight is-highlighted"><code class="language-json hljs" data-lang="json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;location&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;local-audit&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;25919e44-c83d-49d6-8da8-eed20fca941e&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;load-orders&quot;</span><span class="hljs-punctuation">,</span>
+  ...
+  <span class="hljs-attr">&quot;failure&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;category&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;CONNECTIVITY&quot;</span><span class="hljs-punctuation">,</span>
+    ...
+    <span class="hljs-attr">&quot;message&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Error connecting to database: (using class org.postgresql.Driver)\nConnection to db.example.com:5432 refused.&quot;</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;total&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1251</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;offset&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1051</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;lines&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">200</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;log&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2026/12/26 02:00:14 - Read orders.0 - ...&quot;</span>
+<span class="hljs-punctuation">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>total</code> is the number of lines of the log, <code>offset</code> how many of them come before the ones returned and <code>lines</code> how many are returned.
+A call returns no more than 100,000 characters, and the first 4,000 of a longer line.</p>
+</div>
+<div class="paragraph">
+<p>The log of a workflow holds what the pipelines and workflows it started logged, when they ran in the same process, including those of excluded files.
+This is a propose tool, not a read tool, because a log can quote settings and data, such as SQL, a URL or the rows of a Write to log transform.
+Its secrets are masked, see <a href="#_redaction">Redaction</a>.</p>
+</div>
+</div>
+<div class="sect2">
 <h3 id="_property_keys_of_a_plugin"><a class="link" href="#_property_keys_of_a_plugin">Property keys of a plugin</a></h3>
 <div class="paragraph">
 <p><code>get_component_schema</code> takes the <code>kind</code>, <code>transform</code> or <code>action</code>, and the <code>pluginId</code> of a plugin of the Hop installation, such as <code>TableInput</code>.
@@ -3684,9 +3826,11 @@ It returns the keys that <code>configure_transform</code> and <code>configure_ac
   <span class="hljs-attr">&quot;pluginId&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;TableInput&quot;</span><span class="hljs-punctuation">,</span>
   <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Table input&quot;</span><span class="hljs-punctuation">,</span>
   <span class="hljs-attr">&quot;properties&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
-    <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;key&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;connection&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;text&quot;</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;key&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;connection&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;text&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;metadataType&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;rdbms&quot;</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
     <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;key&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;execute_each_row&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;boolean&quot;</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
-    <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;key&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;sql&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;text&quot;</span> <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;key&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;limit&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;text&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;default&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;0&quot;</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;key&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;use_named_parameters&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;boolean&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;default&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;description&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Enable this option to bind incoming fields with named {fieldName} parameters in SQL.&quot;</span> <span class="hljs-punctuation">}</span>
   <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
   <span class="hljs-attr">&quot;otherKeys&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">]</span>
 <span class="hljs-punctuation">}</span></code></pre>
@@ -3698,7 +3842,24 @@ A dotted key, such as <code>file.name</code>, sets a property of a nested object
 <code>otherKeys</code> are properties these edits can&#8217;t set, such as maps: change those with <code>replace_transform</code> or <code>replace_action</code>.</p>
 </div>
 <div class="paragraph">
+<p>What else the plugin tells about a key is there too:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>description</code>: what it is for.</p>
+</li>
+<li>
+<p><code>default</code>: what a new transform or action has. A key without one is empty or false, except a list or a password: their defaults aren&#8217;t shown.</p>
+</li>
+<li>
+<p><code>metadataType</code>: its value is the name of a metadata object of this type, such as a database connection for <code>rdbms</code>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
 <p>A <code>list</code>, such as the fields of Add constants, has <code>items</code>: their <code>type</code>, or for an object the keys of its <code>properties</code>.
+An object in an item, such as the value of a condition of Filter rows, has the type <code>object</code> and <code>properties</code> as well, and is given as a JSON object.
 The edits take a list as a JSON array that replaces the whole list.
 The items and their values are written as in the XML of the file, as <code>get_transform</code> and <code>get_action</code> show them: a data type by its name, such as <code>Integer</code>, and an enum as the file holds it.
 For example, <code>configure_transform</code> with these <code>properties</code> gives an Add constants transform two fields:</p>
@@ -3717,7 +3878,8 @@ For example, <code>configure_transform</code> with these <code>properties</code>
 <p>A list goes by the tag around its items, such as <code>fields</code> for <code>&lt;fields&gt;&lt;field&gt;</code>, or by the tag of its items when there is none.
 An item with a key its properties don&#8217;t have, or a value they don&#8217;t take, isn&#8217;t set, and nor is the rest of the list.
 A plugin without keys gets a <code>note</code> that says so.
-The keys are found as the edits set them, on a new transform or action of the plugin, so every key the tool lists is one the edits set, given a value the plugin takes: some plugins only take certain texts, such as <code>csv</code> or <code>json</code> for the <code>data_type</code> of Snowflake bulk loader.</p>
+The keys are found as the edits set them, on a new transform or action of the plugin, so every key the tool lists is one the edits set, given a value the plugin takes: some plugins only take certain texts, such as <code>csv</code> or <code>json</code> for the <code>data_type</code> of Snowflake bulk loader.
+A key whose value the plugin doesn&#8217;t take, and one the file of the transform or action doesn&#8217;t hold, is reported as not set.</p>
 </div>
 <div class="paragraph">
 <p>With <code>xmlSchema</code> true, the result also holds the XML Schema of the plugin&#8217;s <code>transform</code> or <code>action</code> element, as <a href="hop-schema.html" class="xref page"><code>hop schema</code></a> writes it.
@@ -3958,6 +4120,10 @@ To change other settings of a transform or action that has a secret, use <code>c
 <p>A search doesn&#8217;t return a node that only matched in redacted text.</p>
 </li>
 <li>
+<p>In a log and the message of a failure, Hop masks credentials with asterisks, as it does in its own messages: the login in a URL, the value of a <code>name=value</code> or JSON pair whose name says it is a credential, and the value of each variable of the project whose name does or matches a pattern, when it is at least 4 characters long.
+Passwords encoded by Hop and the text of XML elements are redacted as above.</p>
+</li>
+<li>
 <p>The checks of <code>validate_file</code> and of proposals run without the variables whose names match a pattern, and without variable resolvers such as <code>#{vault:db:password}</code>.
 A connection named <code>${DB_PASSWORD}</code> stays <code>${DB_PASSWORD}</code> in a finding: the checks skip a name they can&#8217;t resolve, rather than report it as missing.</p>
 </li>
@@ -3977,10 +4143,10 @@ Over HTTP a caller is who its access token says it is, and the scopes of the tok
 <div class="ulist">
 <ul>
 <li>
-<p><strong>Read tools</strong>: the names, descriptions and types the harvest stored, the schemas of the metadata types, and what <code>validate_file</code> finds in a file of the project. No settings of transforms or actions.</p>
+<p><strong>Read tools</strong>: the names, descriptions and types the harvest stored, the schemas of the metadata types, what <code>validate_file</code> finds in a file of the project, and when its pipelines and workflows ran, with their status, row counts and the kind of a failure. No settings of transforms or actions.</p>
 </li>
 <li>
-<p><strong>Propose tools</strong>: the settings of pipelines and workflows as well, such as SQL and URLs, in diffs, proposals and the XML of <code>get_transform</code> and <code>get_action</code>, and in the findings of <code>lint_file</code>, which can quote a setting. Nothing is written, and nothing a proposal holds is run.</p>
+<p><strong>Propose tools</strong>: the settings of pipelines and workflows as well, such as SQL and URLs, in diffs, proposals and the XML of <code>get_transform</code> and <code>get_action</code>, and in the findings of <code>lint_file</code>, which can quote a setting, and what their executions logged, which can hold data. Nothing is written, and nothing a proposal holds is run.</p>
 </li>
 <li>
 <p><strong>Apply tools</strong>: <code>apply_proposal</code> writes a proposal to the project.</p>
@@ -3990,7 +4156,9 @@ Over HTTP a caller is who its access token says it is, and the scopes of the tok
 <div class="paragraph">
 <p>The files of the project are named by a path relative to the project home.
 A path that starts with <code>/</code>, holds <code>:</code>, <code>${</code> or a segment that starts with <code>.</code> (such as <code>..</code> or a hidden folder), or matches <strong>Excluded files</strong>, is refused by every tool, as is the name of a new metadata object that would leave its folder.
-A symbolic link in the project that points out of it is followed: whoever can add one can edit the project already.</p>
+A symbolic link in the project that points out of it is followed: whoever can add one can edit the project already.
+Executions are named by their id, in an execution information location of the project; an id that is a path or a query is refused.
+What goes wrong in a location is logged by Hop: the client is only told what kind of error it was, as the message can hold the address of a server or database.</p>
 </div>
 <div class="sect3">
 <h4 id="_text_of_the_project_is_data"><a class="link" href="#_text_of_the_project_is_data">Text of the project is data</a></h4>
@@ -4038,6 +4206,7 @@ Install only plugins you trust.</p>
 <div class="paragraph">
 <p>See <a href="#_redaction">Redaction</a> for how secrets are left out.
 Redaction goes by names and by Hop&#8217;s encoded passwords: a secret in a field whose name matches no pattern is served, such as a password in a description, in a SQL literal or in a URL.
+A log can hold any data a pipeline writes to it: a value in there that is no known secret is served.
 Results and errors of the tools that return project text go through the same redaction.</p>
 </div>
 </div>
