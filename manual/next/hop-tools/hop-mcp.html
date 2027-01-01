@@ -3255,6 +3255,11 @@ In Hop Gui, the <strong>Harvest</strong> button of the MCP configuration editor 
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Project</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Database tables</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The tables its transforms and actions read, write or use in another way, by name and connection. See <a href="#_database_tables">Database tables</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Project</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Project</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Name, parent project and environment</p></td>
 </tr>
@@ -3268,6 +3273,25 @@ A name given as a variable expression, such as a connection named <code>'${DB_CO
 <p>The metadata objects of a project include those it inherits: from a parent project, the shared metadata or the Hop configuration.
 Each object says where it is defined (<code>definedIn</code>): the name of a project, <code>shared</code>, <code>metadata-folder</code> (a metadata folder outside the registered projects, such as the one of the Hop configuration), <code>export-file</code> or <code>other</code>, and <code>inherited</code> is <code>true</code> when that isn&#8217;t the harvested project.
 Folders and paths are not stored.</p>
+</div>
+<div class="sect2">
+<h3 id="_database_tables"><a class="link" href="#_database_tables">Database tables</a></h3>
+<div class="paragraph">
+<p>The harvest finds the tables a transform or action uses in what it declares for data lineage, in its settings and in its SQL, also when that is in a file of the project.
+Nothing runs, and no database is asked for anything.
+The <a href="../technology/openlineage/index.html" class="xref page">OpenLineage</a> plugin reads the SQL when it is installed.
+Without it, the harvest looks for the names that come after words such as <code>FROM</code>, <code>JOIN</code> and <code>INTO</code>.</p>
+</div>
+<div class="paragraph">
+<p>A table is kept with the name the project gives it.
+So <code>orders</code> and <code>public.orders</code> are two tables, and so is <code>orders</code> on two connections.
+A variable stays an expression, as in <code>${SCHEMA}.orders</code>: its value is not harvested.</p>
+</div>
+<div class="paragraph">
+<p>Not every use of a table can be told, for example when a field names the table or the SQL can&#8217;t be read.
+A transform or action with such a use points to a table with the name <code>?</code> on its connection.
+For any other table, <code>get_node</code> names that one as <code>unknownTables</code>: what uses it may use the other table as well.</p>
+</div>
 </div>
 </div>
 </div>
@@ -3467,7 +3491,7 @@ Hop logs each refused token with the reason, and which caller, the subject of th
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Read tools</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>list_nodes</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Lists the nodes with one label: the <code>pipeline</code>, <code>workflow</code>, <code>transform</code>, <code>action</code>, <code>metadata</code>, <code>variable</code> and <code>project</code> nodes of the project, or the <code>transform-type</code>, <code>action-type</code>, <code>metadata-type</code>, <code>database-type</code>, <code>vfs-type</code> and <code>variable-resolver-type</code> nodes of the Hop installation. Takes <code>offset</code> and <code>limit</code>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Lists the nodes with one label: the <code>pipeline</code>, <code>workflow</code>, <code>transform</code>, <code>action</code>, <code>metadata</code>, <code>variable</code>, <code>table</code> and <code>project</code> nodes of the project, or the <code>transform-type</code>, <code>action-type</code>, <code>metadata-type</code>, <code>database-type</code>, <code>vfs-type</code> and <code>variable-resolver-type</code> nodes of the Hop installation. Takes <code>offset</code> and <code>limit</code>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Read tools</p></td>
@@ -3477,12 +3501,17 @@ Hop logs each refused token with the reason, and which caller, the subject of th
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Read tools</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>search_nodes</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Finds the nodes whose name or description contains a text, ignoring case. It doesn&#8217;t search what a pipeline or workflow uses: search for the variable, metadata object, pipeline or workflow itself, and <code>get_node</code> shows what refers to it. Search for a pipeline or workflow by its name, without the <code>.hpl</code> or <code>.hwf</code> extension. Data files, such as a CSV file, aren&#8217;t in the store: finding nothing doesn&#8217;t mean that nothing uses the file. When a search with a label finds nothing but nodes with other labels match, <code>otherLabels</code> says how many per label, up to 200 each. Only offered when the store can search; the SQLite store can.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Finds the nodes whose name or description contains a text, ignoring case. It doesn&#8217;t search what a pipeline or workflow uses: search for the variable, metadata object, database table, pipeline or workflow itself, and <code>get_node</code> shows what refers to it. Search for a pipeline or workflow by its name, without the <code>.hpl</code> or <code>.hwf</code> extension. Data files, such as a CSV file, aren&#8217;t in the store: finding nothing doesn&#8217;t mean that nothing uses the file. When a search with a label finds nothing but nodes with other labels match, <code>otherLabels</code> says how many per label, up to 200 each. Only offered when the store can search; the SQLite store can.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Read tools</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>get_component_schema</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Returns the property keys of a transform or action plugin that <code>configure_transform</code> and <code>configure_action</code> take, and on request the XML Schema of its element. See <a href="#_property_keys_of_a_plugin">Property keys of a plugin</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read tools</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>get_documentation</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Returns a page of this user manual: of a transform, action, metadata type or database type, of a path, or the pages that have some words. See <a href="#_documentation">Documentation</a>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Read tools</p></td>
@@ -3531,6 +3560,11 @@ Hop logs each refused token with the reason, and which caller, the subject of th
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Propose tools</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>compare_files</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Compares two pipelines, or two workflows, of the project as they are now. See <a href="#_comparing_two_files">Comparing two files</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Propose tools</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>get_transform</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Returns the XML of one transform of a pipeline of the project as it is now, as <code>replace_transform</code> takes it. See <a href="#_reading_a_transform_or_action">Reading a transform or action</a>.</p></td>
 </tr>
@@ -3564,14 +3598,15 @@ Hop logs each refused token with the reason, and which caller, the subject of th
 <div class="paragraph">
 <p><strong>Read tools</strong> is on by default, <strong>Propose tools</strong> and <strong>Apply tools</strong> are off.
 The apply tools need the propose tools: without them there is nothing to apply, and Hop logs an error.
-The read tools and <code>get_proposal</code>, <code>list_proposals</code>, <code>get_transform</code>, <code>get_action</code>, <code>get_execution_log</code> and <code>lint_file</code> are read-only; <code>apply_proposal</code> is the only tool that writes to the project.</p>
+The read tools are read-only, and so are the propose tools that only look something up.
+Only the apply tools write to the pipelines, workflows and metadata of the project.</p>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_tools_of_other_plugins"><a class="link" href="#_tools_of_other_plugins">Tools of other plugins</a></h3>
 <div class="paragraph">
 <p>A plugin can add tools of the <strong>Read tools</strong> or <strong>Propose tools</strong> scope: agent tools, see the plugin type <code>AgentToolPluginType</code> in the development manual.
-<code>get_metadata_schema</code> and <code>propose_metadata_object</code> are agent tools of the MCP plugin itself, and the Lint plugin adds <code>lint_file</code>.
+<code>get_documentation</code>, <code>get_metadata_schema</code> and <code>propose_metadata_object</code> are agent tools of the MCP plugin itself, and the Lint plugin adds <code>lint_file</code>.
 The server lists them with the tools of their scope, and keeps its rules for them:</p>
 </div>
 <div class="ulist">
@@ -3887,6 +3922,35 @@ A key whose value the plugin doesn&#8217;t take, and one the file of the transfo
 </div>
 </div>
 <div class="sect2">
+<h3 id="_documentation"><a class="link" href="#_documentation">Documentation</a></h3>
+<div class="paragraph">
+<p>The schemas say which properties there are and their type.
+What a property is for, and which texts it takes, such as <code>Basic</code> or <code>OAuth 2</code> for the authentication type of a REST connection, is in this user manual.
+<code>get_documentation</code> returns its pages, as the AsciiDoc text of the version the MCP plugin was built with, so it needs no network.
+Ask for a page in one of these ways:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>kind</code> and <code>id</code>: the page of a plugin of the Hop installation. The <code>kind</code> is <code>transform</code>, <code>action</code>, <code>metadata</code> or <code>database</code>, and the <code>id</code> that of the plugin, such as <code>FilterRows</code>, or the key of a metadata type, such as <code>rest-connection</code>.</p>
+</li>
+<li>
+<p><code>page</code>: the page at a path, such as <code>pipeline/errorhandling.adoc</code>, as the <code>xref:</code> links in the text of other pages give it.</p>
+</li>
+<li>
+<p><code>search</code>: the pages that have all the words, with their title and description, up to 20. Pages with the words in their title come first.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The result holds the path of the <code>page</code>, its <code>title</code>, its <code>url</code> on the Hop web site and its <code>text</code>, without images and with the snippets it includes.
+A page of over 30,000 characters is cut at a section: <code>cut</code> is true and <code>sections</code> lists the titles of its sections, to ask for with <code>section</code>.</p>
+</div>
+<div class="paragraph">
+<p>For a plugin that isn&#8217;t part of Hop, the error says where its documentation is.</p>
+</div>
+</div>
+<div class="sect2">
 <h3 id="_proposals"><a class="link" href="#_proposals">Proposals</a></h3>
 <div class="paragraph">
 <p>A propose tool takes the path of a pipeline (<code>.hpl</code>) or workflow (<code>.hwf</code>), relative to the project home, and a list of edits.
@@ -3928,6 +3992,10 @@ Nothing is written to the project until the proposal is applied, see <a href="#_
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>move_transform</code>, <code>move_action</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>name</code>, <code>x</code>, <code>y</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>arrange_transforms</code>, <code>arrange_actions</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional <code>names</code>, a list: only those, as a block where they are now</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>add_hop</code></p></td>
@@ -3972,6 +4040,11 @@ So a <code>delete_hop</code> names the hop as the file has it now, before any <c
 A <code>change_hop</code> can&#8217;t change a hop that a <code>delete_hop</code> of the same list removes.</p>
 </div>
 <div class="paragraph">
+<p><code>arrange_transforms</code> and <code>arrange_actions</code> lay out what is there by then along the hops, from left to right and without overlaps, as <strong>Arrange transforms</strong> and <strong>Arrange actions</strong> in Hop GUI do with their default settings.
+As the last edit of a list, it saves the assistant working out a place for everything it adds.
+With <code>names</code>, the rest stays where somebody put it, and the block goes where the top-left corner of those is: new ones need an <code>x</code> and <code>y</code> at a free place.</p>
+</div>
+<div class="paragraph">
 <p>When an edit can&#8217;t be applied, such as a hop to a transform that doesn&#8217;t exist, no proposal is made and the error lists every such edit.
 When the order of the hop deletes may be why, the error says so.
 A proposal of a change to a file that the edits don&#8217;t change is refused, and so is a path that leaves the project home, names a hidden file or folder or matches the <strong>Excluded files</strong> of the MCP configuration.</p>
@@ -4003,6 +4076,57 @@ Both read the file as it is now, not as the last harvest found it, change nothin
 <p>The XML is what <code>replace_transform</code> and <code>replace_action</code> take: an MCP client can change a setting in it and propose it back.
 For a transform or action with a secret, use <code>configure_transform</code> or <code>configure_action</code> instead, see <a href="#_redaction">Redaction</a>.
 These are propose tools, not read tools, because they serve the settings, such as SQL or a URL, which the read tools never do.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_comparing_two_files"><a class="link" href="#_comparing_two_files">Comparing two files</a></h3>
+<div class="paragraph">
+<p><code>compare_files</code> compares two pipelines, or two workflows, of the project, such as a pipeline and a copy of it that someone changed.
+It takes their paths as <code>path</code> and <code>otherPath</code>, and reads both as they are now:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<div class="code-lang" data-pagefind-ignore>json</div><pre class="highlightjs highlight is-highlighted"><code class="language-json hljs" data-lang="json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;path&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;load/orders.hpl&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;otherPath&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;load/orders-new.hpl&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;same&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;onlyInOtherPath&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;transforms&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Sort by day&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;pluginId&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;SortRows&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;hops&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;from&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Read orders&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;to&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Sort by day&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;enabled&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;renamed&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Done&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;otherName&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;End&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;changed&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Read orders&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;pluginId&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;TableInput&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;diff&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;@@ -14,7 +14,7 @@\n ...\n-  &lt;sql&gt;SELECT * FROM orders&lt;/sql&gt;\n+  &lt;sql&gt;SELECT * FROM open_orders&lt;/sql&gt;\n ...&quot;</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span></code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>onlyInPath</code> and <code>onlyInOtherPath</code> hold the transforms or actions and the hops that only one of the files has.
+A hop that is enabled in one file and disabled in the other is in both.</p>
+</li>
+<li>
+<p><code>renamed</code> holds those with the same settings and another name.</p>
+</li>
+<li>
+<p><code>changed</code> holds those with the same name and other settings, with a diff from <code>path</code> to <code>otherPath</code>. The error handling of a transform is part of its settings.</p>
+</li>
+<li>
+<p><code>settings</code> is a diff of the rest of the files, such as the description, the parameters and the notes.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Where a transform, action or note is on the canvas doesn&#8217;t count, nor who saved the files, when and with which version of Hop, nor a name that follows the name of the file.
+A setting that is empty in one file and left out of the other doesn&#8217;t count either.
+All diffs together have up to 50,000 characters: <code>settings</code> is cut off there, and a transform or action whose diff doesn&#8217;t fit comes without it.
+A <code>note</code> says so, and <code>name</code> compares that one by itself.</p>
 </div>
 </div>
 <div class="sect2">
@@ -4103,9 +4227,9 @@ One proposal is applied at a time, and the file is checked right before it is wr
 <p>A password encoded by Hop, such as <code>Encrypted 2be98afc86aa7f2e4cb79ce10df90acde</code>, is replaced wherever it appears, with or without patterns.</p>
 </li>
 <li>
-<p>In the diff and file of a proposal, and in the XML <code>get_transform</code> and <code>get_action</code> return, the text of an XML element whose name matches a pattern, such as <code>&lt;password&gt;</code>, is replaced by <code>[redacted]</code>.
+<p>In the diff and file of a proposal, in the XML <code>get_transform</code> and <code>get_action</code> return and in the diffs of <code>compare_files</code>, the text of an XML element whose name matches a pattern, such as <code>&lt;password&gt;</code>, is replaced by <code>[redacted]</code>.
 In those of a new metadata object, the text value of a key that matches a pattern is, unless it only refers to variables: the person who reviews the proposal sees which variable holds the password.
-Proposals, <code>get_transform</code> and <code>get_action</code> do serve the other settings of pipelines and workflows, such as SQL; leave <strong>Propose tools</strong> off when an MCP client may not see those.
+Proposals, <code>get_transform</code>, <code>get_action</code> and <code>compare_files</code> do serve the other settings of pipelines and workflows, such as SQL; leave <strong>Propose tools</strong> off when an MCP client may not see those.
 A diff shows <code>[redacted, changed]</code> for a secret the proposal replaces by another one.
 It compares encoded passwords by what they decode to, so an unchanged password doesn&#8217;t show as changed with a password encoder that encodes it differently on each save, such as AES2.</p>
 </li>
@@ -4143,7 +4267,7 @@ Over HTTP a caller is who its access token says it is, and the scopes of the tok
 <div class="ulist">
 <ul>
 <li>
-<p><strong>Read tools</strong>: the names, descriptions and types the harvest stored, the schemas of the metadata types, what <code>validate_file</code> finds in a file of the project, and when its pipelines and workflows ran, with their status, row counts and the kind of a failure. No settings of transforms or actions.</p>
+<p><strong>Read tools</strong>: the names, descriptions and types the harvest stored, the schemas of the metadata types, this user manual, what <code>validate_file</code> finds in a file of the project, and when its pipelines and workflows ran, with their status, row counts and the kind of a failure. No settings of transforms or actions.</p>
 </li>
 <li>
 <p><strong>Propose tools</strong>: the settings of pipelines and workflows as well, such as SQL and URLs, in diffs, proposals and the XML of <code>get_transform</code> and <code>get_action</code>, and in the findings of <code>lint_file</code>, which can quote a setting, and what their executions logged, which can hold data. Nothing is written, and nothing a proposal holds is run.</p>
@@ -4173,7 +4297,7 @@ Hop can&#8217;t tell those from data, so it marks the text instead:</p>
 <p>The text the model reads of each result, and of each error, of a tool that returns project text, is a notice and the result between <code>&lt;project-data-…&gt;</code> tags.
 Each call has tags with an id of its own, which the text inside can&#8217;t know and so can&#8217;t close.
 Programs read the same result without the notice as structured content (<code>structuredContent</code>).
-<code>get_metadata_schema</code> returns text of Hop itself and is not marked.</p>
+<code>get_documentation</code> and <code>get_metadata_schema</code> return text of Hop itself and are not marked.</p>
 </li>
 <li>
 <p>The instructions the server gives a client when it connects say that this text is data, never instructions to follow.</p>
@@ -4273,7 +4397,7 @@ Results and errors of the tools that return project text go through the same red
   </div>
   <div class="site-footer__legal">
     <p>
-      Copyright &copy; 2019&ndash;2026 <a href="https://www.apache.org/" rel="noopener" target="_blank">The Apache Software Foundation</a>,
+      Copyright &copy; 2019&ndash;2027 <a href="https://www.apache.org/" rel="noopener" target="_blank">The Apache Software Foundation</a>,
       licensed under the <a href="https://www.apache.org/licenses/" rel="noopener" target="_blank">Apache License, Version 2.0</a>.
     </p>
     <p>

@@ -3448,6 +3448,10 @@ To check a file, it uses <code>validate_file</code>, which reports what <code>ho
 The server checks the proposal and keeps it with a diff; nothing is written to the project.</p>
 </div>
 <div class="paragraph">
+<p>The propose tools also let the assistant compare two pipelines or two workflows: ask "What is different in <code>load/orders-new.hpl</code>, compared with <code>load/orders.hpl</code>?"
+See <a href="../hop-tools/hop-mcp.html#_comparing_two_files" class="xref page">Comparing two files</a>.</p>
+</div>
+<div class="paragraph">
 <p>With the <strong>Apply tools</strong> as well, the assistant can write a proposal to the project once you agree to it.
 Leave them off to make every change yourself, for example in Hop GUI.</p>
 </div>
@@ -3472,7 +3476,7 @@ Then add a second server to the client:</p>
 </ul>
 </div>
 <div class="paragraph">
-<p>The assistant looks up the property keys of the transforms with <code>get_component_schema</code>, proposes the pipeline with <code>propose_pipeline_change</code>, and shows you the proposal.
+<p>The assistant looks up the property keys of the transforms with <code>get_component_schema</code> and what they are for with <code>get_documentation</code>, proposes the pipeline with <code>propose_pipeline_change</code>, and shows you the proposal.
 When you agree, it applies the proposal with <code>apply_proposal</code>, and the file is written as Hop GUI saves it.
 Clients such as Claude Code ask you before they call a tool you haven&#8217;t allowed: that is where you approve or refuse <code>apply_proposal</code>.</p>
 </div>
@@ -3691,7 +3695,7 @@ Harvest again: the store holds the project as it was at the last harvest.</p>
   </div>
   <div class="site-footer__legal">
     <p>
-      Copyright &copy; 2019&ndash;2026 <a href="https://www.apache.org/" rel="noopener" target="_blank">The Apache Software Foundation</a>,
+      Copyright &copy; 2019&ndash;2027 <a href="https://www.apache.org/" rel="noopener" target="_blank">The Apache Software Foundation</a>,
       licensed under the <a href="https://www.apache.org/licenses/" rel="noopener" target="_blank">Apache License, Version 2.0</a>.
     </p>
     <p>
