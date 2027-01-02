@@ -4941,13 +4941,22 @@ The <code>type</code> parameter selects the kind of query to perform, and determ
 <p>name: the name of the pipeline or workflow. Required for type <code>LAST_EXECUTION</code>.</p>
 </li>
 <li>
-<p>execType: the execution type, one of <code>Pipeline</code>, <code>Workflow</code>, <code>Transform</code> or <code>Action</code>. Required for types <code>LAST_EXECUTION</code> and <code>CHILD_IDS</code>.</p>
+<p>execType: the execution type, one of <code>Pipeline</code>, <code>Workflow</code>, <code>Transform</code> or <code>Action</code>. Required for types <code>LAST_EXECUTION</code> and <code>CHILD_IDS</code>. For type <code>LIST</code>, <code>Pipeline</code> or <code>Workflow</code> lists only those.</p>
 </li>
 <li>
-<p>children (optional): include child executions, use <code>&amp;children=Y</code>. Only applies to type <code>IDS</code>.</p>
+<p>children (optional): include child executions, use <code>&amp;children=Y</code>. Only applies to types <code>IDS</code> and <code>LIST</code>.</p>
 </li>
 <li>
-<p>limit (optional): for type <code>IDS</code> the maximum number of ids to return (default <code>100</code>), for type <code>STATE_LOGGING</code> the maximum size of the logging text to return (default <code>-1</code>, no limit).</p>
+<p>limit (optional): for types <code>IDS</code> and <code>LIST</code> the maximum number of executions to return (default <code>100</code>), for type <code>STATE_LOGGING</code> the maximum size of the logging text to return (default <code>-1</code>, no limit).</p>
+</li>
+<li>
+<p>failed, running, finished (optional): for type <code>LIST</code>, use <code>&amp;failed=Y</code>, <code>&amp;running=Y</code> or <code>&amp;finished=Y</code> to list only those.</p>
+</li>
+<li>
+<p>text (optional): for type <code>LIST</code>, a text that has to be in the name, the id or the start date of an execution.</p>
+</li>
+<li>
+<p>period (optional): for type <code>LIST</code>, how long ago an execution can have started, such as <code>ONE_HOUR</code>, <code>ONE_DAY</code> or <code>ONE_WEEK</code>.</p>
 </li>
 </ul>
 </div>
@@ -4984,6 +4993,11 @@ The <code>type</code> parameter selects the kind of query to perform, and determ
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>IDS</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Get a list of execution ids</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>LIST</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Get the newest executions with their state, without the pipeline or workflow itself and its logging text. <code>more</code> tells whether there can be older ones.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
 </tr>
 <tr>
